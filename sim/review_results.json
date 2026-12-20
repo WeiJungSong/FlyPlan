@@ -1,0 +1,333 @@
+{
+ "review_of": "v5.5 (Drive folder v5.5)",
+ "date": "2026-12-19",
+ "claims": {
+  "V_duct_sign": "true: rotate([0,s*12,0]) lowers the outer end by 2.1 mm on both sides",
+  "V_new_duct": "duct wall breaks the OML from (27.8,417.3,5.5); skin over duct <0.8 mm for 35.8 mm; opening is a slot y 388..420, z 4..22 on the nose flank (235 mm2 per side vs 81 mm2 in v5.4)",
+  "V_clearances": {
+   "battery_bay_mm": 3.75,
+   "nose_cover_mm": 5.48,
+   "magnet_y405_mm": 21.5
+  },
+  "W_corner_wall_mm": {
+   "widened_end_y440": 4.24,
+   "pocket_front_corner_y448": 2.81
+  },
+  "W_outlet_wall_to_bay": "4.0 mm, 100 % solid",
+  "X_steering": {
+   "pocket": "y 192..212",
+   "contact_deg": 38.7,
+   "clear_at_30deg_mm": 1.5,
+   "hub_d9.5_to_hatch_front_mm": 3.25,
+   "pocket_to_GPS_mm": 8.0
+  },
+  "Y_cover_trim": {
+   "removed_mm3_vs_v54": 444.6,
+   "nose_skin_open_mm2_with_camera": {
+    "v5.2": 433.1,
+    "v5.4": 434.9,
+    "v5.5": 665.4
+   },
+   "lift_off": "clear"
+  },
+  "Y_alt_tested": {
+   "projection_box_x5_y469.8_z29.5": "removes 27.7 mm3, lift 1-2 mm still 1.2-1.6 mm3, +32 mm2 opening (rejected)"
+  },
+  "Z_params": "STEER2SRV_I 0.1, D 0.02, MINSPD 1 match the ArduPilot ground-steering tuning guide starting values (code defaults are 0.2 / 0.005 / 1.0)"
+ },
+ "cfd": {
+  "solver": "OpenFOAM v1912 simpleFoam, k-omega SST, wall functions, half model + symmetry, 499,891 cells (snappyHexMesh, 5 mm surface, 2.5 mm nose box), outer mold of v5.x, elevons neutral",
+  "cases": {
+   "12m/s_a7.14": {
+    "CL_p": 0.3532,
+    "CDp": 0.0236,
+    "Cm_cg_cref0.528": -0.0234
+   },
+   "26m/s_a1.70": {
+    "CL_p": 0.0711,
+    "CDp": 0.0068,
+    "Cm_cg_cref0.528": 0.0
+   }
+  },
+  "vs_AeroSandbox": {
+   "CLa_cfd": 0.0519,
+   "CLa_asb": 0.0555,
+   "Cma_cfd": -0.00431,
+   "Cma_asb": -0.00494,
+   "SM_cfd": 0.083,
+   "SM_asb": 0.0889
+  },
+  "convergence": "12 m/s CL_p 0.3533 at 195 it, 0.3532 at 400 it",
+  "opening_Cp_12": {
+   "inlet_bottom_y442_446": 0.164,
+   "rear_outlet_v54_y413_417": 0.135,
+   "rear_outlet_v55_y415_419": 0.14,
+   "flank_v55_slot_mean": 0.01,
+   "flank_v55_front_part_y410_420": 0.051,
+   "flank_v55_mid_y396_410": 0.023,
+   "flank_v55_exit_y386_396": -0.023,
+   "flank_v54_exit": 0.07,
+   "cover_top_x10_y415_445": -0.337,
+   "cover_top_x10_y395_415": -0.113,
+   "nose_notch_region": 0.539
+  },
+  "opening_Cp_26": {
+   "inlet_bottom_y442_446": 0.05,
+   "rear_outlet_v54_y413_417": 0.022,
+   "rear_outlet_v55_y415_419": 0.027,
+   "flank_v55_slot_mean": 0.117,
+   "flank_v55_front_part_y410_420": 0.127,
+   "flank_v55_mid_y396_410": 0.121,
+   "flank_v55_exit_y386_396": 0.11,
+   "flank_v54_exit": 0.121,
+   "cover_top_x10_y415_445": -0.214,
+   "cover_top_x10_y395_415": -0.004,
+   "nose_notch_region": 0.522
+  }
+ },
+ "vtx_flow_network": {
+  "v5.4": {
+   "12": {
+    "mdot_g_s": 0.164,
+    "dT_air_C_at_10W": 60.6,
+    "branch_flow_g_s(+out)": {
+     "inlet": -0.154,
+     "rear": -0.01,
+     "flank": 0.164
+    },
+    "Cp": {
+     "inlet": 0.164,
+     "rear": 0.135,
+     "flank": 0.07
+    }
+   },
+   "26": {
+    "mdot_g_s": 0.499,
+    "dT_air_C_at_10W": 19.9,
+    "branch_flow_g_s(+out)": {
+     "inlet": 0.219,
+     "rear": 0.28,
+     "flank": -0.499
+    },
+    "Cp": {
+     "inlet": 0.05,
+     "rear": 0.022,
+     "flank": 0.121
+    }
+   }
+  },
+  "v5.5": {
+   "12": {
+    "mdot_g_s": 0.143,
+    "dT_air_C_at_10W": 69.8,
+    "branch_flow_g_s(+out)": {
+     "inlet": -0.136,
+     "rear": -0.006,
+     "flank": 0.143
+    },
+    "Cp": {
+     "inlet": 0.164,
+     "rear": 0.14,
+     "flank": 0.01
+    }
+   },
+   "26": {
+    "mdot_g_s": 0.267,
+    "dT_air_C_at_10W": 37.3,
+    "branch_flow_g_s(+out)": {
+     "inlet": 0.08,
+     "rear": 0.186,
+     "flank": -0.267
+    },
+    "Cp": {
+     "inlet": 0.05,
+     "rear": 0.027,
+     "flank": 0.117
+    }
+   }
+  },
+  "v5.5 rear only": {
+   "12": {
+    "mdot_g_s": 0.043,
+    "dT_air_C_at_10W": 230.0,
+    "branch_flow_g_s(+out)": {
+     "inlet": -0.043,
+     "rear": 0.043
+    },
+    "Cp": {
+     "inlet": 0.164,
+     "rear": 0.14
+    }
+   },
+   "26": {
+    "mdot_g_s": 0.138,
+    "dT_air_C_at_10W": 72.1,
+    "branch_flow_g_s(+out)": {
+     "inlet": -0.138,
+     "rear": 0.138
+    },
+    "Cp": {
+     "inlet": 0.05,
+     "rear": 0.027
+    }
+   }
+  },
+  "proposal: rear + cover louvres": {
+   "12": {
+    "mdot_g_s": 0.669,
+    "dT_air_C_at_10W": 14.9,
+    "branch_flow_g_s(+out)": {
+     "inlet": -0.393,
+     "rear": -0.277,
+     "louvre": 0.669
+    },
+    "Cp": {
+     "inlet": 0.164,
+     "rear": 0.14,
+     "louvre": -0.337
+    }
+   },
+   "26": {
+    "mdot_g_s": 1.202,
+    "dT_air_C_at_10W": 8.3,
+    "branch_flow_g_s(+out)": {
+     "inlet": -0.662,
+     "rear": -0.54,
+     "louvre": 1.202
+    },
+    "Cp": {
+     "inlet": 0.05,
+     "rear": 0.027,
+     "louvre": -0.214
+    }
+   }
+  }
+ },
+ "nose_cover_peel_cfd": {
+  "12 m/s 1g (CFD a=7.14)": {
+   "cover_lift_N": 0.1,
+   "peel_moment_Nmm": 7.0,
+   "faces": 753,
+   "SF_N35": 105.29,
+   "liftSF_N35": 186.08,
+   "SF_N52": 157.24,
+   "liftSF_N52": 277.9
+  },
+  "26 m/s 1g (CFD a=1.70)": {
+   "cover_lift_N": 0.1,
+   "peel_moment_Nmm": 11.0,
+   "faces": 753,
+   "SF_N35": 68.1,
+   "liftSF_N35": 177.27,
+   "SF_N52": 101.71,
+   "liftSF_N52": 264.75
+  },
+  "26 m/s 2g (a=2.9, interp)": {
+   "cover_lift_N": 0.18,
+   "peel_moment_Nmm": 16.0,
+   "faces": 753,
+   "SF_N35": 46.99,
+   "liftSF_N35": 100.38,
+   "SF_N52": 70.18,
+   "liftSF_N52": 149.92
+  },
+  "26 m/s 1g, bay at +0.52 (v5.5 notch)": {
+   "cover_lift_N": 1.61,
+   "peel_moment_Nmm": 108.0,
+   "faces": 753,
+   "SF_N35": 6.83,
+   "liftSF_N35": 11.38,
+   "SF_N52": 10.2,
+   "liftSF_N52": 16.99
+  },
+  "26 m/s 2g, bay at +0.52 (v5.5 notch)": {
+   "cover_lift_N": 1.69,
+   "peel_moment_Nmm": 113.0,
+   "faces": 753,
+   "SF_N35": 6.54,
+   "liftSF_N35": 10.84,
+   "SF_N52": 9.76,
+   "liftSF_N52": 16.2
+  }
+ },
+ "mass_aero_v55": {
+  "gear": {
+   "AUW_g": 1452.6,
+   "cg": [
+    0.5,
+    -3.84,
+    12.3
+   ],
+   "SM": 0.0889,
+   "stall": {
+    "V": 7.75,
+    "alpha": 17.37,
+    "de": -20.24
+   },
+   "polar_V_P_W": [
+    [
+     10,
+     28.7
+    ],
+    [
+     12,
+     31.9
+    ],
+    [
+     14,
+     36.5
+    ],
+    [
+     16,
+     41.9
+    ],
+    [
+     18,
+     48.3
+    ]
+   ]
+  },
+  "nogear": {
+   "AUW_g": 1388.1,
+   "cg": [
+    0.52,
+    -4.74,
+    16.98
+   ],
+   "SM": 0.0868,
+   "stall": {
+    "V": 7.5,
+    "alpha": 17.63,
+    "de": -20.14
+   },
+   "polar_V_P_W": [
+    [
+     10,
+     26.3
+    ],
+    [
+     12,
+     29.1
+    ],
+    [
+     14,
+     32.7
+    ],
+    [
+     16,
+     36.6
+    ],
+    [
+     18,
+     41.3
+    ]
+   ]
+  }
+ },
+ "landing_gear_v55": {
+  "pitch_prop_strike_deg": 11.65,
+  "tipback_deg": 13.7,
+  "nose_load_frac": 0.14,
+  "overturn_deg": 58.46
+ }
+}

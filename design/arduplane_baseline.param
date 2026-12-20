@@ -1,6 +1,8 @@
-# X-40 v5.4 ArduPilot Plane baseline (SpeedyBee F405 Wing or Wing Mini, firmware target SpeedyBeeF405WING, Plane 4.7.x)
-# v5.4: values unchanged from v5.3. Steering pocket restored to y 195..215: the 12 mm arm clears the pocket wall up to
-#   +-38 deg (1.5 mm left at +-30 deg). On the bench set SERVO6_MIN/MAX/TRIM so the wheel stops at +-30 deg or less.
+# X-40 v5.5 ArduPilot Plane baseline (SpeedyBee F405 Wing or Wing Mini, firmware target SpeedyBeeF405WING, Plane 4.7.x)
+# v5.5 additions over v5.4:
+#   - Conservative SERVO6_MIN/MAX = 1300/1700 (+-200 us ~ +-18..24 deg initial throw on EMAX ES08MA II) to prevent
+#     stalling against the +-38.7 deg steering pocket wall (pocket shifted 3 mm aft to y=192..212 for hub wrench access)
+#   - Added ArduPilot official ground-steering damping defaults (STEER2SRV_I=0.1, STEER2SRV_D=0.02, STEER2SRV_MINSPD=1.0)
 # Based on v5.2. v5.3 additions:
 #   - High-speed ground-steering derating (STEER2SRV_TCONST, DRTSPD, DRTFCT, DRTMIN) to prevent 10-14 m/s runway weaving
 #   - Maiden-safe raw-voltage failsafe (BATT_FS_VOLTSRC=0, BATT_LOW_VOLT=12.4) until BATT_AMP_PERVLT is wattmeter-calibrated
@@ -27,12 +29,15 @@ SERVO3_FUNCTION,73         # S3 ESC left  (throttle left)   PWM group 2 (S3, S4)
 SERVO4_FUNCTION,74         # S4 ESC right (throttle right)
 SERVO5_FUNCTION,21         # S5 rudder servo (drives both rudders through Bowden cables) (PWM group 3: S5-S7, 50 Hz)
 SERVO6_FUNCTION,26         # S6 GroundSteering: steerable nose gear (EMAX ES08MA II, 3 mm aluminum single arm)
-SERVO6_MIN,1150            # limit static nose wheel throw to approx +-15 deg
+SERVO6_MIN,1300            # v5.5: safe initial throw (+-200 us ~ +-18..24 deg on ES08MA II); tune on bench <= +-30 deg
 SERVO6_TRIM,1500           # fine-tune on ground roll so aircraft tracks straight hands-off
-SERVO6_MAX,1850
+SERVO6_MAX,1700
 RUDD_DT_GAIN,15            # light differential thrust assist alongside active nose steering
 GROUND_STEER_ALT,5         # enables ground-steering controller below 5 m AGL
 STEER2SRV_P,4              # start value; replace with measured full-lock turning-circle diameter (m)
+STEER2SRV_I,0.1            # v5.5: ArduPilot Plane recommended steering integrator gain
+STEER2SRV_D,0.02           # v5.5: ArduPilot Plane recommended steering damping (increase in 0.01 steps if weaving)
+STEER2SRV_MINSPD,1.0       # v5.5: minimum assumed ground speed (m/s) to prevent low-speed jitter
 STEER2SRV_TCONST,0.5       # v5.3: ArduPilot Plane recommended steering time constant (0.5 s)
 STEER2SRV_DRTSPD,5         # v5.3: begin derating nose-wheel steering authority above 5 m/s
 STEER2SRV_DRTFCT,2.0       # v5.3: reduce steering angle by 2.0 deg per additional m/s above 5 m/s

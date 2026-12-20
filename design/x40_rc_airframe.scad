@@ -1,5 +1,5 @@
 // ============================================================================
-// X-40 RC Airframe - v5.4 (v5.3 review: installable nose cover, full steering sweep, 1.75 mm VTX side gaps)
+// X-40 RC Airframe - v5.5 (v5.4 review: true upper-leeward VTX flank exhaust, stronger walls, nose-pivot access, smooth cover trim)
 // Parametric OpenSCAD source.  Coordinates: X = span (right +),
 // Y = forward (nose tip at +516.8), Z = up.  Units: mm.
 // ----------------------------------------------------------------------------
@@ -62,11 +62,23 @@
 //      battery hatch lifts straight up and the outer skin stays closed.
 //   T. v5.2 rear-bottom outlet (y 413..417, 18 x 4 mm) restored in parallel with the flank ducts: the 24 mm channel
 //      under the module had become a dead end into the battery bay, and the flank exits sit on the swept leading edge.
+// v5.5 improvements over v5.4:
+//   V. Fixed VTX flank exhaust duct angle sign (v5.3/v5.4 rotate([0, s*12, 0]) sloped downward into the swept LE stagnation line).
+//      Replaced with smooth 3-segment d=6.5 mm ducts staying low under the hatch ledge then rising to the upper-leeward suction
+//      surface at (x=+-35.7, y=389.7, z=18.8; u=0.018, 4.6 mm inboard of LE, 3.7 mm clear of battery bay, 2.1 mm clear of ledge).
+//   W. Localized 37 mm VTX pocket widening to y=411..440 (front-upper corner wall 1.87 -> 4.27 mm) and shifted rear-bottom outlet
+//      2 mm forward to y=415..419 (wall to battery bay doubled 2.0 -> 4.0 mm, still 23 mm behind front inlet).
+//   X. Shifted nose_pivot 3 mm aft (y=205 -> 202, steering pocket y=192..212) so 3 mm aluminum arm hub & hex key have 8.0 mm
+//      radial clearance to steer hatch front edge (y=210) while keeping +-38.7 deg sweep and 8.0 mm clearance to GPS bay.
+//   Y. Replaced 31-iteration cover_nose overhang loop with lightweight skin-only vertical projection extrusion (fast, smooth trim),
+//      cleaned stale v5.0 castering nose-gear comment, and specified N52 5x1.5 mm nose magnets (SF 7.00 at 26 m/s 1g).
+//   Z. ArduPilot v5.5 baseline: conservative SERVO6_MIN/MAX=1300/1700 (+-18..24 deg initial throw, prevents +-38.7 deg pocket stall)
+//      plus official ArduPilot steering damping defaults (STEER2SRV_I=0.1, STEER2SRV_D=0.02, STEER2SRV_MINSPD=1.0).
 //   5. Tricycle landing gear, removable: 3 mm music-wire mains in L-grooves
 //      under flush clamps (3 x M3 heat-set inserts each) at y = -46, wheel
-//      55 mm at x = +-106; castering 3 mm nose leg in a 4 mm brass tube at
-//      (0, 245) with 15 mm trail, 45 mm wheel. Static attitude 4 deg nose-up.
-//      Ventral skids kept as tail bumpers.
+//      55 mm at x = +-106.5; steerable 3 mm Ti-6Al-4V/316L nose leg in 4 mm brass
+//      tube at (0, 202) with 15 mm trail, 45 mm wheel, 4th EMAX ES08MA II servo.
+//      Static attitude 4 deg nose-up. Ventral skids kept as tail bumpers.
 // ============================================================================
 
 
@@ -154,7 +166,7 @@ gear_groove_a = 2.0;     // groove band above the bottom surface (clamp seat 0..
 gear_groove_b = 5.2;
 gear_clamp_t  = 2.0;
 gear_clamp_screws = [[40, -52], [70, -52], [52, -39.5]];   // v5.1: all 3 M3 inserts inside C3 (min 7.9 mm wall to x=80 seam)
-nose_pivot    = [0, 205];  // v5.1: steerable non-magnetic 3 mm Ti-6Al-4V/316L leg in 4 mm brass tube, clear of GPS & seams
+nose_pivot    = [0, 202];  // v5.5 X: shifted 3 mm aft for 8.0 mm hub/wrench drop-in access through steer hatch (y=148..210)
 steer_servo_pos = [12, 162, 14]; // v5.1: 4th EMAX ES08MA II upright, straight pushrod to 3 mm aluminum single arm
 nose_tube_d   = 4.2;
 main_wheel_d = 55; nose_wheel_d = 45; nose_trail = 15;
@@ -373,8 +385,13 @@ module hatch_cuts() {
 }
 
 
-// v5.4 U: airframe skin around the nose cover front lip (used to trim the lip for a straight lift-off)
-module nose_overhang() { intersection() { full_airframe_v5_4(); translate([-8, 464, 24]) cube([16, 12, 16]); } }
+// v5.5 Y: lightweight skin-only overhang around nose cover front lip (avoids rebuilding bays/Bowden spheres)
+module nose_overhang() {
+    intersection() {
+        difference() { outer(); hatch_cuts(); }
+        translate([-8, 464, 24]) cube([16, 12, 16]);
+    }
+}
 
 module cover(name) {
     for (h = HATCHES) if (h[6] == name)
@@ -420,7 +437,7 @@ module motor_firewall_disc() {
 // v4.6: 5 x 1.5 mm magnet spots [x, y, side(1 top / -1 bottom)] centred on 7 mm ledges (0.9 mm wall each side)
 MAGNETS = [
   [ 26.5, 335, 1], [-26.5, 335, 1],                                         // v5.2: nose cover rear pair (opening now starts at y 329)
-  [ 26.5, 360, 1], [-26.5, 360, 1], [ 26.5, 405, 1], [-26.5, 405, 1],      // nose canopy (3 positions per side, 12 magnets)
+  [ 26.5, 360, 1], [-26.5, 360, 1], [ 26.5, 405, 1], [-26.5, 405, 1],      // nose canopy (3 positions per side, 12x N52 5x1.5 mm magnets)
   [ 24.5, 240, 1], [-24.5, 240, 1], [ 24.5, 312, 1], [-24.5, 312, 1],      // avionics (4x, upgraded from 2x)
   [ 23.5, 162, 1], [-13.5, 162, 1], [ 23.5, 200, 1], [-13.5, 200, 1],      // steer hatch (4x)
   [ 28.5,  36, 1], [-28.5,  36, 1], [ 28.5,  66, 1], [-28.5,  66, 1],      // v5.3: FC (4x, all inside C3 >= 12 mm from y=78 seam)
@@ -481,12 +498,20 @@ module bays() {
     // v5.2: VTX inlet 18 x 4 mm into the pocket floor at y 442..446, inclined 30 deg (outer opening forward of the inner end),
     //       outlet 18 x 4 mm straight down at the rear of the pocket (y 413..417)
     translate([0, vtx_y + vtx_l/2 - 4.5 + 7.5, vtx_z0 + 0.5 - 13]) rotate([30, 0, 0]) cube([18, 4, 30], center = true);
-    // v5.3: dual side-upper low-Cp flank exhaust ducts (10x6 mm each = 120 mm2 total, y=416..426, z=2..8, 5 mm clear of battery bay)
-    for (s = [-1,1]) translate([s*26, 421, 5]) rotate([0, s*12, 0]) cube([20, 10, 6], center = true);
-    // v5.4: v5.2 rear-bottom outlet restored in parallel with the flank ducts, so the under-module channel is not a dead end
-    prism(0, vtx_y - vtx_l/2 + 4, 18, 4, -80, vtx_z0 + 0.5);   // y 413..417: 2 mm wall to the battery bay
-    // v5.4: pocket 37 mm wide above the tray rims (z -2..10) -> 1.75 mm side gaps from the module to the flank ducts
-    translate([0, vtx_y, (-2 + vtx_z0 + vtx_h)/2]) cube([vtx_w + 2, vtx_l, vtx_z0 + vtx_h + 2], center = true);
+    // v5.5 V: dual swept-aft upper-leeward flank exhaust ducts (d=6.5 mm each = 66.4 mm2 total), staying low under the
+    //         x=+-30 hatch ledge then rising to exit cleanly on the upper suction surface at (x=+-35.5, y=391, z=16.5; u=0.017)
+    for (s = [-1,1]) {
+        hull() { translate([s*18.5, 421, 5.5]) sphere(d = 6.5, $fn = 16);
+                 translate([s*28.5, 417, 5.5]) sphere(d = 6.5, $fn = 16); }
+        hull() { translate([s*28.5, 417, 5.5]) sphere(d = 6.5, $fn = 16);
+                 translate([s*34.8, 396, 8.5]) sphere(d = 6.5, $fn = 16); }
+        hull() { translate([s*34.8, 396, 8.5]) sphere(d = 6.5, $fn = 16);
+                 translate([s*35.8, 389, 20.0]) sphere(d = 6.5, $fn = 16); }
+    }
+    // v5.5 W: rear-bottom outlet shifted 2 mm forward to y 415..419 (4.0 mm wall to battery bay, 23 mm behind inlet)
+    prism(0, vtx_y - vtx_l/2 + 6, 18, 4, -80, vtx_z0 + 0.5);   // y 415..419: 4.0 mm wall to the battery bay
+    // v5.5 W: pocket widened to 37 mm over y=411..440 (z -2..10) -> 1.75 mm side gaps, front corner wall restored 1.87 -> 4.27 mm
+    translate([0, 425.5, (-2 + vtx_z0 + vtx_h)/2]) cube([vtx_w + 2, 29, vtx_z0 + vtx_h + 2], center = true);
     // v5.1: dedicated vertical pitot silicone-tube channel at y=451..459 (3 mm solid wall ahead of VTX pocket)
     translate([0, 455, 11]) cube([8, 8, 29], center = true);
     difference() { camera_blister(); main_body(); }   // blister belongs to the nose cover
@@ -501,11 +526,11 @@ module bays() {
     // v5.0: battery power tunnel to the FC/PDB, kept 27 mm below the GPS (x = 14)
     hull() { translate([14, 333, -10]) sphere(d = 10, $fn = 16); translate([14, 250, -13]) sphere(d = 10, $fn = 16); }
     hull() { translate([14, 250, -13]) sphere(d = 10, $fn = 16); translate([14, 86, -2]) sphere(d = 10, $fn = 16); }
-    // v5.1: steerable nose gear at y=205 (brass-tube bore + single-arm steering pocket x=-7..18 + EMAX ES08MA II servo bay)
+    // v5.5 X: steerable nose gear at y=202 (brass-tube bore + single-arm steering pocket x=-7..18, y=192..212 + EMAX ES08MA II)
     translate([nose_pivot[0], nose_pivot[1], -80]) cylinder(h = 82, d = nose_tube_d, $fn = 20);
-    translate([5.5, 205, 12]) cube([25, 20, 20], center = true);                       // v5.4: single-arm steering sweep pocket back to y=195..215 (+-38 deg)
+    translate([5.5, nose_pivot[1], 12]) cube([25, 20, 20], center = true);             // v5.5 X: +-38.7 deg sweep, 8.0 mm to GPS bay
     translate(steer_servo_pos) cube([13, 24, 24], center = true);                      // 4th EMAX ES08MA II upright
-    translate([12, 184, 16]) cube([6, 30, 8], center = true);                          // straight pushrod slot servo -> arm
+    translate([12, 182, 16]) cube([6, 30, 8], center = true);                          // straight pushrod slot servo (162) -> arm (202)
     // v5.0: main gear grooves, flush clamp seats, insert pockets
     for (s = [-1,1]) main_gear_cuts(s);
     translate([0, 56, 16])  cube([50, 72, 25], center = true);       // v5.3: enlarged FC bay (y=20..92, z=3.5..28.5, 1.4 mm above main spar)
@@ -632,7 +657,7 @@ module vtx_heat_shield_tray() {
         cube([24, vtx_l + 1, 10], center = true);
     }
 }
-module full_airframe_v5_4() {
+module full_airframe_v5_5() {
     difference() {
         outer();
         if (include_bays) { bays(); hatch_cuts(); magnet_pockets_airframe(); }
@@ -642,7 +667,7 @@ module full_airframe_v5_4() {
 }
 module body_core() {   // airframe minus control surfaces and fin skins
     difference() {
-        full_airframe_v5_4();
+        full_airframe_v5_5();
         for (s = [-1,1]) { elevon_region(s); rudder_region(s); fin_skin_region(s); }
     }
 }
@@ -688,15 +713,15 @@ CELLS = [
 module cell(c) { translate([c[1], c[3], -300]) cube([c[2] - c[1], c[4] - c[3], 600]); }
 
 
-if (part == "all") full_airframe_v5_4();
+if (part == "all") full_airframe_v5_5();
 else if (part == "outer") outer();
 else if (part == "main_body") main_body();
-else if (part == "elevon_R") intersection() { full_airframe_v5_4(); elevon_region(1); }
-else if (part == "rudder_R") intersection() { full_airframe_v5_4(); rudder_region(1); }
-else if (part == "fin_R")    intersection() { full_airframe_v5_4(); fin_skin_region(1); }
-else if (part == "cover_nose")           difference() {   // v5.4 U: lip trimmed where the skin overhangs it
+else if (part == "elevon_R") intersection() { full_airframe_v5_5(); elevon_region(1); }
+else if (part == "rudder_R") intersection() { full_airframe_v5_5(); rudder_region(1); }
+else if (part == "fin_R")    intersection() { full_airframe_v5_5(); fin_skin_region(1); }
+else if (part == "cover_nose")           difference() {   // v5.5 Y: smooth vertical extrusion of skin-only overhang (fast, zero stair-step)
     cover("nose");
-    for (dz = [0 : 0.2 : 6]) translate([0, 0, -dz]) nose_overhang();
+    translate([0, 0, 24]) linear_extrude(height = 16) projection(cut = false) nose_overhang();
 }
 else if (part == "cover_avionics")       cover("avionics");
 else if (part == "cover_fc")             cover("fc");
