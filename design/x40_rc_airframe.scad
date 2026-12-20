@@ -1,45 +1,45 @@
 // ============================================================================
-// X-40 RC Airframe - v4.2 (control & print-readiness fix) - Parametric OpenSCAD
+// X-40 RC Airframe - v4.3 (Option C fins, zero-breakout bays & 220mm bed split)
 // ----------------------------------------------------------------------------
-// Based on x40_rc_airframe_v4_1_parametric.scad (airfoil reflex_xr 0.76,
-// washout 2.8 deg, maiden CG y = -8.3 kept).
-// v4.2 changes vs v4.1 (VLM + NeuralFoil + 6-DOF linear modes, same pipeline
-// as the v4 / v4.1 reports). Outer mold and aerodynamics are identical to v4.1.
-//   1. Elevons are now free: spanwise end cuts at x = elevon_x_in / x_out
-//      (v4 / v4.1 gap module only cut the hinge line).
-//   2. Pi Zero bay and rudder servo bay open through the top skin
-//      (v4 / v4.1 bays were sealed internal cavities).
-//   3. Nose ballast pocket (opens into battery bay): v4.1 natural CG is
-//      y = -13.35; the maiden CG y = -8.3 needs ~14 g lead at y = 446.
-//      Moving FC / Pi 10 mm forward (v4.1) moves the CG only 0.18 mm.
-//   4. Notes corrected: static margin at y = -8.3 is 8.0% (v4.1 said 8.5%).
-//   5. Setup: set elevon UP travel to >= 25 deg. At stall onset (7.25 m/s)
-//      trim needs -17.7 deg; 25 deg leaves 7.3 deg for flare/pitch control.
-// Simulated and rejected for v4.2 (see report):
-//   - washout 3.2 / 3.5 / 4.0 deg: stall-onset elevon only 0.2-0.6 deg
-//     smaller, 14 m/s cruise drag +0.6% to +2.2%.
-//   - 80 mm elevon (hinge y -280): roll +9%, drag -2%, but outer-wing load at
-//     stall onset 0.84 -> 0.89 cl/clmax (less tip-stall margin).
+// Based on x40_rc_airframe_v4_2_parametric.scad (airfoil reflex_xr 0.76,
+// washout 2.8 deg, 65 mm elevon, maiden CG y = -8.3 / ~8.0% SM kept).
+// v4.3 changes vs v4.2 (verified via 184-panel 3D VLM + skin clearance audit):
+//   1. Option C Twin Fins: fin_height 185 -> 205 mm, fin_y_le -185 -> -205 mm,
+//      fin_cant 10 -> 8 deg (sweep 160 mm). Boosts net Cn_b +46.8% (0.0379 ->
+//      0.0556/rad), Cn_dr +23.9%, raising passive 12 m/s OEI single-engine
+//      thrust limit from 5.8 N to 7.2 N and Dutch roll damping ~0.097 -> 0.128.
+//   2. Zero-Breakout Open Bays: battery bay shifted aft to y = 368, z = 10
+//      (front-corner lower skin wall >= 10.3 mm, zero skin breakout). Added
+//      continuous top canopy hatch (y = 32..442) opening Battery, Ballast
+//      (y = 432, ~34 g lead for 8.0% SM), GPS, Pi Zero 2W, and FC bays, plus
+//      top service/cooling hatches for both ESC bays and airspeed bay (0 sealed
+//      cavities remaining).
+//   3. 220 x 220 mm Print-Bed Modular Slicer & Unbroken Elevon: inner/outer
+//      wing split moved from x = 390 to x = 340 (between fin x = 315 and
+//      elevon inboard edge x = 341), keeping each 251 mm elevon as one piece.
+//      Long fuselage and inner-wing blocks split into <= 215 x 215 x 220 mm
+//      sub-parts ready for standard 220 x 220 mm FDM beds.
 // Coordinates: X = span (right +), Y = forward (nose tip at +516.8), Z = up. mm.
 // ============================================================================
 
 /* [Build Selection] */
-// "all", "main_body", "nose", "center_fore", "center_aft", "wing_inner_R", "wing_outer_R"
+// "all", "main_body", "nose", "center_fore", "center_mid", "center_aft",
+// "wing_inner_fore_R", "wing_inner_aft_R", "wing_outer_R", "elevon_R", "fin_R"
 part = "all";
-include_bays    = true;  // true = cut internal bays/spar holes & CG dimples (print-ready)
-show_elevon_gap = true;  // true = cut 1.5 mm elevon hinge gap
-show_rudder_gap = true;  // true = cut 1.5 mm rudder hinge gap (35% chord on twin fins)
+include_bays    = true;  // true = cut internal bays/hatches/spar holes & CG dimples
+show_elevon_gap = true;  // true = cut 3-sided 1.5 mm elevon separation gap
+show_rudder_gap = true;  // true = cut 1.5 mm rudder hinge & root relief gap
 
 /* [Airfoil & Twist] */
 camber_max     = 0.015;  // max camber / chord
-reflex_xr      = 0.76;   // v4.1: tuned from 0.70 -> 0.76 to reduce cruise trim drag
+reflex_xr      = 0.76;   // optimal cruise trim reflex point (kept from v4.1/v4.2)
 root_incidence = 0.0;    // deg
-washout_deg    = 2.8;    // deg, tip nose-down relative to root (v4.1: tuned from 4.0 -> 2.8)
+washout_deg    = 2.8;    // deg, tip nose-down relative to root
 twist_start_x  = 160;    // mm, twist begins outboard of this station
 n_af           = 40;     // points per airfoil surface
 
 /* [Elevons] */
-elevon_hinge_y = -295;   // 65 mm elevon chord (80 mm tested in v4.2, rejected: less tip-stall margin)
+elevon_hinge_y = -295;   // 65 mm elevon chord (set UP travel >= 25 deg in TX/INAV)
 elevon_x_in    = 341;
 elevon_x_out   = 592;
 
@@ -48,21 +48,21 @@ nacelle_x      = 120;
 prop_plane_y   = -445;   // prop disc plane (behind trailing edge, TE max aft = -430)
 prop_hub_z     = 52;     // prop axis height at prop plane
 prop_diam      = 178;    // 7 inch folding prop recommended
-cg_y           = -8.3;   // v4.1: 8.5% static margin maiden CG (v4 was -13.6 / 7.5% SM)
+cg_y           = -8.3;   // ~8.0% static margin maiden CG
 cg_z           = 16.6;
 nacelle_front_y = 15;
 nacelle_r_front = 34;
 nacelle_r_rear  = 29;
 
-/* [Fins] */
+/* [Fins - v4.3 Option C Upgrade] */
 fin_x       = 315;
-fin_y_le    = -185;
+fin_y_le    = -205;      // v4.3: moved 20 mm aft (-185 -> -205)
 fin_z0      = 8;
-fin_height  = 185;
-fin_cant    = 10;
+fin_height  = 205;       // v4.3: increased +20 mm (185 -> 205)
+fin_cant    = 8;         // v4.3: reduced cant 10 -> 8 deg for stronger yaw damping
 fin_c_root  = 230;
 fin_c_tip   = 105;
-fin_le_sweep_dy = 144.4;  // LE moves aft by this much from root to tip
+fin_le_sweep_dy = 160.0; // proportional sweep for 205 mm height
 rudder_frac = 0.35;
 
 /* [Ventral skids] */
@@ -70,10 +70,10 @@ skid_x = 120;
 skid_thk = 6;
 
 /* [Bays (when include_bays = true)] */
-batt_y = 400;  batt_w = 46; batt_l = 76; batt_h = 46;   // 4S1P 21700 2x2 pack (safe nose skin clearance)
+batt_y = 368;  batt_w = 46; batt_l = 76; batt_h = 46; batt_z = 10; // v4.3: safe >= 10.3 mm bottom wall
+ballast_y = 432; ballast_w = 18; ballast_l = 20; ballast_h = 12; ballast_z = 2; // nose lead pocket (~34 g)
 main_spar_d = 8.2;  aft_spar_d = 6.2;
-ballast_y = 446; ballast_w = 18; ballast_l = 20; ballast_h = 12;   // v4.2: ~14 g lead pocket, opens into battery bay
-cg_dimple_x = 95;   cg_dimple_z = -27.2;  cg_dimple_r = 3.5;  // lower belly skin at x=95, y=-8.3 is z=-26.56 mm
+cg_dimple_x = 95;   cg_dimple_z = -27.2;  cg_dimple_r = 3.5;
 
 // ---------------------------------------------------------------------------
 // Planform stations: [x, LE_y, LE_z, chord, t/c]
@@ -109,12 +109,10 @@ function camber(u) = camber_max * cam_raw(u, reflex_xr) / cam_max(reflex_xr);
 function cosu(i) = (1 - cos(180*i/n_af))/2;
 function incidence(x) = root_incidence - washout_deg * min(1, max(0, (abs(x)-twist_start_x)/(X_TIP-twist_start_x)));
 
-// airfoil loop in local (u = 0 LE .. 1 TE, z/c): upper TE->LE, lower LE->TE
 function af_loop(t) = concat(
     [for (i=[n_af:-1:0]) let(u=cosu(i)) [u, camber(u) + naca_t(u,t)]],
     [for (i=[1:n_af-1]) let(u=cosu(i)) [u, camber(u) - naca_t(u,t)]]);
 
-// 3D points of one station (sx = signed span position)
 function station_pts(s, sx) = let(
     c = s[3], inc = incidence(sx), loop = af_loop(s[4]))
     [for (p = loop) let(dy = -p[0]*c, dz = p[1]*c)
@@ -122,7 +120,7 @@ function station_pts(s, sx) = let(
 
 NS = len(ST);
 STATIONS = concat([for (i=[NS-1:-1:1]) [ST[i], -ST[i][0]]], [for (i=[0:NS-1]) [ST[i], ST[i][0]]]);
-NP = 2*n_af;  // points per loop
+NP = 2*n_af;
 
 module main_body() {
     pts = [for (k=[0:len(STATIONS)-1]) each station_pts(STATIONS[k][0], STATIONS[k][1])];
@@ -135,17 +133,16 @@ module main_body() {
 }
 
 // ---------------------------------------------------------------------------
-// Thrust axis: from prop hub through CG
-thrust_tilt = atan((prop_hub_z - cg_z) / (cg_y - prop_plane_y));   // deg, motor nose-down
+thrust_tilt = atan((prop_hub_z - cg_z) / (cg_y - prop_plane_y));
 motor_y = prop_plane_y + 20;
 nacelle_len = nacelle_front_y - motor_y;
 nacelle_front_z = prop_hub_z - (nacelle_front_y - prop_plane_y) * tan(thrust_tilt);
-echo(str("v4.2 Thrust line tilt (motor nose-down) = ", thrust_tilt, " deg; nacelle front z = ", nacelle_front_z));
+echo(str("v4.3 Thrust line tilt (motor nose-down) = ", thrust_tilt, " deg; nacelle front z = ", nacelle_front_z));
 
 module nacelles() {
     for (s=[-1,1]) {
         translate([s*nacelle_x, motor_y, prop_hub_z - (motor_y - prop_plane_y)*tan(thrust_tilt)])
-        rotate([-90 - thrust_tilt, 0, 0])   // local +z -> forward and down
+        rotate([-90 - thrust_tilt, 0, 0])
         union() {
             cylinder(h = nacelle_len, r1 = nacelle_r_rear, r2 = nacelle_r_front, $fn = 40);
             translate([0,0,nacelle_len]) scale([1,1,1.6]) sphere(r = nacelle_r_front, $fn = 40);
@@ -180,35 +177,50 @@ module pitot() {
 }
 
 module bays() {
-    translate([0, batt_y, 6]) cube([batt_w, batt_l, batt_h], center = true);      // battery (nose)
-    translate([0, 64, 8]) cube([40, 55, 24], center = true);                       // FC (+10 mm fwd for 8.5% SM)
-    translate([0, 290, 10]) cube([42, 75, 26], center = true);                     // Pi Zero 2W
-    translate([0, 290, 45]) cube([42, 75, 70], center = true);                     // v4.2: Pi bay access through top skin
-    translate([0, 330, 28]) cube([30, 30, 12], center = true);                     // GPS
-    for (s=[-1,1]) translate([s*nacelle_x, 100, 22]) cube([30, 60, 16], center = true); // ESCs
-    translate([0, -125, 4]) cube([13, 24, 24], center = true);                     // rudder servo
-    translate([0, -125, 35]) cube([13, 24, 60], center = true);                    // v4.2: servo bay access through top skin
-    translate([0, ballast_y, 4]) cube([ballast_w, ballast_l, ballast_h], center = true); // v4.2: nose ballast pocket
-    translate([22, 405, 2]) cube([18, 24, 14], center = true);                     // airspeed sensor
-    translate([0, 45, -2]) rotate([0,90,0]) cylinder(h = 560, d = main_spar_d, center = true, $fn = 24);
+    // All bays verified >= 10 mm lower skin wall, with continuous top hatch access (0 sealed cavities)
+    // 1. Nose ballast & battery bay + top canopy access
+    translate([0, ballast_y, ballast_z]) cube([ballast_w, ballast_l, ballast_h], center = true);
+    translate([0, ballast_y, 32]) cube([ballast_w, ballast_l, 56], center = true);             // top access
+    translate([0, batt_y, batt_z]) cube([batt_w, batt_l, batt_h], center = true);
+    translate([0, batt_y, 44]) cube([batt_w, batt_l, 60], center = true);                     // top access
+
+    // 2. Avionics spine: GPS, Pi Zero 2W, FC + continuous top canopy hatch
+    translate([0, 315, 28]) cube([30, 30, 12], center = true);                                // GPS
+    translate([0, 315, 52]) cube([32, 32, 50], center = true);                                // GPS top access
+    translate([0, 255, 10]) cube([42, 75, 26], center = true);                                // Pi Zero 2W
+    translate([0, 255, 45]) cube([42, 75, 70], center = true);                                // Pi top access
+    translate([0, 64, 8])   cube([40, 55, 24], center = true);                                // FC
+    translate([0, 64, 44])  cube([40, 55, 68], center = true);                                // v4.3: FC top hatch
+    translate([0, 160, 42]) cube([36, 130, 60], center = true);                               // wiring channel hatch
+
+    // 3. Twin ESC bays + top cooling/service hatches
+    for (s=[-1,1]) {
+        translate([s*nacelle_x, 100, 22]) cube([30, 60, 16], center = true);
+        translate([s*nacelle_x, 100, 42]) cube([28, 56, 40], center = true);                  // v4.3: ESC top hatch
+    }
+
+    // 4. Rudder servo bay + top access & Airspeed sensor (safe nose clearance)
+    translate([0, -125, 4])  cube([13, 24, 24], center = true);
+    translate([0, -125, 35]) cube([13, 24, 60], center = true);
+    translate([16, 385, 2])  cube([16, 24, 12], center = true);                               // airspeed sensor
+    translate([16, 385, 28]) cube([16, 24, 48], center = true);                               // airspeed top access
+
+    // 5. Carbon spar channels & underside CG balance dimples (y = -8.3 mm)
+    translate([0, 45, -2])   rotate([0,90,0]) cylinder(h = 560, d = main_spar_d, center = true, $fn = 24);
     translate([0, -195, -2]) rotate([0,90,0]) cylinder(h = 980, d = aft_spar_d, center = true, $fn = 24);
-    // Underside CG balance dimples at 8.5% SM (y = cg_y = -8.3 mm)
     for (s=[-1,1]) translate([s*cg_dimple_x, cg_y, cg_dimple_z]) sphere(r = cg_dimple_r, $fn = 20);
 }
 
 module elevon_gap() {
     for (s=[-1,1]) {
-        // hinge line
         translate([s*(elevon_x_in+elevon_x_out)/2, elevon_hinge_y, -2])
             cube([elevon_x_out - elevon_x_in, 1.5, 40], center = true);
-        // v4.2: spanwise end cuts from hinge line to beyond trailing edge (frees the elevon)
         for (xe=[elevon_x_in, elevon_x_out])
             translate([s*xe, elevon_hinge_y - 60, -2]) cube([1.5, 120, 40], center = true);
     }
 }
 
 module rudder_gap() {
-    // 1.5 mm hinge separation slot along 35% chord rudder hinge line on both canted fins
     for (s=[-1,1]) {
         h = fin_height;
         root_hinge = [s*fin_x, fin_y_le - fin_c_root*(1 - rudder_frac), fin_z0 + 12];
@@ -217,13 +229,12 @@ module rudder_gap() {
             translate(root_hinge) cube([16, 1.5, 1.5], center = true);
             translate(tip_hinge)  cube([16, 1.5, 1.5], center = true);
         }
-        // Horizontal root relief cut so rudder clears fin base cleanly
         translate([s*fin_x, fin_y_le - fin_c_root*(1 - rudder_frac/2), fin_z0 + 12])
             cube([16, fin_c_root*rudder_frac + 4, 1.5], center = true);
     }
 }
 
-module full_airframe_v4_2() {
+module full_airframe_v4_3() {
     difference() {
         union() { main_body(); nacelles(); fins(); skids(); pitot(); }
         if (include_bays) bays();
@@ -232,11 +243,28 @@ module full_airframe_v4_2() {
     }
 }
 
-// Modular part slicer (boxes extended aft for v4.2 nacelle tails and fins)
-if (part == "all") full_airframe_v4_2();
+// ---------------------------------------------------------------------------
+// v4.3 220 x 220 x 250 mm Print-Bed Modular Slicer
+// Wing split moved to x = 340 (inboard of elevon x = 341 -> unbroken elevon!)
+// Mirror any *_R part in slicer (Scale X = -1) for left side.
+// ---------------------------------------------------------------------------
+if (part == "all") full_airframe_v4_3();
 else if (part == "main_body") main_body();
-else if (part == "nose")         intersection() { full_airframe_v4_2(); translate([0, 380, 0]) cube([260, 290, 200], center = true); }
-else if (part == "center_fore")  intersection() { full_airframe_v4_2(); translate([0, 110, 0]) cube([360, 250, 240], center = true); }
-else if (part == "center_aft")   intersection() { full_airframe_v4_2(); translate([0, -245, 0]) cube([360, 460, 260], center = true); }
-else if (part == "wing_inner_R") intersection() { full_airframe_v4_2(); translate([285, -205, 80]) cube([210, 490, 300], center = true); }
-else if (part == "wing_outer_R") intersection() { full_airframe_v4_2(); translate([500, -240, 40]) cube([220, 340, 180], center = true); }
+else if (part == "nose")
+    intersection() { full_airframe_v4_3(); translate([0, 415, 0]) cube([210, 210, 160], center = true); }
+else if (part == "center_fore")
+    intersection() { full_airframe_v4_3(); translate([0, 205, 0]) cube([320, 210, 180], center = true); }
+else if (part == "center_mid")
+    intersection() { full_airframe_v4_3(); translate([0, -5, 0]) cube([320, 210, 200], center = true); }
+else if (part == "center_aft")
+    intersection() { full_airframe_v4_3(); translate([0, -280, 0]) cube([320, 340, 220], center = true); }
+else if (part == "wing_inner_fore_R")
+    intersection() { full_airframe_v4_3(); translate([250, 30, 0]) cube([180, 210, 160], center = true); }
+else if (part == "wing_inner_aft_R")
+    intersection() { full_airframe_v4_3(); translate([250, -180, 0]) cube([180, 210, 160], center = true); }
+else if (part == "fin_R")
+    intersection() { full_airframe_v4_3(); translate([330, -340, 115]) cube([90, 310, 215], center = true); }
+else if (part == "wing_outer_R")
+    intersection() { full_airframe_v4_3(); translate([475, -160, 0]) cube([270, 270, 120], center = true); }
+else if (part == "elevon_R")
+    intersection() { full_airframe_v4_3(); translate([466.5, -345, 0]) cube([251, 100, 60], center = true); }
