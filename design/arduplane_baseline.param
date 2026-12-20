@@ -1,4 +1,7 @@
-# X-40 v5.9 ArduPilot Plane baseline (SpeedyBee F405 Wing or Wing Mini, firmware target SpeedyBeeF405WING, Plane 4.7.x)
+# X-40 v5.10 ArduPilot Plane baseline (SpeedyBee F405 Wing or Wing Mini, firmware target SpeedyBeeF405WING, Plane 4.7.x)
+# v5.10 changes over v5.9: airspeed mismatch protection (ArduPilot: these protections are off by default).
+#   ARSPD_OPTIONS bit 0 SpeedMismatchDisable + bit 1 AllowSpeedMismatchRecovery + bit 3 UseEkf3Consistency = 11.
+#   ARSPD_WIND_MAX / AHRS_WIND_MAX = 10 m/s, ARSPD_WIND_WARN = 7 m/s: set them to the highest wind you fly in.
 # v5.9: no parameter value changes over v5.8 (airframe change is the captive airspeed tray only).
 # v5.8 changes over v5.7:
 #   - TRIM_THROTTLE 35 kept as a start value only: the v5.7 note "~42 W at 16 m/s" is airframe drag power (41.7 W), not
@@ -68,6 +71,10 @@ TRIM_THROTTLE,35           # v5.8: start value; replace with the logged level-fl
 ARSPD_TYPE,1
 ARSPD_USE,0                # MAIDEN SAFETY: keep 0 on Flight 1 while ARSPD_AUTOCAL=1 calibrates ratio; set to 1 on Flight 2
 ARSPD_AUTOCAL,1            # auto-calibrate airspeed ratio during maiden flight
+ARSPD_OPTIONS,11           # v5.10: disable airspeed on airspeed/groundspeed mismatch, re-enable on recovery, EKF3 consistency
+ARSPD_WIND_MAX,10          # v5.10: m/s, mismatch above this marks the sensor unhealthy (set to your local max wind)
+ARSPD_WIND_WARN,7          # v5.10: m/s, GCS warning before the sensor is disabled (keep below ARSPD_WIND_MAX)
+AHRS_WIND_MAX,10           # v5.10: m/s, airspeed used by navigation is clipped to groundspeed +- this value
 #
 # ---- battery: SpeedyBee F405 Wing / Wing Mini PDB, 4S1P Molicel P42A ----
 BATT_MONITOR,4

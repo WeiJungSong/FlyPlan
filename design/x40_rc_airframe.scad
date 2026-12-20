@@ -1,5 +1,5 @@
 // ============================================================================
-// X-40 RC Airframe - v5.9 (v5.8 review: captive airspeed tray - U-foot mount, 1.5 mm rail engagement, cover stop post)
+// X-40 RC Airframe - v5.10 (v5.9 review: pitot-tube passage, battery fixed at y 370 by spacers, warm-air path sealed)
 // Parametric OpenSCAD source.  Coordinates: X = span (right +),
 // Y = forward (nose tip at +516.8), Z = up.  Units: mm.
 // ----------------------------------------------------------------------------
@@ -118,6 +118,16 @@
 //   Option checked and rejected: MS4525DO in the avionics bay. No tube path from the pitot slot (y 451..459) to y 319 keeps
 //       >= 2.2 mm walls: the nose is 22..27 mm half-width at y 430..445 beside the 18.5 mm VTX pocket, and a path over the
 //       pack crosses the battery drop opening.
+// v5.10 corrections to v5.9 (rendered mesh, flow network and mass checks):
+//   AP. Pitot-tube passage: the camera_seat (y 448.5..466.4, z 25..34) covered the whole top of the v5.1 tube slot (352 mm3
+//       overlap), so the tubes had no way into the nose bay. The slot is widened to 11 mm (x +-5.5) and joined to the coax
+//       riser by a passage x +-6.5, y 437.5..459, z 13..25.6 (3 mm roof over the VTX pocket). Tubes and coax leave through
+//       the 13 x 11 mm floor opening behind the camera seat (y 437.5..448.5).
+//   AQ. Battery fixed at y = 370 (4 mm front and rear gaps) by two glued PETG spacers. At y 366 the pack closed both
+//       tunnel mouths in the rear wall; at y 374 it closed the VTX pocket opening.
+//   AR. battery_spacer_front (y 407.2..411, plate z 22..29.5 + side legs) closes the front gap top and both side slots, so warm VTX-pocket air no
+//       longer rises directly under the MS4525DO. A 4 x 2.8 mm groove at x 12.5..16.5 passes the VTX cable (seal with foam).
+//   AS. ArduPilot: airspeed mismatch protection enabled (ARSPD_OPTIONS, ARSPD_WIND_MAX/WARN, AHRS_WIND_MAX).
 //   5. Tricycle landing gear, removable: 3 mm music-wire mains in L-grooves
 //      under flush clamps (3 x M3 heat-set inserts each) at y = -46, wheel
 //      55 mm at x = +-106.5; steerable 3 mm Ti-6Al-4V/316L nose leg in 4 mm brass
@@ -430,7 +440,7 @@ module hatch_cuts() {
 
 
 // v5.6 AC: airframe skin around the nose cover front lip (v5.4 U swept trim: only the lip under the overhang is cut)
-module nose_overhang() { render() intersection() { full_airframe_v5_9(); translate([-8, 464, 24]) cube([16, 12, 16]); } }   // v5.8 AJ
+module nose_overhang() { render() intersection() { full_airframe_v5_10(); translate([-8, 464, 24]) cube([16, 12, 16]); } }   // v5.8 AJ
 
 module cover(name) {
     for (h = HATCHES) if (h[6] == name)
@@ -546,7 +556,8 @@ module bays() {
     // v5.5 W: pocket widened to 37 mm over y=411..440 (z -2..10) -> 1.75 mm side gaps, front corner wall restored 1.87 -> 4.27 mm
     translate([0, 425.5, (-2 + vtx_z0 + vtx_h)/2]) cube([vtx_w + 2, 29, vtx_z0 + vtx_h + 2], center = true);
     // v5.1: dedicated vertical pitot silicone-tube channel at y=451..459 (3 mm solid wall ahead of VTX pocket)
-    translate([0, 455, 11]) cube([8, 8, 29], center = true);
+    translate([0, 455, 11]) cube([11, 8, 29], center = true);                      // v5.10 AP: widened 8 -> 11 mm (two 4.5 mm tubes)
+    translate([-6.5, 437.5, 13]) cube([13, 21.5, 12.6]);                          // v5.10 AP: slot + coax riser joined under the camera seat (x +-6.5, y 437.5..459, z 13..25.6)
     difference() { camera_blister(); main_body(); }   // blister belongs to the nose cover
     // camera module pocket (+3 mm behind for the coax) and conical lens window
     cam_frame() translate([0, -3, 0]) cube([cam_dim[0] + 0.8, cam_dim[1] + 0.8 + 6, cam_dim[2] + 0.8], center = true);
@@ -722,7 +733,28 @@ module nose_tray_stop() {
     // v5.9 AN: post on the cover_nose underside, 0.4 mm behind the tray rear edge (y 391.0), fused to the spine wall and roof
     translate([6.0, 387.6, 32.5]) cube([4.2, 3.0, 24.5]);   // z 32.5..57.0 (cover shell here z 56.0..59.1; spine wall at x 10.2 z 49.5..57.8)
 }
-module full_airframe_v5_9() {
+module battery_spacer_front() {
+    // v5.10 AQ/AR: PETG, glued to the battery-bay front wall (y = 411). Pack front face at y 407.2 (pack 74 mm, 0.2 mm play).
+    //              Top seal plate z 22..29.5 over the full bay width; side legs x +-20.5..23 down to the floor (z -15)
+    //              close the 1.3 mm side slots. The VTX pocket opening (x +-18.5, z -6..10) stays clear, so the module
+    //              still slides in from the battery bay. Under the plate the 3.8 mm gap is a dead end off the pocket.
+    difference() {
+        union() {
+            translate([-23, 407.2, 22]) cube([46, 3.8, 7.5]);
+            for (s = [-1, 1]) translate([s > 0 ? 20.5 : -23, 407.2, -15]) cube([2.5, 3.8, 37]);
+        }
+        translate([12.5, 407.0, 21]) cube([4, 3.0, 10]);                          // VTX cable groove 4 x 2.8 mm, open to the pack, 1.0 mm web at the wall
+        for (m = [0, 1]) mirror([m, 0, 0]) hull() {                               // outer top corners follow the cover side slope (>= 0.4 mm clearance)
+            translate([20.6, 406, 29.5]) cube([0.01, 6, 0.01]); translate([24, 406, 24.74]) cube([0.01, 6, 0.01]); translate([24, 406, 31]) cube([0.01, 6, 0.01]);
+        }
+    }
+}
+module battery_spacer_rear() {
+    // v5.10 AQ: PETG pad glued to the battery-bay rear wall (y = 329), x -10..6, z 4..24: clear of the signal tunnel
+    //           mouth (x -24..-12, z 1..11) and the power tunnel mouth (x 14, z -10, d 10). Pack rear face at y 332.8.
+    translate([-10, 329, 4]) cube([16, 3.8, 20]);
+}
+module full_airframe_v5_10() {
     difference() {
         outer();
         if (include_bays) { bays(); hatch_cuts(); magnet_pockets_airframe(); }
@@ -732,7 +764,7 @@ module full_airframe_v5_9() {
 }
 module body_core() {   // airframe minus control surfaces and fin skins
     difference() {
-        full_airframe_v5_9();
+        full_airframe_v5_10();
         for (s = [-1,1]) { elevon_region(s); rudder_region(s); fin_skin_region(s); }
     }
 }
@@ -778,12 +810,12 @@ CELLS = [
 module cell(c) { translate([c[1], c[3], -300]) cube([c[2] - c[1], c[4] - c[3], 600]); }
 
 
-if (part == "all") full_airframe_v5_9();
+if (part == "all") full_airframe_v5_10();
 else if (part == "outer") outer();
 else if (part == "main_body") main_body();
-else if (part == "elevon_R") intersection() { full_airframe_v5_9(); elevon_region(1); }
-else if (part == "rudder_R") intersection() { full_airframe_v5_9(); rudder_region(1); }
-else if (part == "fin_R")    intersection() { full_airframe_v5_9(); fin_skin_region(1); }
+else if (part == "elevon_R") intersection() { full_airframe_v5_10(); elevon_region(1); }
+else if (part == "rudder_R") intersection() { full_airframe_v5_10(); rudder_region(1); }
+else if (part == "fin_R")    intersection() { full_airframe_v5_10(); fin_skin_region(1); }
 else if (part == "cover_nose")           difference() {   // v5.6 AC: lip trimmed where the skin overhangs it (v5.4 U)
     cover("nose");
     for (dz = [0 : 0.2 : 6]) translate([0, 0, -dz]) nose_overhang();
@@ -797,6 +829,8 @@ else if (part == "cover_steer")          cover("steer");
 else if (part == "vtx_heat_shield_tray") vtx_heat_shield_tray();
 else if (part == "airspeed_mount")       airspeed_mount();
 else if (part == "airspeed_tray")        airspeed_tray();
+else if (part == "battery_spacer_front") battery_spacer_front();
+else if (part == "battery_spacer_rear")  battery_spacer_rear();
 else if (part == "motor_firewall")       motor_firewall_disc();
 else if (part == "gear_clamp_R")         gear_clamp(1);
 else if (part == "camera_seat")          camera_seat();
