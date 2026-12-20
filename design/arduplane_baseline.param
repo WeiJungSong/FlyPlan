@@ -1,8 +1,13 @@
-# X-40 v5.7 ArduPilot Plane baseline (SpeedyBee F405 Wing or Wing Mini, firmware target SpeedyBeeF405WING, Plane 4.7.x)
+# X-40 v5.8 ArduPilot Plane baseline (SpeedyBee F405 Wing or Wing Mini, firmware target SpeedyBeeF405WING, Plane 4.7.x)
+# v5.8 changes over v5.7:
+#   - TRIM_THROTTLE 35 kept as a start value only: the v5.7 note "~42 W at 16 m/s" is airframe drag power (41.7 W), not
+#     electrical power. Set TRIM_THROTTLE to the mean throttle of a level FBWA leg at 16 m/s from the Flight 1 log.
+#   - OpenFOAM 10 deg sideslip gives Clb -0.064 and Cnb +0.088 /rad: spiral mode diverges slowly (time to double ~14 s at
+#     12 m/s). Fly Flight 1 in FBWA; in MANUAL expect a slow roll-off with stick released.
 # v5.7 additions over v5.6:
 #   - AIRSPEED_STALL=11.0 (prevents STALL_PREVENTION from assuming stall=AIRSPEED_MIN=13.5 and locking bank angle to 25 deg at 14 m/s)
 #   - SCALING_SPEED=16 (aligns PID speed-scaling center with AIRSPEED_CRUISE=16 m/s)
-#   - TRIM_THROTTLE=35 (calibrated for ~42 W at 16 m/s on Flight 1 when ARSPD_USE=0; default 45% is too fast)
+#   - TRIM_THROTTLE=35 start value (see v5.8 note above)
 # v5.6 additions over v5.5:
 #   - AIRSPEED_MIN / AIRSPEED_CRUISE / AIRSPEED_MAX set explicitly. OpenFOAM RANS (clean airframe) combined with the VLM
 #     elevon derivatives gives a minimum trimmed speed of about 10.5 m/s (trimmed CL ~0.41 at elevon about -19 deg);
@@ -58,7 +63,7 @@ AIRSPEED_MIN,13.5          # v5.6: >= 1.25 x 10.6 m/s minimum trimmed speed (CFD
 AIRSPEED_CRUISE,16         # v5.6: cruise target (CFD: single-pass VTX cooling via top louvres)
 AIRSPEED_MAX,26            # v5.6: highest CFD-checked speed (nose cover held down by louvre suction)
 SCALING_SPEED,16           # v5.7: center of PID airspeed scaling aligned to AIRSPEED_CRUISE
-TRIM_THROTTLE,35           # v5.7: cruise throttle baseline (~42 W at 16 m/s) for Flight 1 when ARSPD_USE=0
+TRIM_THROTTLE,35           # v5.8: start value; replace with the logged level-flight throttle at 16 m/s (FBWA, Flight 1)
 ARSPD_TYPE,1
 ARSPD_USE,0                # MAIDEN SAFETY: keep 0 on Flight 1 while ARSPD_AUTOCAL=1 calibrates ratio; set to 1 on Flight 2
 ARSPD_AUTOCAL,1            # auto-calibrate airspeed ratio during maiden flight

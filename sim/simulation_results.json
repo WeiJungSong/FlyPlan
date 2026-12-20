@@ -1,0 +1,446 @@
+{
+ "version": "5.8",
+ "date": "2026-12-19",
+ "base": "v5.7 (Drive) + AH, AI, AJ, AK",
+ "changes": {
+  "AH": "v5.6 rear-bottom intake y415..419 restored with v5.7 22x5 mm front inlet",
+  "AI": "vtx_plenum_baffle removed; 0.71 g airspeed_mount (rails 1.6 mm further forward than v5.7, clear of battery drop opening)",
+  "AJ": "nose_overhang on full airframe inside render() (v5.6 trim)",
+  "AK": "airspeed_tray lips 20.5 mm apart (v5.7 19.0 mm); tray removal: slide 2.5 mm aft then lift",
+  "params": "TRIM_THROTTLE start-value note; spiral-mode note"
+ },
+ "geometry": {
+  "watertight": true,
+  "bodies": 6,
+  "mount": {
+   "watertight": true,
+   "bodies": 1,
+   "vol_mm3": 557.6,
+   "mass_g_PETG": 0.71,
+   "bounds": [
+    [
+     -11.2,
+     409.6,
+     25.0
+    ],
+    [
+     11.2,
+     414.0,
+     36.2
+    ]
+   ]
+  },
+  "removed_vs_v57": [
+   [
+    1837.1,
+    [
+     -9.0,
+     415.0,
+     -33.4
+    ],
+    [
+     9.0,
+     419.0,
+     -6.0
+    ]
+   ]
+  ],
+  "added_vs_v57": [],
+  "removed_vs_v56": [
+   [
+    790.7,
+    [
+     -11.0,
+     441.3,
+     -29.1
+    ],
+    [
+     11.0,
+     481.9,
+     -6.0
+    ]
+   ],
+   [
+    600.0,
+    [
+     -10.0,
+     416.0,
+     10.0
+    ],
+    [
+     10.0,
+     418.0,
+     25.0
+    ]
+   ]
+  ],
+  "added_vs_v56": [
+   [
+    600.0,
+    [
+     -10.0,
+     430.0,
+     10.0
+    ],
+    [
+     10.0,
+     432.0,
+     25.0
+    ]
+   ]
+  ],
+  "interf": {
+   "mount_vs_airframe": 0.0,
+   "tray_vs_airframe": 0.0,
+   "mount_vs_tray": 0.0,
+   "mount_vs_cover(v5.7 cover)": 0.0,
+   "mount_vs_battery366": 0.0,
+   "mount_vs_battery374": 0.0,
+   "tray_vs_battery374": 0.0,
+   "sensor_vs_mount": 0.0,
+   "sensor_vs_airframe": 0.0
+  },
+  "mount_floor_solid_fraction": 1.0,
+  "mount_vs_battery_drop_prism_y329_411": 31.584,
+  "vtx_path": 0.0,
+  "vtx_module": 0.0,
+  "battery": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "wall_battery_bay_to_rear_intake_solid": 1.0,
+  "open_bottom_front_inlet_mm2": 147.4,
+  "open_bottom_rear_intake_mm2": 83.0,
+  "open_right_flank_mm2": 0.0,
+  "cover": {
+   "watertight": true,
+   "bodies": 1,
+   "vol": 24714.3,
+   "v56": 24823.5,
+   "v57": 24585.9
+  },
+  "C1": {
+   "watertight": true,
+   "bodies": 1,
+   "vol": 621945.6,
+   "inside_all": 1.0
+  },
+  "cover_removed_vs_v56_front": [
+   [
+    18.7,
+    [
+     -10.2,
+     432.2,
+     54.0
+    ],
+    [
+     10.0,
+     463.3,
+     58.6
+    ]
+   ]
+  ],
+  "seated": {
+   "cover": 0.026,
+   "cover_vs_seat": 0.0,
+   "cover_vs_camera": 0.0,
+   "cover_vs_mount": 0.0,
+   "cover_vs_tray": 0.0,
+   "cover_vs_sensor": 0.0,
+   "tray_vs_sensor_overlap?": 26.0,
+   "mount_vs_airframe": 0.0,
+   "tray_vs_airframe": 0.0,
+   "mount_vs_tray": 0.0,
+   "mount_vs_battery_drop_prism": 0.0,
+   "mount_vs_vent_prism": 0.0
+  },
+  "lift_cover": {
+   "0.5": [
+    0.032,
+    0.0,
+    0.0
+   ],
+   "1": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "2": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "5": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "10": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "40": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "tray_lift_out": {
+   "0.5": [
+    0.128,
+    0.0
+   ],
+   "1": [
+    0.768,
+    0.0
+   ],
+   "2": [
+    2.048,
+    0.0
+   ],
+   "3": [
+    1.536,
+    0.0
+   ],
+   "5": [
+    0.0,
+    0.0
+   ],
+   "10": [
+    0.0,
+    0.0
+   ]
+  },
+  "nose_front_open_mm2": 428.8,
+  "louvre_zone_open_mm2": 246.8,
+  "tray_removal": "slide aft 0.5..3 mm and lift 0.5..10 mm: 0 mm3 vs mount and airframe; vertical lift without sliding: 0.13..2.05 mm3 (tongue in closed slot)",
+  "v57_found_in_this_round": {
+   "rails_over_battery_drop_opening_mm3": 31.6,
+   "tray_lip_gap_mm": 19.0,
+   "vertical_tray_lift_blocked": true
+  }
+ },
+ "vtx_flow_network_v58": {
+  "c09": {
+   "V": 9,
+   "Cp_inlet": 0.282,
+   "Cp_rear": 0.264,
+   "Cp_louvres": -0.368,
+   "total": 0.744,
+   "front_inlet": 0.515,
+   "rear_inlet": 0.229,
+   "over_top_to_vent": 0.555,
+   "via_battery_bay": 0.19,
+   "Cp_bay": -0.2,
+   "dT_10W": 13.4
+  },
+  "c10": {
+   "V": 10,
+   "Cp_inlet": 0.231,
+   "Cp_rear": 0.211,
+   "Cp_louvres": -0.362,
+   "total": 0.8,
+   "front_inlet": 0.55,
+   "rear_inlet": 0.249,
+   "over_top_to_vent": 0.595,
+   "via_battery_bay": 0.205,
+   "Cp_bay": -0.205,
+   "dT_10W": 12.4
+  },
+  "c12": {
+   "V": 12,
+   "Cp_inlet": 0.164,
+   "Cp_rear": 0.142,
+   "Cp_louvres": -0.295,
+   "total": 0.852,
+   "front_inlet": 0.585,
+   "rear_inlet": 0.267,
+   "over_top_to_vent": 0.632,
+   "via_battery_bay": 0.219,
+   "Cp_bay": -0.172,
+   "dT_10W": 11.7
+  },
+  "c16": {
+   "V": 16,
+   "Cp_inlet": 0.096,
+   "Cp_rear": 0.075,
+   "Cp_louvres": -0.22,
+   "total": 0.957,
+   "front_inlet": 0.655,
+   "rear_inlet": 0.303,
+   "over_top_to_vent": 0.709,
+   "via_battery_bay": 0.249,
+   "Cp_bay": -0.132,
+   "dT_10W": 10.4
+  },
+  "c26": {
+   "V": 26,
+   "Cp_inlet": 0.049,
+   "Cp_rear": 0.028,
+   "Cp_louvres": -0.137,
+   "total": 1.228,
+   "front_inlet": 0.835,
+   "rear_inlet": 0.393,
+   "over_top_to_vent": 0.902,
+   "via_battery_bay": 0.326,
+   "Cp_bay": -0.082,
+   "dT_10W": 8.1
+  },
+  "c12b_beta10": {
+   "V": 12,
+   "Cp_inlet": 0.039,
+   "Cp_rear": 0.034,
+   "Cp_louvres": -0.429,
+   "total": 0.869,
+   "front_inlet": 0.585,
+   "rear_inlet": 0.284,
+   "over_top_to_vent": 0.645,
+   "via_battery_bay": 0.224,
+   "Cp_bay": -0.3,
+   "dT_10W": 11.4
+  }
+ },
+ "nose_cover_peel_v58": {
+  "9 m/s 1g": {
+   "bay_Cp": -0.2,
+   "cover_lift_N": 0.026,
+   "peel_moment_Nmm": 1.9,
+   "SF_N35": 385.8,
+   "SF_N52": 576.2
+  },
+  "12 m/s 1g": {
+   "bay_Cp": -0.172,
+   "cover_lift_N": -0.008,
+   "peel_moment_Nmm": 0.2,
+   "SF_N35": 4550.5,
+   "SF_N52": 6796.1
+  },
+  "16 m/s 1g": {
+   "bay_Cp": -0.132,
+   "cover_lift_N": -0.049,
+   "peel_moment_Nmm": -1.8,
+   "SF_N35": "pressed down",
+   "SF_N52": "pressed down"
+  },
+  "26 m/s 1g": {
+   "bay_Cp": -0.082,
+   "cover_lift_N": -0.135,
+   "peel_moment_Nmm": -4.5,
+   "SF_N35": "pressed down",
+   "SF_N52": "pressed down"
+  },
+  "26 m/s 2g (interp)": {
+   "bay_Cp": -0.082,
+   "cover_lift_N": -0.055,
+   "peel_moment_Nmm": 0.4,
+   "SF_N35": 1941.0,
+   "SF_N52": 2898.8
+  },
+  "26 m/s 2g, louvres blocked (bay Cp 0)": {
+   "bay_Cp": 0.0,
+   "cover_lift_N": 0.183,
+   "peel_moment_Nmm": 15.8,
+   "SF_N35": 47.0,
+   "SF_N52": 70.2
+  }
+ },
+ "cfd_basis": "outer mold unchanged since v5.0: OpenFOAM cases c09,c10,c12,c16,c26 (half model, 499,891 cells), c09f (802,240 cells), c12b (10 deg sideslip, full span, 1,000,769 cells) apply directly",
+ "trim_speed_min_m_s": {
+  "coarse": 10.53,
+  "fine": 10.6,
+  "note": "CG 0.38 mm forward of v5.6: effect < 0.1 m/s"
+ },
+ "lateral": {
+  "CFD_beta_derivs_per_rad": {
+   "CYb": -0.407,
+   "Clb": -0.064,
+   "Cnb": 0.0882
+  },
+  "spiral_eig_12ms": 0.0501,
+  "spiral_T2_s": 13.8,
+  "dutch_roll": "-0.61 +- 5.87i",
+  "roll": -13.31
+ },
+ "mass_aero": {
+  "gear": {
+   "AUW_g": 1454.2,
+   "cg": [
+    0.5,
+    -3.46,
+    12.37
+   ],
+   "SM": 0.0896,
+   "stall_strip": {
+    "V": 7.75,
+    "alpha": 17.42,
+    "de": -20.46
+   },
+   "polar_V_P_W": [
+    [
+     10,
+     28.7
+    ],
+    [
+     12,
+     31.9
+    ],
+    [
+     14,
+     36.5
+    ],
+    [
+     16,
+     41.8
+    ],
+    [
+     18,
+     48.2
+    ]
+   ]
+  },
+  "nogear": {
+   "AUW_g": 1389.7,
+   "cg": [
+    0.52,
+    -4.34,
+    17.05
+   ],
+   "SM": 0.0876,
+   "stall_strip": {
+    "V": 7.5,
+    "alpha": 17.68,
+    "de": -20.38
+   },
+   "polar_V_P_W": [
+    [
+     10,
+     26.3
+    ],
+    [
+     12,
+     29.1
+    ],
+    [
+     14,
+     32.6
+    ],
+    [
+     16,
+     36.6
+    ],
+    [
+     18,
+     41.3
+    ]
+   ]
+  }
+ },
+ "landing_gear": {
+  "pitch_prop_strike_deg": 11.65,
+  "tipback_deg": 13.7,
+  "nose_load_frac": 0.14,
+  "overturn_deg": 58.46
+ }
+}
