@@ -1,0 +1,628 @@
+{
+ "review_of": "v5.7 (Drive folder v5.7)",
+ "date": "2026-12-19",
+ "geometry": {
+  "watertight": true,
+  "bodies": 6,
+  "removed_vs_v56": [
+   [
+    790.7,
+    [
+     -11.0,
+     441.3,
+     -29.1
+    ],
+    [
+     11.0,
+     481.9,
+     -6.0
+    ]
+   ],
+   [
+    600.0,
+    [
+     -10.0,
+     416.0,
+     10.0
+    ],
+    [
+     10.0,
+     418.0,
+     25.0
+    ]
+   ]
+  ],
+  "added_vs_v56": [
+   [
+    1837.1,
+    [
+     -9.0,
+     415.0,
+     -33.4
+    ],
+    [
+     9.0,
+     419.0,
+     -6.0
+    ]
+   ],
+   [
+    600.0,
+    [
+     -10.0,
+     430.0,
+     10.0
+    ],
+    [
+     10.0,
+     432.0,
+     25.0
+    ]
+   ]
+  ],
+  "cover_removed_vs_v56": [
+   [
+    23.3,
+    [
+     -10.0,
+     410.4,
+     57.8
+    ],
+    [
+     10.0,
+     411.8,
+     59.5
+    ]
+   ],
+   [
+    7.0,
+    [
+     -10.5,
+     457.7,
+     25.0
+    ],
+    [
+     -2.7,
+     472.7,
+     31.5
+    ]
+   ],
+   [
+    114.5,
+    [
+     -8.3,
+     468.3,
+     32.3
+    ],
+    [
+     8.3,
+     472.0,
+     40.5
+    ]
+   ],
+   [
+    39.7,
+    [
+     -10.0,
+     414.2,
+     50.7
+    ],
+    [
+     10.0,
+     417.8,
+     58.6
+    ]
+   ],
+   [
+    32.0,
+    [
+     -10.0,
+     420.2,
+     50.7
+    ],
+    [
+     10.0,
+     423.8,
+     58.6
+    ]
+   ],
+   [
+    24.8,
+    [
+     -10.0,
+     426.2,
+     52.7
+    ],
+    [
+     10.0,
+     429.8,
+     58.6
+    ]
+   ],
+   [
+    26.5,
+    [
+     -10.0,
+     416.3,
+     57.8
+    ],
+    [
+     10.0,
+     417.8,
+     59.6
+    ]
+   ],
+   [
+    29.9,
+    [
+     -10.0,
+     420.2,
+     57.8
+    ],
+    [
+     10.0,
+     423.8,
+     59.7
+    ]
+   ],
+   [
+    18.7,
+    [
+     -10.2,
+     432.2,
+     54.0
+    ],
+    [
+     10.0,
+     463.3,
+     58.6
+    ]
+   ],
+   [
+    33.4,
+    [
+     -10.0,
+     428.1,
+     57.8
+    ],
+    [
+     10.0,
+     429.8,
+     59.8
+    ]
+   ],
+   [
+    7.0,
+    [
+     2.7,
+     457.7,
+     25.0
+    ],
+    [
+     10.5,
+     472.7,
+     31.5
+    ]
+   ]
+  ],
+  "cover_added_vs_v56": [
+   [
+    42.5,
+    [
+     -11.6,
+     363.3,
+     41.3
+    ],
+    [
+     11.6,
+     421.8,
+     57.8
+    ]
+   ],
+   [
+    15.2,
+    [
+     -10.0,
+     415.8,
+     51.4
+    ],
+    [
+     10.0,
+     420.2,
+     57.8
+    ]
+   ],
+   [
+    10.6,
+    [
+     -10.0,
+     423.8,
+     52.0
+    ],
+    [
+     10.0,
+     426.2,
+     57.8
+    ]
+   ],
+   [
+    7.8,
+    [
+     -10.0,
+     413.4,
+     58.6
+    ],
+    [
+     10.0,
+     416.3,
+     59.6
+    ]
+   ],
+   [
+    9.7,
+    [
+     -10.0,
+     419.4,
+     58.6
+    ],
+    [
+     10.0,
+     420.2,
+     59.7
+    ]
+   ],
+   [
+    11.7,
+    [
+     -10.0,
+     425.3,
+     58.6
+    ],
+    [
+     10.0,
+     428.1,
+     59.8
+    ]
+   ],
+   [
+    6.5,
+    [
+     -10.0,
+     429.8,
+     53.3
+    ],
+    [
+     10.0,
+     432.2,
+     57.8
+    ]
+   ],
+   [
+    14.0,
+    [
+     -10.0,
+     431.2,
+     58.6
+    ],
+    [
+     10.0,
+     432.2,
+     59.9
+    ]
+   ]
+  ],
+  "seated": {
+   "nose": 0.025,
+   "baffle_vs_airframe": 0.0,
+   "tray_vs_airframe": 0.0,
+   "baffle_vs_cover": 0.0,
+   "tray_vs_cover": 0.0
+  },
+  "lift": {
+   "0.5": 0.007,
+   "1": 0.0,
+   "2": 0.0,
+   "5": 0.0
+  },
+  "chimney_top_to_cover_underside_gap_mm": {
+   "min": 3.11,
+   "max": 5.97,
+   "mean": 3.92
+  },
+  "louvre_inlets_at_z54_mm2": {
+   "into_chimney_bore": 141.4,
+   "over_chimney_wall": 22.3,
+   "outside_chimney": 84.3
+  },
+  "louvre_inlet_y_ranges": [
+   [
+    415.0,
+    418.0
+   ],
+   [
+    415.0,
+    424.0
+   ],
+   [
+    421.0,
+    430.0
+   ],
+   [
+    427.0,
+    436.0
+   ]
+  ],
+  "nose_front_open_mm2": 495.2,
+  "bottom_inlet_open_mm2": 76.6,
+  "bottom_rear_outlet_open_mm2": 0.0
+ },
+ "vtx_flow_network": {
+  "c09": {
+   "v5.6": {
+    "total": 0.654,
+    "front_inlet": 0.38,
+    "rear_inlet": 0.273,
+    "over_top_to_vent": 0.488,
+    "via_battery_bay": 0.165,
+    "Cp_bay": -0.245,
+    "dT_10W": 15.2
+   },
+   "v5.7_foam3mm_gap70": {
+    "total": 0.619,
+    "over_top_to_vent": 0.452,
+    "under_module_to_battery_bay": 0.168,
+    "Cp_bay": -0.296,
+    "Cp_chimney": -0.279,
+    "dT_10W": 16.1
+   },
+   "v5.7_no_foam_gap300": {
+    "total": 0.621,
+    "over_top_to_vent": 0.463,
+    "under_module_to_battery_bay": 0.158,
+    "Cp_bay": -0.287,
+    "Cp_chimney": -0.286,
+    "dT_10W": 16.0
+   },
+   "v5.7_perfect_seal": {
+    "total": 0.613,
+    "over_top_to_vent": 0.415,
+    "under_module_to_battery_bay": 0.198,
+    "Cp_bay": -0.323,
+    "Cp_chimney": -0.256,
+    "dT_10W": 16.2
+   },
+   "alt_v57inlet_plus_rear_no_chimney": {
+    "total": 0.749,
+    "front_inlet": 0.52,
+    "rear_inlet": 0.229,
+    "over_top_to_vent": 0.558,
+    "Cp_bay": -0.202,
+    "dT_10W": 13.3
+   }
+  },
+  "c12": {
+   "v5.6": {
+    "total": 0.756,
+    "front_inlet": 0.433,
+    "rear_inlet": 0.323,
+    "over_top_to_vent": 0.563,
+    "via_battery_bay": 0.193,
+    "Cp_bay": -0.212,
+    "dT_10W": 13.2
+   },
+   "v5.7_foam3mm_gap70": {
+    "total": 0.701,
+    "over_top_to_vent": 0.509,
+    "under_module_to_battery_bay": 0.192,
+    "Cp_bay": -0.244,
+    "Cp_chimney": -0.232,
+    "dT_10W": 14.2
+   },
+   "v5.7_no_foam_gap300": {
+    "total": 0.703,
+    "over_top_to_vent": 0.523,
+    "under_module_to_battery_bay": 0.18,
+    "Cp_bay": -0.237,
+    "Cp_chimney": -0.236,
+    "dT_10W": 14.2
+   },
+   "v5.7_perfect_seal": {
+    "total": 0.694,
+    "over_top_to_vent": 0.466,
+    "under_module_to_battery_bay": 0.229,
+    "Cp_bay": -0.262,
+    "Cp_chimney": -0.216,
+    "dT_10W": 14.3
+   },
+   "alt_v57inlet_plus_rear_no_chimney": {
+    "total": 0.865,
+    "front_inlet": 0.594,
+    "rear_inlet": 0.272,
+    "over_top_to_vent": 0.642,
+    "Cp_bay": -0.18,
+    "dT_10W": 11.5
+   }
+  },
+  "c16": {
+   "v5.6": {
+    "total": 0.86,
+    "front_inlet": 0.488,
+    "rear_inlet": 0.372,
+    "over_top_to_vent": 0.639,
+    "via_battery_bay": 0.222,
+    "Cp_bay": -0.165,
+    "dT_10W": 11.6
+   },
+   "v5.7_foam3mm_gap70": {
+    "total": 0.784,
+    "over_top_to_vent": 0.567,
+    "under_module_to_battery_bay": 0.218,
+    "Cp_bay": -0.183,
+    "Cp_chimney": -0.175,
+    "dT_10W": 12.7
+   },
+   "v5.7_no_foam_gap300": {
+    "total": 0.786,
+    "over_top_to_vent": 0.583,
+    "under_module_to_battery_bay": 0.203,
+    "Cp_bay": -0.179,
+    "Cp_chimney": -0.178,
+    "dT_10W": 12.7
+   },
+   "v5.7_perfect_seal": {
+    "total": 0.778,
+    "over_top_to_vent": 0.518,
+    "under_module_to_battery_bay": 0.26,
+    "Cp_bay": -0.195,
+    "Cp_chimney": -0.165,
+    "dT_10W": 12.8
+   },
+   "alt_v57inlet_plus_rear_no_chimney": {
+    "total": 0.984,
+    "front_inlet": 0.671,
+    "rear_inlet": 0.313,
+    "over_top_to_vent": 0.728,
+    "Cp_bay": -0.142,
+    "dT_10W": 10.1
+   }
+  },
+  "c26": {
+   "v5.6": {
+    "total": 1.142,
+    "front_inlet": 0.636,
+    "rear_inlet": 0.506,
+    "over_top_to_vent": 0.841,
+    "via_battery_bay": 0.301,
+    "Cp_bay": -0.11,
+    "dT_10W": 8.7
+   },
+   "v5.7_foam3mm_gap70": {
+    "total": 0.999,
+    "over_top_to_vent": 0.715,
+    "under_module_to_battery_bay": 0.284,
+    "Cp_bay": -0.114,
+    "Cp_chimney": -0.11,
+    "dT_10W": 10.0
+   },
+   "v5.7_no_foam_gap300": {
+    "total": 1.001,
+    "over_top_to_vent": 0.738,
+    "under_module_to_battery_bay": 0.263,
+    "Cp_bay": -0.112,
+    "Cp_chimney": -0.112,
+    "dT_10W": 9.9
+   },
+   "v5.7_perfect_seal": {
+    "total": 0.992,
+    "over_top_to_vent": 0.65,
+    "under_module_to_battery_bay": 0.342,
+    "Cp_bay": -0.121,
+    "Cp_chimney": -0.104,
+    "dT_10W": 10.0
+   },
+   "alt_v57inlet_plus_rear_no_chimney": {
+    "total": 1.304,
+    "front_inlet": 0.877,
+    "rear_inlet": 0.426,
+    "over_top_to_vent": 0.956,
+    "Cp_bay": -0.095,
+    "dT_10W": 7.6
+   }
+  }
+ },
+ "inlet_walls_mm": {
+  "v5.7_to_pitot_bore": 6.08,
+  "v5.7_to_pitot_channel": 5.0,
+  "v5.6_to_pitot_bore": 6.57,
+  "v5.6_to_pitot_channel": 5.5
+ },
+ "battery_tray_overlap": "airspeed_tray x+-10.5 y389.4..411.2 z32..35.1 lies over the pack footprint (x+-21.7, y333..407): tray must come out for every battery swap",
+ "mass_aero_v57": {
+  "AUW_g": 1457.0,
+  "cg": [
+   0.5,
+   -2.63,
+   12.43
+  ],
+  "SM": 0.0912,
+  "stall": {
+   "V": 7.75,
+   "alpha": 17.53,
+   "de": -20.93
+  },
+  "polar_V_P_W": [
+   [
+    10,
+    28.7
+   ],
+   [
+    12,
+    31.8
+   ],
+   [
+    14,
+    36.4
+   ],
+   [
+    16,
+    41.7
+   ],
+   [
+    18,
+    48.2
+   ]
+  ]
+ },
+ "battery_aft_claim": {
+  "bay_centre_range_y": [
+   366,
+   374
+  ],
+  "cg_per_mm_battery": 0.206,
+  "8mm_aft_SM_change_pct": -0.31,
+  "note": "y 366 is already the rear limit of the bay"
+ },
+ "cfd_sideslip_12ms_a7.14_b10": {
+  "mesh_cells": 1000769,
+  "CL": 0.351,
+  "Cm": -0.0261,
+  "CY": -0.0709,
+  "Cl": -0.0112,
+  "Cn": 0.0154,
+  "per_rad": {
+   "CYb": -0.407,
+   "Clb": -0.064,
+   "Cnb": 0.0882
+  },
+  "ASB": {
+   "CYb": -0.456,
+   "Clb": -0.101,
+   "Cnb": 0.05
+  },
+  "lateral_modes_12ms": {
+   "ASB": {
+    "roll": -13.56,
+    "dutch_roll": "-0.51 +- 5.18i",
+    "spiral": -0.0284
+   },
+   "with_CFD_beta_derivs": {
+    "roll": -13.31,
+    "dutch_roll": "-0.61 +- 5.87i",
+    "spiral": 0.0501,
+    "spiral_time_to_double_s": 13.8
+   }
+  },
+  "opening_Cp": {
+   "inlet": 0.055,
+   "louvres_mean": -0.425,
+   "louvres_left": -0.357,
+   "louvres_right": -0.473,
+   "beta0_inlet": 0.163,
+   "beta0_louvres": -0.284
+  }
+ },
+ "params": {
+  "AIRSPEED_STALL": "stall prevention uses it; 0 -> AIRSPEED_MIN (ArduPilot docs)",
+  "TRIM_THROTTLE_35": "basis '42 W at 16 m/s' equals airframe drag power 41.7 W (ASB), not electrical power; value unverified"
+ }
+}

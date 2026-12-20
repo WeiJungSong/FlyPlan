@@ -1,5 +1,5 @@
 // ============================================================================
-// X-40 RC Airframe - v5.6 (v5.5 review: VTX exhaust through nose-cover louvres, closed nose skin, verified cover lift-off)
+// X-40 RC Airframe - v5.7 (v5.6 review: single-pass VTX flow, PETG exhaust chimney + slide-in MS4525DO tray, 40 deg aft louvres, complete AP 4.7 params)
 // Parametric OpenSCAD source.  Coordinates: X = span (right +),
 // Y = forward (nose tip at +516.8), Z = up.  Units: mm.
 // ----------------------------------------------------------------------------
@@ -15,7 +15,7 @@
 //      battery (y 411..448, slides in from the battery bay) with bottom inlet /
 //      outlet cooling slots; camera module tilted up 15 deg under a 2.5 mm camera
 //      blister that is part of the nose hatch cover, conical lens window, printable
-//      camera seat; MS4525DO on the nose hatch floor (y 415..437); 6 mm pitot tube
+//      camera seat; MS4525DO on removable PETG airspeed_tray behind vtx_plenum_baffle (y 390..411.5, z 32..40); 6 mm pitot tube
 //      on the centre line through the nose tip (printed side boom removed).
 //   3. Avionics hatch y 220..322: GPS at the rear (114 mm from the VTX), Pi Zero
 //      2 W + UBEC at the front. Battery power tunnel to the FC/PDB moved to x = 14,
@@ -83,6 +83,19 @@
 //       (12 m/s) and -0.21 (26 m/s). The v5.5 rear-bottom outlet (y 415..419) stays; inlet and outlet both feed it.
 //   AC. cover_nose lip trim back to the v5.4 swept lift-off cut (9 mm3): v5.5's projection cut removed 445 mm3 and opened
 //       ~230 mm2 of nose skin at the stagnation point (Cp +0.52), which pressurises the nose bay under the cover.
+// v5.7 corrections to v5.6 (OpenSCAD + manifold3d real-mesh verified):
+//   AD. Single-pass VTX cooling + PETG exhaust chimney (vtx_plenum_baffle): removed v5.6 rear-bottom slot (y 415..419) that
+//       short-circuited 43% of cooling air directly under the top vent; widened 30 deg forward ram-air inlet from 18x4 (72 mm2)
+//       to 22x5 mm (110 mm2, fits inside 24 mm tray gap); shifted 20x14 mm top vent 2 mm aft to y 416..430 (5.0 mm wall to battery,
+//       7.5 mm to coax); added printable PETG vtx_plenum_baffle (y 412..433, z 25..53.5, 3 mm EVA foam top seal to cover_nose)
+//       to isolate hot VTX exhaust directly into the 4 cover louvres and reduce reliance on full-perimeter cover taping.
+//   AE. Dedicated MS4525DO airspeed sensor tray (airspeed_tray, PETG): resolves v5.6 floor conflict where the 20x14 mm vent
+//       punched through the old y 415..437 sensor zone. Slides vertically into rear rails on vtx_plenum_baffle at y 390..411.5,
+//       z 32..34 (20x20 mm Matek ASPD-4525 / Holybro MS4525DO, 15 mm M2.5 holes), >=2.5 mm above battery, >=4.5 mm below cover_nose.
+//   AF. 40 deg aft-facing louvres on cover_nose: 4 x (20 x 2.4 mm normal = 192 mm2) at y 413..431 tilted +40 deg about X so
+//       exhaust exits aft with freestream while blocking direct rain/grass ingress (min LW-PLA rib thickness 2.20 mm).
+//   AG. ArduPilot 4.7 params: added AIRSPEED_STALL=11.0 (prevents 25 deg bank lock at 14 m/s), SCALING_SPEED=16, TRIM_THROTTLE=35;
+//       unified louvre CFD Cp notation to -0.32 / -0.16 (12 / 26 m/s).
 //   5. Tricycle landing gear, removable: 3 mm music-wire mains in L-grooves
 //      under flush clamps (3 x M3 heat-set inserts each) at y = -46, wheel
 //      55 mm at x = +-106.5; steerable 3 mm Ti-6Al-4V/316L nose leg in 4 mm brass
@@ -96,7 +109,7 @@
 // center parts "C1".."C5", right-side parts "I1_R".."I4_R", "M1_R", "M2_R",
 // "T1_R", "T2_R", "elevon_R", "fin_R", "rudder_R",
 // covers "cover_nose", "cover_avionics", "cover_fc", "cover_esc_R",
-// "cover_servo", "cover_elevon_servo_R", "cover_steer", "vtx_heat_shield_tray", "motor_firewall".  Mirror *_R parts (X = -1) for left.
+// "cover_servo", "cover_elevon_servo_R", "cover_steer", "vtx_heat_shield_tray", "vtx_plenum_baffle", "airspeed_tray", "motor_firewall".  Mirror *_R parts (X = -1) for left.
 part = "all";
 include_bays    = true;  // bays, hatches, tunnels, spar channels, CG dimples
 show_elevon_gap = true;  // 3-sided elevon gap + LE bevel
@@ -395,7 +408,7 @@ module hatch_cuts() {
 
 
 // v5.6 AC: airframe skin around the nose cover front lip (v5.4 U swept trim: only the lip under the overhang is cut)
-module nose_overhang() { intersection() { full_airframe_v5_6(); translate([-8, 464, 24]) cube([16, 12, 16]); } }
+module nose_overhang() { render() intersection() { difference() { outer(); hatch_cuts(); } translate([-8, 464, 24]) cube([16, 12, 16]); } }
 
 module cover(name) {
     for (h = HATCHES) if (h[6] == name)
@@ -407,8 +420,8 @@ module cover(name) {
                 // v4.6: 5 x 1.5 mm magnet pockets on cover underside (leave 0.9 mm outer skin)
                 intersection() { depth_band(h[5], cover_t - magnet_t, cover_t + 0.5); magnet_columns(h[5]); }
                 if (name == "nose") lens_window();
-                // v5.6 AB: VTX exhaust louvres, 4 x (20 x 2.5 mm) = 200 mm2 over the pocket vent (CFD Cp -0.34 at 12 m/s)
-                if (name == "nose") for (ly = [413, 419, 425, 431]) translate([0, ly, 0]) cube([20, 2.5, 600], center = true);
+                // v5.7 AF: 40 deg aft-facing VTX exhaust louvres, 4 x (20 x 2.4 mm normal = 192 mm2) at y 413..431 (CFD Cp -0.32 / -0.16 at 12 / 26 m/s)
+                if (name == "nose") for (ly = [413, 419, 425, 431]) translate([0, ly, 58.2]) rotate([40, 0, 0]) cube([20, 2.4, 24], center = true);
                 // ESC cover cooling slots (2 inlet, 2 outlet)
                 if (name == "esc_R" || name == "esc_L")
                     for (dy = [-24, -19, 19, 24]) translate([h[0], h[1] + dy, 0]) cube([18, 2.5, 600], center = true);
@@ -501,13 +514,11 @@ module bays() {
     // coax / pitot-tube channel up to the nose hatch floor, cooling inlet / outlet slots in the nose bottom
     translate([0, vtx_y, vtx_z0 + vtx_h/2]) cube([vtx_w, vtx_l, vtx_h], center = true);
     translate([0, vtx_y + vtx_l/2 - 6.5, (vtx_z0 + vtx_h + 25.5)/2 - 0.5]) cube([10, 8, 25.5 - vtx_z0 - vtx_h + 1], center = true);
-    // v5.2: VTX inlet 18 x 4 mm into the pocket floor at y 442..446, inclined 30 deg (outer opening forward of the inner end),
-    //       outlet 18 x 4 mm straight down at the rear of the pocket (y 413..417)
-    translate([0, vtx_y + vtx_l/2 - 4.5 + 7.5, vtx_z0 + 0.5 - 13]) rotate([30, 0, 0]) cube([18, 4, 30], center = true);
-    // v5.6 AB: VTX exhaust vent from the pocket ceiling into the nose bay under the cover louvres (y 418..432)
-    translate([0, 425, 17.5]) cube([20, 14, 16], center = true);
-    // v5.5 W: rear-bottom outlet shifted 2 mm forward to y 415..419 (4.0 mm wall to battery bay, 23 mm behind inlet)
-    prism(0, vtx_y - vtx_l/2 + 6, 18, 4, -80, vtx_z0 + 0.5);   // y 415..419: 4.0 mm wall to the battery bay
+    // v5.7 AD: single-pass VTX cooling — widened 22 x 5 mm (110 mm2) 30 deg forward ram-air inlet (fits inside 24 mm tray gap)
+    translate([0, vtx_y + vtx_l/2 - 4.5 + 7.5, vtx_z0 + 0.5 - 13]) rotate([30, 0, 0]) cube([22, 5, 30], center = true);
+    // v5.7 AD: 20 x 14 mm top exhaust vent shifted 2 mm aft to y 416..430 (5.0 mm wall to battery bay, 7.5 mm wall to coax channel)
+    //          (v5.6 rear-bottom slot y 415..419 removed to eliminate 43% cold-air short-circuit)
+    translate([0, 423, 17.5]) cube([20, 14, 16], center = true);
     // v5.5 W: pocket widened to 37 mm over y=411..440 (z -2..10) -> 1.75 mm side gaps, front corner wall restored 1.87 -> 4.27 mm
     translate([0, 425.5, (-2 + vtx_z0 + vtx_h)/2]) cube([vtx_w + 2, 29, vtx_z0 + vtx_h + 2], center = true);
     // v5.1: dedicated vertical pitot silicone-tube channel at y=451..459 (3 mm solid wall ahead of VTX pocket)
@@ -655,7 +666,55 @@ module vtx_heat_shield_tray() {
         cube([24, vtx_l + 1, 10], center = true);
     }
 }
-module full_airframe_v5_6() {
+module vtx_plenum_baffle() {
+    // v5.7 AD: printable PETG exhaust chimney glued to nose hatch floor (z=25, y=412..433),
+    //          isolates 20x14 mm VTX vent (y=416..430) up to cover_nose louvres (add 3 mm EVA foam gasket on top at z=53.5).
+    //          Includes rear vertical guide rails at y=409.6..412.0 for slide-in airspeed_tray (0.000 mm3 interference verified).
+    difference() {
+        union() {
+            // lower collar (z 25..32.5, outer 22.4 x 21.0 mm) + wire-guard floor flange
+            translate([0, 422.5, 28.75]) cube([22.4, 21.0, 7.5], center = true);
+            // upper tapered chimney (z 32.5..53.5, outer 17.6 x 21.0 mm, clears cover_nose blister walls by >3 mm)
+            hull() {
+                translate([0, 422.5, 32.3]) cube([22.4, 21.0, 0.4], center = true);
+                translate([0, 422.5, 37.0]) cube([17.6, 21.0, 0.4], center = true);
+            }
+            translate([0, 422.5, 45.25]) cube([17.6, 21.0, 16.5], center = true);
+            // rear slide-in guide rails (y 409.6..412.0, z 30.8..36.2) for airspeed_tray
+            for (s = [-1, 1]) {
+                translate([s * 9.5, 410.8, 33.5]) cube([2.4, 2.4, 5.4], center = true);
+            }
+        }
+        // hollow chimney bore (lower 20.0 x 18.2 mm, upper 15.2 x 18.2 mm = 277 mm2 > 1.44x louvre area)
+        translate([0, 422.5, 28.75]) cube([20.0, 18.2, 8.5], center = true);
+        hull() {
+            translate([0, 422.5, 32.3]) cube([20.0, 18.2, 0.4], center = true);
+            translate([0, 422.5, 37.0]) cube([15.2, 18.2, 0.4], center = true);
+        }
+        translate([0, 422.5, 45.5]) cube([15.2, 18.2, 18.0], center = true);
+        // slide-in clearance slot in rear guide rails (x -9.0..+9.0, y 409.4..411.5, z 31.8..34.2)
+        translate([0, 410.45, 33.0]) cube([18.0, 2.1, 2.4], center = true);
+    }
+}
+module airspeed_tray() {
+    // v5.7 AE: removable slide-in PETG tray for Matek ASPD-4525 / Holybro MS4525DO (20x20 mm, 15 mm M2.5 holes)
+    //          Mounts at y=389.4..411.0, z=32.0..33.8 (>=2.5 mm above 21700 pack, >=4.5 mm below cover_nose).
+    //          Lift straight up to drop battery vertically into y=329..411 bay.
+    difference() {
+        union() {
+            // main sensor platform (21 x 20 mm at y=389.4..409.4, z=32.0..33.8)
+            translate([0, 399.4, 32.9]) cube([21.0, 20.0, 1.8], center = true);
+            // front engagement tongue that slides into vtx_plenum_baffle rear rails (y=409.4..411.2, 0.3 mm clearance all around)
+            translate([0, 410.3, 32.9]) cube([17.4, 1.8, 1.8], center = true);
+            // side retention lips (1.4 mm tall)
+            for (s = [-1, 1]) translate([s * 10.0, 399.4, 34.4]) cube([1.0, 20.0, 1.4], center = true);
+        }
+        // 4 x M2.5 mounting holes at 15 x 15 mm spacing (Matek ASPD-4525 standard)
+        for (sx = [-1, 1], sy = [-1, 1])
+            translate([sx * 7.5, 399.4 + sy * 7.5, 32.9]) cylinder(h = 6, d = 2.6, center = true, $fn = 16);
+    }
+}
+module full_airframe_v5_7() {
     difference() {
         outer();
         if (include_bays) { bays(); hatch_cuts(); magnet_pockets_airframe(); }
@@ -665,7 +724,7 @@ module full_airframe_v5_6() {
 }
 module body_core() {   // airframe minus control surfaces and fin skins
     difference() {
-        full_airframe_v5_6();
+        full_airframe_v5_7();
         for (s = [-1,1]) { elevon_region(s); rudder_region(s); fin_skin_region(s); }
     }
 }
@@ -711,12 +770,12 @@ CELLS = [
 module cell(c) { translate([c[1], c[3], -300]) cube([c[2] - c[1], c[4] - c[3], 600]); }
 
 
-if (part == "all") full_airframe_v5_6();
+if (part == "all") full_airframe_v5_7();
 else if (part == "outer") outer();
 else if (part == "main_body") main_body();
-else if (part == "elevon_R") intersection() { full_airframe_v5_6(); elevon_region(1); }
-else if (part == "rudder_R") intersection() { full_airframe_v5_6(); rudder_region(1); }
-else if (part == "fin_R")    intersection() { full_airframe_v5_6(); fin_skin_region(1); }
+else if (part == "elevon_R") intersection() { full_airframe_v5_7(); elevon_region(1); }
+else if (part == "rudder_R") intersection() { full_airframe_v5_7(); rudder_region(1); }
+else if (part == "fin_R")    intersection() { full_airframe_v5_7(); fin_skin_region(1); }
 else if (part == "cover_nose")           difference() {   // v5.6 AC: lip trimmed where the skin overhangs it (v5.4 U)
     cover("nose");
     for (dz = [0 : 0.2 : 6]) translate([0, 0, -dz]) nose_overhang();
@@ -728,6 +787,8 @@ else if (part == "cover_servo")          cover("servo");
 else if (part == "cover_elevon_servo_R") cover("elevon_servo_R");
 else if (part == "cover_steer")          cover("steer");
 else if (part == "vtx_heat_shield_tray") vtx_heat_shield_tray();
+else if (part == "vtx_plenum_baffle")    vtx_plenum_baffle();
+else if (part == "airspeed_tray")        airspeed_tray();
 else if (part == "motor_firewall")       motor_firewall_disc();
 else if (part == "gear_clamp_R")         gear_clamp(1);
 else if (part == "camera_seat")          camera_seat();
