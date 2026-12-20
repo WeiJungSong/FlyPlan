@@ -1,0 +1,67 @@
+{
+  "version": "v1",
+  "concept_origin": "Ace Combat 8 X-40 Nightmare inspired 1,000 mm BWB twin-pusher RC fighter with Raspberry Pi Zero 2 W companion computer",
+  "stl_audit": {
+    "triangles": 936,
+    "bbox_min_mm": [
+      -610.0,
+      -430.0,
+      -40.2
+    ],
+    "bbox_max_mm": [
+      610.0,
+      520.0,
+      146.3
+    ],
+    "size_xyz_mm": [
+      1220.0,
+      950.0,
+      186.5
+    ],
+    "wingspan_mm": 1220.0,
+    "length_mm": 950.0,
+    "height_mm": 186.5
+  },
+  "geometry": {
+    "S_m2": 0.5113,
+    "b_m": 1.22,
+    "AR": 2.91,
+    "MAC_m": 0.529,
+    "y_NP_mm": 8.4,
+    "y_CG_mm": 61.3,
+    "sweep_c4_deg": 42.2,
+    "wing_loading_g_dm2": 32.3,
+    "fin_l_v_mm": 209.8,
+    "V_v": 0.0131,
+    "fin_height_mm": 110,
+    "fin_cant_deg": 20,
+    "tip_chord_mm": 130
+  },
+  "aero_performance": {
+    "V_stall_ms": 7.49,
+    "LD_cruise": 4.02,
+    "LD_max": 6.95,
+    "V_best_LD_ms": 10.16,
+    "CL_alpha": 2.79,
+    "Cm_alpha": -0.279,
+    "Cm_de": -0.127,
+    "Cn_beta": 0.0102,
+    "alpha_cruise_deg": 3.15,
+    "de_trim_cruise_deg": 1.67,
+    "alpha_launch_12ms_deg": 8.93,
+    "de_trim_launch_12ms_deg": -21.16,
+    "M_T_launch_Nm": -0.612,
+    "wn_sp_rads": 20.68,
+    "zeta_sp": 0.638,
+    "wn_dr_rads": 3.81,
+    "zeta_dr": 0.336,
+    "pitch_overshoot_cl_deg": 0.63,
+    "beta_after_2s_deg": 0.7
+  },
+  "identified_limitations": [
+    "Directional stability Cn_beta=0.0102/rad and fin volume V_v=0.0131 are dangerously low (fins too small and too far forward).",
+    "Dorsal nacelles create -0.612 N*m nose-down pitching moment at 12 m/s hand-launch, requiring -21.16 deg up-elevon (near saturation).",
+    "Main 8mm carbon spar sits aft of CG (y=+61.3 mm) and lacks physical CG alignment dimples.",
+    "Narrow 130 mm wingtip chord without washout elevates tip-stall risk during low-speed hand-launch and turns."
+  ]
+}
