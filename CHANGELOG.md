@@ -34,5 +34,6 @@ FlyPlan 版本演進摘要（每版詳細變更見對應 commit message；以 ta
 | 28 | docs-law-2026-12-19 | 2026-12-19 | docs: Add official Taiwan regulation sources downloaded 2026-12-19 |
 | 29 | docs-2026-12-20 | 2026-12-20 | docs: Add regulation report, flight-controller requirements, 3D-print comparison and purchase sheet |
 | 30 | simulator-v5.14 | 2026-12-20 | simulator: Add v5.14 3D assembly and CFD-calibrated flight simulator |
+| 31 | （無新 tag） | 2026-12-20 | simulator: Update v5.14 simulator to sim-v1.2.3 and archive sim-v1.0.0–v1.2.2 |
 
 備註：v5.15 依 MW 指示暫不納入本倉庫。

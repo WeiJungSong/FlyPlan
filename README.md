@@ -49,7 +49,9 @@ FlyPlan/
 ├── archive/
 │   └── grok_v1/       2026-09 開源 VR FPV 專案，原結構保存
 └── simulator/         3D 模擬器，依機體版本分子資料夾（對應 Drive「3D模擬器/vX.XX」）
-    └── v5.14/         x40_v5_14_3d_simulator.html（單檔，用瀏覽器開啟）＋使用與驗證說明 .md
+    └── v5.14/         現行正式版 x40_v5.14_sim_v1.2.3_offline.html（單檔，用瀏覽器開啟）
+                       ＋使用與驗證說明、空氣力學真實度驗證與 Code Review 報告（.md）
+        └── 舊版封存_archive/  sim-v1.0.0 ～ sim-v1.2.2 舊版 HTML
 ```
 
 ## 整理規則
@@ -61,4 +63,4 @@ FlyPlan/
 - v5.1 的 SCAD 與 param 在 Drive 只存成 Google 文件，已匯出為純文字原始碼（移除檔頭 BOM，換行改為 LF）。
 - 不納入的重複檔：grok_v1 `limespy_stl/x/` 底下 84 個 3MF 解壓檔（可由同層 .3mf 還原），以及 v1、v2、v4.3 的 SCAD 與 v5.14 的 SCAD、param 共 5 份同名 Google 文件副本。
 - 大檔直接存入倉庫，不使用 Git LFS。
-- `simulator/` 依版本分子資料夾保存，各版模擬器並存、只新增不覆蓋，方便跨版本比對。模擬器 HTML 開啟時需連網載入 Three.js 與 Tailwind CSS（CDN）。
+- `simulator/` 依版本分子資料夾保存，各版模擬器並存、只新增不覆蓋，方便跨版本比對。模擬器採「機體版本」與「模擬器版本（sim-vX.Y.Z）」雙軌命名；各機體版本目錄只放最新正式版 HTML，舊版放 `舊版封存_archive/`。sim-v1.1.0 起為離線單檔，不需連網。
