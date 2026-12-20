@@ -1,24 +1,29 @@
 // ============================================================================
-// X-40 RC Airframe - v4.6 (Mechanical, Retention, Spar & Bowden Reliability Fix)
+// X-40 RC Airframe - v4.7 (verified fixes on top of v4.6)
 // Parametric OpenSCAD source.  Coordinates: X = span (right +),
 // Y = forward (nose tip at +516.8), Z = up.  Units: mm.
 // ----------------------------------------------------------------------------
-// Based on x40_rc_airframe_v4_5_parametric.scad. Aerodynamic outer mold (wing,
-// reflex airfoil, 2.8 deg washout, Option C twin fins, ventral skids) unchanged.
-// v4.6 resolves all 5 mechanical/structural defects found in v4.5 audit:
-//   1. Rudder Bowden channels: smooth 7-segment gentle curve from rudder servo
-//      rear wall (y=-132) over aft spar (z=11.5) to aft-pointing fin-root exit
-//      (+-300, -334, 15.5); max bend angle cut from 59.6 deg to <= 16 deg.
-//   2. Motor mount: M3 heat-set insert pockets (d=4.2 mm, depth 8.5 mm, param
-//      toggleable to 2.6 mm for direct tap) + 2.0 mm recessed firewall seat
-//      + printable PETG/G10 insulating disc part = "motor_firewall".
-//   3. Hatch cover retention: upgraded to 5 x 1.5 mm magnets (24 airframe +
-//      24 cover, cover_t=2.5 mm leaving 0.9 mm outer skin) + 6 mm front locking
-//      tongue tabs on all top hatches (avionics SF 0.71x -> 4.6x at 22 m/s).
-//   4. Center split planes shifted (C1:298, C2:78, C3:-142, C4:-362) & rudder
-//      servo bay shifted 5 mm forward (y=-120) -> 0 magnet pockets sliced.
-//   5. Aft 6 mm carbon spar extended 980 -> 1,100 mm (x = +-550 mm) so it
-//      crosses 50 mm through the M/T wingtip glue seam (x = +-500 mm).
+// Based on x40_rc_airframe_v4_6_parametric.scad. Aerodynamic outer mold unchanged.
+// Kept from v4.6 (checked and confirmed): 5 x 1.5 mm magnets on 7 mm ledges,
+// cover_t 2.5 mm, C1..C5 split at 298/78/-142/-362 + rudder servo at y = -120,
+// aft spar 1100 mm (x = +-550, 3.6 mm min wall), M3 heat-set insert holes,
+// printable motor firewall disc.
+// v4.7 changes:
+//   1. The part selector called full_airframe_v4_4(), which v4.6 had renamed,
+//      so part = "all", "elevon_R", "rudder_R", "fin_R" rendered nothing.
+//      Module renamed full_airframe_v4_7() and every call updated.
+//   2. Front tongue tabs removed. In v4.6 each receiver slot started 2 mm
+//      ahead of the hatch opening (5 of 6 were sealed voids), the tab overlapped
+//      1.5 mm of airframe (44.5 mm3 per top cover), and the servo-hatch slot cut
+//      into the front magnet pocket. The 5 x 1.5 mm magnets carry the load alone.
+//   3. Rudder Bowden channels: smooth curve (65 points, min bend radius 66.9 mm,
+//      max 5.2 deg between 6 mm samples) in a 3.8 mm bore for the 3.2 mm tube.
+//      v4.6 used 7 straight segments with 23.6 / 26.9 deg sharp corners in a
+//      3.2 mm (= tube OD) bore. Starts at servo-horn height (z 17) heading aft,
+//      exits the top skin at (+-297, -326) aimed at the rudder horn (+-305, -368, 26).
+//   4. Motor firewall sits on the full nacelle face; the face moved 2 mm
+//      forward (y = -411) so the prop plane stays at -445. v4.6's 30 mm recess
+//      in the 32 mm face left a 1.0 mm rim.
 // ============================================================================
 
 /* [Build Selection] */
@@ -64,7 +69,7 @@ motor_stack     = 32;     // v4.5: mount face -> prop plane (2212 can + prop ada
 motor_bolt_a    = 16;     // v4.5: cross-mount hole spacing (check against your motor)
 motor_bolt_b    = 19;
 motor_bolt_d    = 4.2;    // v4.6: M3 brass heat-set insert pocket (set 2.6 for direct M3 tap into PETG)
-firewall_t      = 2.0;    // v4.6: insulating PETG/G10 firewall plate recess depth
+firewall_t      = 2.0;    // v4.7: PETG/G10 firewall plate on the nacelle face (face moved forward by firewall_t)
 motor_center_d  = 8;
 
 /* [Fins - Option C] */
@@ -89,7 +94,8 @@ ballast_x = -5; ballast_y = 456; ballast_w = 12; ballast_l = 22; ballast_h = 14;
 aspd_x = 8;   aspd_y = 440;  aspd_w = 14; aspd_l = 24; aspd_h = 10; aspd_z = 2;
 eservo_x = 420; eservo_y = -228; eservo_w = 32; eservo_l = 34; eservo_h = 13; eservo_z = 1.5;   // v4.5: 9 g servo on its side, shaft outboard
 eservo_shaft_y = -233;   // horn slot centre in bottom cover
-rudder_tube_d = 3.2;      // v4.5: Bowden tube channels to both rudders
+rudder_tube_d = 3.2;      // Bowden outer tube OD
+rudder_tube_bore = 3.8;   // v4.7: channel bore (0.3 mm radial clearance on the curve)
 main_spar_d = 8.2;  aft_spar_d = 6.2;
 main_spar_len = 460;  aft_spar_len = 1100;  aft_spar_z = 1;   // v4.6: aft spar extended 980 -> 1100 mm (x=+-550) across M/T wingtip seam x=500
 rudder_servo_y = -120; // v4.6: shifted 5 mm forward so rear magnet clears C3/C4 split at y=-142
@@ -100,8 +106,6 @@ cover_t     = 2.5;   // v4.6: 2.5 mm cover leaves 0.9 mm outer skin over 1.6 mm 
 // ledge widths are set per hatch in HATCHES (3 mm; 7 mm on the sides that carry 5x1.5 mm magnets)
 magnet_d    = 5.2;   // v4.6: 5 x 1.5 mm N35/N52 disc magnets, pocket diameter
 magnet_t    = 1.6;   // pocket depth (airframe ledge and cover underside)
-tongue_l    = 6.0;   // v4.6: front locking tongue length under forward airframe skin
-tongue_t    = 1.4;   // front locking tongue thickness
 cover_clear = 0.3;   // clearance per side
 
 // ---------------------------------------------------------------------------
@@ -163,11 +167,11 @@ module main_body() {
 
 // ---------------------------------------------------------------------------
 thrust_tilt = atan((prop_hub_z - cg_z) / (cg_y - prop_plane_y));
-motor_face_y = prop_plane_y + motor_stack;   // v4.5: motor mount face; prop plane stays at prop_plane_y
+motor_face_y = prop_plane_y + motor_stack + firewall_t;   // v4.7: nacelle face; firewall + motor behind it, prop plane stays at prop_plane_y
 motor_y = motor_face_y + 12;                 // start of nacelle cylinder (tail cone from face to here)
 nacelle_len = nacelle_front_y - motor_y;
 nacelle_front_z = prop_hub_z - (nacelle_front_y - prop_plane_y) * tan(thrust_tilt);
-echo(str("v4.6 Thrust line tilt (motor nose-down) = ", thrust_tilt, " deg; nacelle front z = ", nacelle_front_z));
+echo(str("v4.7 Thrust line tilt (motor nose-down) = ", thrust_tilt, " deg; nacelle front z = ", nacelle_front_z));
 
 module nacelles() {
     for (s=[-1,1]) {
@@ -251,12 +255,6 @@ module hatch_cuts() {
         else          prism(h[0], h[1], h[2], h[3], -300, h[4]);
         // ledge recess (cover seat)
         intersection() { skin_band(h[5], h[4]); prism(h[0], h[1], h[2] + 2*h[7], h[3] + 2*h[8]); }
-        // v4.6: front locking tongue receiver slot under forward airframe skin (top hatches)
-        if (h[5] > 0)
-            intersection() {
-                depth_band(1, cover_t + 0.2, cover_t + tongue_t + 0.6);
-                prism(h[0], h[1] + h[3]/2 + h[8] + tongue_l/2 - 0.5, min(h[2]*0.55, 22), tongue_l + 1.0);
-            }
     }
 }
 
@@ -275,24 +273,16 @@ module cover(name) {
                 if (name == "elevon_servo_R" || name == "elevon_servo_L")
                     translate([h[0] + sign(h[0])*13, eservo_shaft_y, 0]) cube([4, 20, 600], center = true);
             }
-            // v4.6: front locking tongue tab protruding forward under airframe skin (top hatches)
-            if (h[5] > 0)
-                intersection() {
-                    depth_band(1, cover_t + 0.3, cover_t + tongue_t + 0.3);
-                    prism(h[0], h[1] + h[3]/2 + h[8] + tongue_l/2 - 1.5, min(h[2]*0.55, 22) - 0.8, tongue_l + 2.0);
-                }
         }
 }
 
 function axis_z(y) = prop_hub_z - (y - prop_plane_y)*tan(thrust_tilt);
 module motor_mount_holes(s) {
     translate([s*nacelle_x, motor_y, axis_z(motor_y)]) rotate([-90 - thrust_tilt, 0, 0]) translate([0, 0, -13]) {
-        // v4.6: 2.0 mm recessed firewall seat for PETG/G10 insulating plate
-        cylinder(h = firewall_t + 1.0, d = 30.0, $fn = 36);
-        // v4.6: M3 brass heat-set insert pockets (d=4.2 mm, depth 8.5 mm below seat)
+        // v4.7: firewall sits on the full face (no recess); M3 heat-set insert pockets 8.5 mm deep
         for (p = [[motor_bolt_a/2, 0], [-motor_bolt_a/2, 0], [0, motor_bolt_b/2], [0, -motor_bolt_b/2]])
-            translate([p[0], p[1], 0]) cylinder(h = firewall_t + 9.5, d = motor_bolt_d, $fn = 20);
-        cylinder(h = firewall_t + 6.0, d = motor_center_d, $fn = 24);
+            translate([p[0], p[1], 0]) cylinder(h = 1 + 8.5, d = motor_bolt_d, $fn = 20);
+        cylinder(h = 1 + 7, d = motor_center_d, $fn = 24);
     }
 }
 module motor_firewall_disc() {
@@ -309,9 +299,9 @@ module motor_firewall_disc() {
 MAGNETS = [
   [ 26.5, 360, 1], [-26.5, 360, 1], [ 26.5, 405, 1], [-26.5, 405, 1],      // nose canopy (4x)
   [ 24.5, 240, 1], [-24.5, 240, 1], [ 24.5, 312, 1], [-24.5, 312, 1],      // avionics (4x, upgraded from 2x)
-  [ 23.5,  55, 1], [-23.5,  55, 1],                                         // FC (2x + front tongue)
-  [ 101.5, 82, 1], [ 138.5, 82, 1], [ 101.5, 118, 1], [ 138.5, 118, 1],    // ESC_R (4x + front tongue)
-  [-101.5, 82, 1], [-138.5, 82, 1], [-101.5, 118, 1], [-138.5, 118, 1],    // ESC_L (4x + front tongue)
+  [ 23.5,  55, 1], [-23.5,  55, 1],                                         // FC (2x)
+  [ 101.5, 82, 1], [ 138.5, 82, 1], [ 101.5, 118, 1], [ 138.5, 118, 1],    // ESC_R (4x)
+  [-101.5, 82, 1], [-138.5, 82, 1], [-101.5, 118, 1], [-138.5, 118, 1],    // ESC_L (4x)
   [0, rudder_servo_y - 15.5, 1], [0, rudder_servo_y + 15.5, 1],            // rudder servo (clears C3/C4 y=-142 by 3.9 mm)
   [ 400.5, eservo_y, -1], [ 439.5, eservo_y, -1], [-400.5, eservo_y, -1], [-439.5, eservo_y, -1]  // elevon servo (bottom)
 ];
@@ -361,17 +351,32 @@ module bays() {
     }
     // v4.5: motor mount face holes (cross pattern) + centre hole
     for (s = [-1,1]) motor_mount_holes(s);
-    // v4.6: Smooth 7-segment Bowden tube channels (max bend <= 16 deg, exits aft toward rudder horn)
+    // v4.7: smooth Bowden channels (min bend radius 66.9 mm), 3.8 mm bore for the 3.2 mm tube,
+    // servo-horn height start heading aft, exit aimed at the rudder horn (+-305, -368, 26)
     BOWDEN_PTS = [
-        [  4.0, -132.0,  9.5], [ 14.0, -168.0, 10.5], [ 44.0, -205.0, 10.5],
-        [ 92.0, -236.0,  8.5], [154.0, -264.0,  6.5], [222.0, -290.0,  5.5],
-        [282.0, -315.0,  6.0], [302.0, -335.0, 14.0]
+        [4.00, -132.00, 17.00], [4.17, -138.08, 17.00], [4.72, -144.14, 16.99], [5.68, -150.15, 16.97],
+        [7.09, -156.07, 16.92], [8.98, -161.85, 16.85], [11.36, -167.45, 16.75], [14.23, -172.82, 16.62],
+        [17.57, -177.90, 16.45], [21.35, -182.66, 16.25], [25.52, -187.08, 16.01], [30.03, -191.16, 15.73],
+        [34.82, -194.90, 15.41], [39.84, -198.32, 15.06], [45.04, -201.45, 14.67], [50.40, -204.30, 14.26],
+        [55.88, -206.91, 13.81], [61.46, -209.30, 13.33], [67.11, -211.49, 12.83], [72.83, -213.52, 12.31],
+        [78.59, -215.39, 11.77], [84.40, -217.13, 11.22], [90.24, -218.76, 10.67], [96.10, -220.29, 10.10],
+        [101.98, -221.74, 9.54], [107.89, -223.11, 8.98], [113.80, -224.43, 8.42], [119.73, -225.70, 7.88],
+        [125.67, -226.93, 7.36], [131.61, -228.13, 6.85], [137.56, -229.31, 6.36], [143.52, -230.49, 5.90],
+        [149.47, -231.66, 5.47], [155.43, -232.85, 5.08], [161.38, -234.05, 4.71], [167.33, -235.28, 4.38],
+        [173.28, -236.55, 4.09], [179.22, -237.86, 3.84], [185.14, -239.23, 3.62], [191.05, -240.66, 3.44],
+        [196.95, -242.17, 3.29], [202.82, -243.77, 3.18], [208.66, -245.47, 3.10], [214.47, -247.28, 3.05],
+        [220.24, -249.23, 3.02], [225.96, -251.31, 3.00], [231.61, -253.55, 3.00], [237.20, -255.97, 3.00],
+        [242.69, -258.59, 2.95], [248.08, -261.41, 2.82], [253.34, -264.47, 2.60], [258.44, -267.77, 2.30],
+        [263.36, -271.34, 1.98], [268.07, -275.18, 1.67], [272.53, -279.31, 1.46], [276.72, -283.73, 1.40],
+        [280.58, -288.42, 1.56], [284.10, -293.37, 2.00], [287.22, -298.53, 2.77], [289.95, -303.86, 3.86],
+        [292.27, -309.31, 5.27], [294.20, -314.82, 6.96], [295.77, -320.39, 8.85], [297.00, -326.00, 10.86],
+        [297.71, -329.70, 12.20]
     ];
     for (s = [-1,1]) for (i = [0:len(BOWDEN_PTS)-2]) {
         pA = [s*BOWDEN_PTS[i][0],   BOWDEN_PTS[i][1],   BOWDEN_PTS[i][2]];
         pB = [s*BOWDEN_PTS[i+1][0], BOWDEN_PTS[i+1][1], BOWDEN_PTS[i+1][2]];
-        hull() { translate(pA) sphere(d = rudder_tube_d, $fn = 12);
-                 translate(pB) sphere(d = rudder_tube_d, $fn = 12); }
+        hull() { translate(pA) sphere(d = rudder_tube_bore, $fn = 16);
+                 translate(pB) sphere(d = rudder_tube_bore, $fn = 16); }
     }
     // carbon spars, CG dimples
     translate([0, 45, -2])   rotate([0,90,0]) cylinder(h = main_spar_len, d = main_spar_d, center = true, $fn = 24);
@@ -429,7 +434,7 @@ module fin_skin_region(s) {   // fin material standing outside the wing, excludi
 }
 
 // ---------------------------------------------------------------------------
-module full_airframe_v4_6() {
+module full_airframe_v4_7() {
     difference() {
         outer();
         if (include_bays) { bays(); hatch_cuts(); magnet_pockets_airframe(); }
@@ -439,7 +444,7 @@ module full_airframe_v4_6() {
 }
 module body_core() {   // airframe minus control surfaces and fin skins
     difference() {
-        full_airframe_v4_6();
+        full_airframe_v4_7();
         for (s = [-1,1]) { elevon_region(s); rudder_region(s); fin_skin_region(s); }
     }
 }
@@ -456,12 +461,12 @@ CELLS = [
 ];
 module cell(c) { translate([c[1], c[3], -300]) cube([c[2] - c[1], c[4] - c[3], 600]); }
 
-if (part == "all") full_airframe_v4_4();
+if (part == "all") full_airframe_v4_7();
 else if (part == "outer") outer();
 else if (part == "main_body") main_body();
-else if (part == "elevon_R") intersection() { full_airframe_v4_4(); elevon_region(1); }
-else if (part == "rudder_R") intersection() { full_airframe_v4_4(); rudder_region(1); }
-else if (part == "fin_R")    intersection() { full_airframe_v4_4(); fin_skin_region(1); }
+else if (part == "elevon_R") intersection() { full_airframe_v4_7(); elevon_region(1); }
+else if (part == "rudder_R") intersection() { full_airframe_v4_7(); rudder_region(1); }
+else if (part == "fin_R")    intersection() { full_airframe_v4_7(); fin_skin_region(1); }
 else if (part == "cover_nose")           cover("nose");
 else if (part == "cover_avionics")       cover("avionics");
 else if (part == "cover_fc")             cover("fc");
