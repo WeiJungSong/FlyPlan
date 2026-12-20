@@ -1,0 +1,158 @@
+Cameras | OpenHD
+Skip to main content
+Version: Evo (Latest)
+On this page
+Cameras
+OpenHD supports and recommends the following cameras on the Raspberry Pi:
+Raspberry Pi CSI cameras​
+Vendor
+Model
+Field of use
+PriceOverlay
+Arducam
+SkyMaster HDR
+Highest Quality
+$37libcamera_imx708
+Arducam
+SkyVision Pro
+High Quality
+$37libcamera_imx519
+Arducam
+IMX477M
+low weight,small
+$37libcamera_imx477
+Raspberry Pi Foundation
+Pi Cam V1 (OV5647)*
+Normal
+$25MMAL
+Raspberry Pi Foundation
+Pi Cam V2 (IMX219)*
+Normal
+$25MMAL
+Raspberry Pi Foundation
+Pi Cam HQ (IMX477)*
+HQ
+$50MMAL
+Arducam
+IMX477 Mini
+Normal
+$75libcamera_imx477
+Arducam
+IMX462
+Low Light
+$602
+Arducam
+IMX519 MINI
+HQ Mini
+fixed focus
+$35libcamera_imx519
+Arducam
+STARVIS IMX290
+Low Light
+$30libcamera_imx290
+Arducam
+STARVIS IMX327
+Low Light
+$30libcamera_imx327
+Arducam
+STARVIS IMX462
+Ultra
+Low Light
+$60libcamera_imx462
+VEYE
+IMX 327E
+Low Light
+$90veye_cam2m
+VEYE
+IMX307
+Low
+*This cameras use mainly raspivid which is legacy and discontinued. These cameras aren't really recommended for FPV, since V1,V2 of Raspberry cameras do not provide a good image outdoors, and the HQ camera is much bigger and more expensive then smaller versions of it. V1 sensor is also not produced anymore and V2 sensor is about to follow.
+Thermal/USB Cameras​
+Name
+Lens
+Sensor
+ResolutionFPS
+Hti-201
+Chalcogenide
+Raytheon
+320x2409hz
+Hti-301
+Germanium
+iRay
+384x28825hz
+Infiray T2 search
+Germanium
+iRay
+256×19225hz
+FLIR Boson 320
+Germanium
+FLIR
+320x2569hz/60hz
+FLIR Boson 640
+Germanium
+FLIR
+640x512
+9hz/60hz
+more information
+HDMI CSI Adapter​
+Name
+Csi lanesResolution
+HC100F
+2up to 1080p@30fps
+Geekworn C779
+2up to 1080p@30fps
+Geekworm C790
+4
+up to 1080p@30fps
+More information about CSI-HDMI can be found here.
+USB Cameras​
+Read here
+IP Cameras​
+Read here
+Get your camera supported !​
+Cameras not listed here may potentionally work, but aren't tested and configured.
+We only integrate Cameras which are tested and fitting to the purpose of openhd. If you want to get new cameras supported ask your camera vender to support OpenHD development with their hardware, but contact us first at [email protected]
+danger
+While many cameras can potentially work, latency is the biggest issue. Please read the Camera pages to fully understand all variables.
+danger
+When using multiple Cameras you need to choose one Camera-Subsystem, so you can not use libcamera and raspicam at the same time. This means f.e. you can not use an Veye-Camera and an Arducam camera at the same time.
+danger
+When using multiple Cameras the second camera is using Software decoding and encoding, it is not recommended to use a high quality camera. It is generally made for a thermal camera or something with lower resolutions.
+danger
+With the upcoming of many new camera's there is one thing we need to mention. OpenHD is not supporting ANY autofocus cameras, since they are basically not usable on equipment with vibrations (like drones), this also includes the Raspberry V3-lineup
+We also want to thank our cooperation partners for providing the Team with Prototypes and want to specifically thank Arducam for helping us in developing cameras specifically to our need.
+info
+Supported Cameras *​
+Can be enabled and used easily (No custom scripting), in case things don't work you can ask us for help.
+info
+Recommended Cameras **​
+Among the available options, we highly recommend the top 3 cameras as they offer unparalleled versatility and optimization for OpenHD. These cameras stand out for their exceptional image quality, low latency, extensive feature set, and suitability for professional applications. If you are currently without a preferred camera choice, these top recommendations are guaranteed to provide unique benefits and fulfill your requirements.
+Edit this page
+Last updated on Jul 29, 2025 by LimitlessGreen
+Raspberry Pi CSI cameras
+Thermal/USB Cameras
+HDMI CSI Adapter
+USB Cameras
+IP Cameras
+Get your camera supported !
+OpenHD
+                  Open source digital FPV ecosystem - The ultimate OpenSource Digital Video solution, 
+                  which doesn't require a doctors degree.
+About Us
+Features
+Downloads
+Team
+Contributing
+Useful Links
+Documentation
+FAQ
+First Time Setup
+Changelog
+Privacy
+Send us a Message
+                  For partnership or business inquiries, simply reach out to us here.
+                  [email protected]
+Support OpenHD
+              Help us continue developing OpenHD with your support. Every contribution helps us improve the platform for the entire FPV community.
+        Copyright © 2026 OpenHD Project. Built with Docusaurus.
+Love OpenHD?

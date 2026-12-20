@@ -1,0 +1,90 @@
+SBC's | OpenHD
+Skip to main content
+This is documentation for OpenHD 2.0 (Legacy), which is no longer actively maintained.
+For up-to-date documentation, see the latest version (Evo (Latest)).
+Version: 2.0 (Legacy)
+SBC's
+While support for SBC's other than the Raspberry Pi is underway, currently the only officially supported devices are:
+SBC
+AIR
+GND
+Notesrecommended for
+Raspberry Pi 2B+
+yes
+no
+Raspberry Pi 3A
+yes
+no
+1
+Raspberry Pi 3A+
+yes
+no
+1
+Raspberry Pi 3B
+yes
+yes
+2
+Raspberry Pi 3B+
+yes
+yes
+Raspberry Pi 4B
+yes
+yes
+Ground
+Raspberry Pi Zero
+no
+no
+4
+Raspberry Pi Zero W
+no
+no
+4
+Raspberry Pi Zero 2
+yes
+no
+Raspberry Pi Zero 2 W
+yes
+no
+Raspberry Pi Compute Module CM3+
+yes
+yes
+3
+Raspberry Pi Compute Module CM4
+yes
+yes
+3Ground
+Jetson Nano 2gb
+yes
+yes
+Air
+Jetson Nano 4gb
+yes
+yes
+Air
+it is not a good idea to use a Pi Zero or a Pi 3A(+) on the ground side, you may get it to work but the resource requirements (particularly GPU memory) on the ground are higher than they are on the air side.
+Will work but does not have internal dual band hotspot which will reduce functionality
+Requires a dt-blob.bin file for your carrier board when used as AIR to support dual cameras at the moment, ask for help in Telegram
+There is a small possibility that those boards are readded later in the developing phase with reduced features and significantly more latency
+Edit this page
+Last updated on Jul 29, 2025 by LimitlessGreen
+OpenHD
+                  Open source digital FPV ecosystem - The ultimate OpenSource Digital Video solution, 
+                  which doesn't require a doctors degree.
+About Us
+Features
+Downloads
+Team
+Contributing
+Useful Links
+Documentation
+FAQ
+First Time Setup
+Changelog
+Privacy
+Send us a Message
+                  For partnership or business inquiries, simply reach out to us here.
+                  [email protected]
+Support OpenHD
+              Help us continue developing OpenHD with your support. Every contribution helps us improve the platform for the entire FPV community.
+        Copyright © 2026 OpenHD Project. Built with Docusaurus.
+Love OpenHD?

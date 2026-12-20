@@ -1,0 +1,63 @@
+Downloads | OpenHD
+Skip to main content
+Downloads
+Get OpenHD up and running on your system with our tools and images.
+OpenHD ImageWriter
+The easiest way to install and configure OpenHD. Automatically downloads images, handles configuration, and writes everything to your SD card or USB stick.
+Automatic download of all images
+Simple configuration
+Direct writing to SD card
+Windows
+Mac
+Ubuntu Jammy
+Ubuntu Lunar
+Ubuntu Noble
+OpenHD Apps
+OpenHD comes with a few companion apps, which show the primary video and expose settings. OpenHD additionally allows the usage of third party apps like MissionPlanner, Tower, QGroundControl and FPV_VR_OS.
+Android ARM v7
+Android ARM v8
+iOS
+Windows
+Mac
+Need Help Installing?
+Check out our comprehensive installation guide to get OpenHD up and running on your system.Installation Guide
+System Requirements
+Raspberry Pi 4B or compatible SBC
+Compatible WiFi adapter
+MicroSD card (32GB or larger)
+Camera module or USB camera
+What's Included
+OpenHD core system
+QOpenHD ground station
+Camera and telemetry support
+Web-based configuration interface
+Third-Party Apps
+MissionPlanner support
+QGroundControl integration
+Tower compatibility
+FPV_VR_OS support
+Current Version: 2.6.4-evo
+Latest stable release with improved performance and new features.
+ View on GitHub Changelog
+Loading release information...
+OpenHD
+                  Open source digital FPV ecosystem - The ultimate OpenSource Digital Video solution, 
+                  which doesn't require a doctors degree.
+About Us
+Features
+Downloads
+Team
+Contributing
+Useful Links
+Documentation
+FAQ
+First Time Setup
+Changelog
+Privacy
+Send us a Message
+                  For partnership or business inquiries, simply reach out to us here.
+                  [email protected]
+Support OpenHD
+              Help us continue developing OpenHD with your support. Every contribution helps us improve the platform for the entire FPV community.
+        Copyright © 2026 OpenHD Project. Built with Docusaurus.
+Love OpenHD?

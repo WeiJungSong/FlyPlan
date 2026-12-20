@@ -1,0 +1,485 @@
+
+  Matek F405 TE Family — Plane  documentation
+           Home
+                 Copter
+                 Plane
+                 Rover
+                 Blimp
+                 Sub
+                 AntennaTracker
+                 Mission Planner
+                 APM Planner 2
+                 MAVProxy
+                 Companion Computers
+                 Developer
+           Downloads
+                Mission Planner
+                APM Planner 2
+                   Advanced User Tools
+                   Developer Tools
+                   Firmware
+           Community
+                 Support Forums
+                 Facebook
+                 Developer Chat (Discord)
+                 Developer Voice (Discord)
+				 Contact us
+				 Getting involved
+                   Commercial Support
+                   Development Team
+                   UAS Training Centers
+             Stores
+                        About
+                   News
+                   History
+                   License
+                   Trademark
+                   Acknowledgments
+                   Wiki Editing Guide
+                   Partners Program
+             Offline
+            Plane
+ Introduction to Plane
+ Choosing an Autopilot
+Open Hardware
+Closed Hardware
+3DR Control Zero H7 OEM
+Aeromind6X
+ACNS-CM4Pilot
+AEDROX H7
+AeroCogito H7Digital
+AeroFox H7
+Aerotenna Ocpoc-Zynq
+AIRBRAINH743
+Airvolute DroneCore
+AMOV Flycore
+AET-H743-Basic
+AnyleafH7
+AocodaRC H743Dual
+ARK FPV
+ARK_PI6X
+Atlas-Control
+AtomRC F405-NAVI
+AtomRC F405-NAVI-Deluxe
+BCubeF745v2
+BetaFPV F405 family
+BrahmaF4
+BOTWINGF405
+brainFPV RADIX2 HD
+Brother Hobby F405v3
+Brother Hobby H743
+CORVON743V1
+CORVON743V2
+CORVON V5
+CBUnmanned H743 Stamp
+CORVONF405V2.1
+CrazyF405
+CSKY405
+CUAV-X25-EVO
+CyberX-v10
+DAKEFPVH743
+DAKEFPVH743Pro
+DAKEFPVH743-SLIM
+DAKEFPVF405
+DroneerF405
+Emlid NAVIO2 (Linux)
+F4BY_H743
+Flywoo F405 Pro
+Flywoo F405HD 1-2S
+Flywoo F745 AIO BL_32/ Nano
+Flywoo H743
+Foxeer F405v2
+Foxeer H743 MPU600
+Foxeer Reaper F745-AIO V2/V3/V4
+Furious FPV F-35 Lightning and Wing FC-10
+GEPRC Taker F745
+GEPRC Taker H743 BT
+GreenSightUltraBlue
+HeeWing F405/F405V2
+Holybro Kakute F4
+Holybro Kakute F4 Mini
+Holybro Kakute F7 AIO
+Holybro Kakute F4 Wing
+Holybro Kakute F7 Mini (only V1 and V2 are compatible)
+Holybro Kakute H7 V1
+Holybro Kakute H7 V2
+Holybro Kakute H7 Wing
+Holybro Pixhawk 4 Mini
+Holybro Pixhawk5X
+Horizon31 PixC4-Jetson
+HWH7
+iFlight Beast F7 45A AIO
+iFlight BeastH7 AIO
+iFlight Blitz F745/F745 Mini
+iFlight Blitz Whoop F7 AIO
+iFlight Blitz H743 Pro
+iFlight Blitz Wing H743
+iFlight Thunder H7
+JAE JFB-110
+JFB-100
+JFB-110
+JFB-200
+JHEMCU F405Pro
+JHEMCU F405WING
+JHEMCU H743HD
+KARSHAKH743VTOL
+KT-FMU-F1
+LongBowF405WING
+Lumineer LUXF765-NDAA
+Mamba F405 MK2
+Mamba MK4 F405Mini
+Mamba Basic F405 mk3
+Mamba H743 v4
+MakeFlyEasy PixSurveyA1
+MakeFlyEasy PixSurveyA1-IND
+MakeFlyEasy PixPilot-C3
+MakeFlyEasy PixPilot-V3
+MakeFlyEasy PixPilot-V6
+MakeFlyEasy PixPilot-V6PRO
+Mateksys F405 TE Family
+Specifications
+ESP ELRS Receiver or ESP WIFI Telemetry
+Camera and Supply Switch
+Default UART order
+RC Input
+Dshot capability
+Where to Buy
+Battery Monitor Settings
+Firmware
+Mateksys H743-Wing/MINI/SLIM/WLITE
+Mateksys H7A3-Slim
+Mateksys H7A3-Wing
+MFT-SEMA100
+MicoAir405v2/Mini
+MicoAir743
+MicoAir743-AIO
+MicoAir743-Lite
+MicoAir743v2
+ModalAI Flight core
+Morakot
+mRo ControlZero Classic
+mRo ControlZero F7
+mRo ControlZero H7
+mRo COntrolZero H7 OEM
+mRo Pixracer Pro (H7)
+mRo Nexus
+MUPilot
+NarinFC-H7/H5
+NarinFC-X3
+NxtPX4v2
+Omnibus F4 AIO/Pro
+OmnibusNanoV6
+Omnibus F7V2
+OrbitH743
+ORBITH743v2
+OrqaF405
+Orqa H7 QuadCore
+Parrot C.H.U.C.K
+PilotGaeaSH7V1-bdshot
+PixFlamingo- F767
+PixSurveyA2-IND
+RadioLink MiniPix
+RadioLinkF405
+RadioLinkPIX6
+ResoluteH7
+QioTek Zealot F427
+QioTek Zealot H743
+SaamPixV1_1
+SDMODEL SDH7V1
+SDMODEL H7 V2
+SequreH743
+SIYI N7
+SkyDroid-S3
+Sky-Drones AIRLink
+SkyRukh Surge H7
+SkystarsF405 V2
+SkySakuraH743
+SkystarsH7HD
+SkystarsH7HDV2
+SPRacing H7 Extreme
+SPRacing H7 RF
+Swan-K1
+Spedix F405
+Spedix H743
+SpeedyBee F4 (this board currently is non-verified)
+SpeedyBee F405 AIO
+SpeedyBee F4 V3/V4
+SpeedyBee F4 V5
+SpeedyBee F405 Mini
+SpeedyBeeF405WING/WING Mini
+StellarF4
+StellarF4V2
+StellarH7V2
+SVehicle E2
+TBS Lucid H7
+TBS Lucid H7 V3
+TBS Lucid H7 OEM
+TBS Lucid H7 Wing
+TBS Lucid H7 Wing AIO
+ThePeach FCC-K1
+ThePeach FCC-R1
+TmotorH7Mini
+UAV-DEV H7 UM982
+VECROS JETCORE-FC
+VR Brain 5
+VR uBrain 5.1
+X-MAV-AP-H743v2
+X-MAV-AP-H743r1
+YARIV6X
+YJUAV A6SE
+YJUAV A6SE H743
+YJUAV-A6Ultra
+VUAV-TINYV7
+Linux Based Autopilots
+Firmware Limitations
+Discontinued Boards
+Schematics
+ Ground Control Stations
+ First Time Setup
+ First Flight and Tuning
+ QuadPlane Setup and Operation
+ Mission Planning
+ If A Problem Arises
+ Advanced Configuration
+ Peripheral Hardware
+ Additional Information
+ User Alerts
+        Individual
+        Partners
+        SWAG Shop
+          Plane
+          Choosing an Autopilot
+      Matek F405 TE Family
+               Edit on GitHub
+Matek F405 TE Family¶
+This family consists of:
+Matek F405-WTE
+Matek F405-WMN
+Matek F405-HDTE
+Matek F405-miniTE
+the above images and some content courtesy of mateksys.com
+Specifications¶
+Processor
+STM32F405RGT6  ARM
+OSD: AT7456E
+16MB Flash for data logging, WTE has microSD card reader instead of flash chip
+ESP8285 (WTE only) for ELRS or ESP WIFI Telemetry
+Sensors
+ICM42688-P
+SPL06-001 barometer
+Voltage sensor (30V max, 60V max for -HDTE)
+Current Sensor (220A -WTE, 132A -WMN, input pin -miniTE/HDTE)
+Power Input
+6V ~ 30V DC input power (9v - 60V for -HDTE)
+BECs
+Board
+ | 
+Typical Use
+ | 
+Voltage
+ | 
+Current(cont/peak)
+ | 
+WTE
+ | 
+Peripherals
+ | 
+5V
+ | 
+2A/3A
+ | 
+Servos
+ | 
+5V,6V, or 7.2V
+ | 
+8A/10A
+ | 
+VTX/CAM
+ | 
+9V or 12V
+ | 
+2A/3A
+ | 
+WMN
+ | 
+Peripherals
+ | 
+5V
+ | 
+1.5A/1.5A
+ | 
+Servos
+ | 
+5V or 6V
+ | 
+5A/5A
+ | 
+HDTE
+ | 
+Peripherals
+ | 
+5V
+ | 
+1.5A/1.5A
+ | 
+Servos/VTX
+ | 
+9V, 12V, or 16V
+ | 
+1-2A depending
+on input
+ | 
+miniTE
+ | 
+Peripherals
+ | 
+5V
+ | 
+1.7A/1.7A
+ | 
+VTX
+ | 
+10V
+ | 
+1.4A/1.4A
+ | 
+Interfaces
+Board
+ | 
+UARTS
+ | 
+PWM
+ | 
+I2C
+ | 
+Buzzer
+ | 
+ADC
+ | 
+SD Card
+ | 
+USB
+ | 
+WTE
+ | 
+6
+ | 
+12
+ | 
+1
+ | 
+Yes
+ | 
+4
+ | 
+Yes
+ | 
+Remote
+ | 
+WMN
+ | 
+5
+ | 
+12
+ | 
+1
+ | 
+Yes
+ | 
+3
+ | 
+No
+ | 
+Remote
+ | 
+HDTE
+ | 
+6
+ | 
+12
+ | 
+1
+ | 
+Yes
+ | 
+4
+ | 
+Yes
+ | 
+Yes
+ | 
+miniTE
+ | 
+6
+ | 
+12
+ | 
+1
+ | 
+Yes
+ | 
+3
+ | 
+Yes
+ | 
+Yes
+ | 
+1x RC input PWM/PPM, SBUS
+Dual Switchable Camera inputs on WTE and WMN, switched GPIO pin on HDTE and miniTE
+Switchable VTX supply on WTE, miniTE, and HDTE; switched GPIO pin on WMN
+ESP ELRS Receiver or ESP WIFI Telemetry¶
+The Matek F405-WTE includes an ESP8285 processor that can be flashed to provide either ELRS RC/Telem Receiver onboard, or to provide ESP WIFI Telemetry. See the setup and flashing instructions provided on the Mateksys website.
+Camera and Supply Switch¶
+Switching between the two camera inputs, C1 (default on) or C2, and between on (default) and off of Vsw (jumper selectable supply) on some boards, can be implemented using the Relay function of ArduPilot and assigning the relays to an RCx_OPTION switch on the transmitter.
+Note
+some boards implement one or the other of the camera switch and video power supply switch,instead of both, but those boards bring the controlling GPIO pin out to a pad for use externally.
+Set the RELAYx_PIN to “81” for on/off of Vsw, and to “82” to control the camera switching.
+Then select an RC channel for control (Chx) and set its RCx_OPTION to the appropriate Relay (1-4) that you had set its pin parameter above.
+For example, use Channel 10 to control the camera switch using Relay 2:
+RELAY2_PIN = “82”
+RC10_OPTION = “34” (Relay2 Control)
+Note
+setting Relay on/high assigned for Vsw will turn off that supply. Likewise, setting on/high for the Relay assigned for camera, will switch from Camera 1 to Camera 2.
+Default UART order¶
+SERIAL0 = console = USB
+SERIAL1 = Telemetry1 = USART1 (has DMA)
+SERIAL2 = Telemetry2 = USART3
+SERIAL3 = GPS1 = UART5
+SERIAL4 = GPS2 = UART4
+SERIAL5 = USER = USART6 (has DMA on TX only)(not available on WMN)
+SERIAL6 = USER = USART2 (TX only unless BRD_ALT_CONFIG = 1, then RX available also) and has DMA
+Serial port protocols (Telem, GPS, etc.) can be adjusted to personal preferences.
+RC Input¶
+The RX2 pin, which by default is mapped to a timer input, can be used for all ArduPilot supported receiver protocols, except CRSF/ELRS and SRXL2 which require a true UART connection. However, FPort, when connected in this manner, will only provide RC without telemetry.
+To allow CRSF and embedded telemetry available in Fport, CRSF, and SRXL2 receivers, the RX2 pin can also be configured to be used as true UART RX pin for use with bi-directional systems by setting the BRD_ALT_CONFIG to “1” so it becomes the SERIAL6 port’s RX input pin.
+With this option, SERIAL6_PROTOCOL must be set to “23”, and:
+PPM is not supported.
+SBUS/DSM/SRXL connects to the RX2 pin, but SBUS requires that the SERIAL6_OPTIONS be set to “3”.
+FPort requires connection to TX2 and SERIAL6_OPTIONS be set to “7”.
+CRSF also requires a TX2 connection, in addition to Rx6, and automatically provides telemetry. Set SERIAL6_OPTIONS to “0”.
+SRXL2 requires a connection to TX2 and automatically provides telemetry.  Set SERIAL6_OPTIONS to “4”.
+Any UART can be used for RC system connections in ArduPilot also, and is compatible with all protocols except PPM. See Radio Control Systems for details.
+Dshot capability¶
+All motor/servo outputs are Dshot(except outputs 9/10/11) and PWM capable. However, mixing Dshot and normal PWM operation for outputs is restricted into groups, ie. enabling Dshot for an output in a group requires that ALL outputs in that group be configured and used as Dshot, rather than PWM outputs. The output groups that must be the same (PWM rate or Dshot, when configured as a normal servo/motor output) are: 1/2, 3/4, 5/6/7/8, 9/10, 11, and 12 (LED).
+Where to Buy¶
+see this list of Mateksys Distributors
+Battery Monitor Settings¶
+These should already be set by default. However, if lost or changed:
+Enable Battery monitor with these parameter settings :
+BATT_MONITOR 4
+Then reboot.
+BATT_VOLT_PIN 14
+BATT_CURR_PIN 15
+BATT_VOLT_MULT 21.0
+BATT_AMP_PERVLT 66.7
+Note
+The -WMN uses a different current sensor and the default value for BATT_AMP_PERVLT should be changed to 40.
+Note
+this autopilot uses a high precision current sensor which is sensitive to ESC switching noise. Be sure to use the bypass capacitor provided. In some cases, the ESCs themselves will need additional 200-330uF low ESR capacitors on their power inputs, if they do not incorporate them already. See Matek FAQs for more information.
+Firmware¶
+Firmware for these boards can be found here in  sub-folders labeled
+“MatekF405-TE”.
+         Previous
+        Next 
+    Questions, issues, and suggestions about this page can be raised on the forums. Issues and suggestions may be posted on the forums or the Github Issue Tracker.
+    © Copyright 2024, ArduPilot Dev Team.

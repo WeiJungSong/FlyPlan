@@ -1,0 +1,848 @@
+FLIGHT CONTROLLER F405-WTE
+QUICK START GUIDE
+
+MCU: STM32F405RGT6, 168MHz , 1MB Flash
+IMU: ICM42688-P
+Baro: SPL06-001
+OSD: AT7456E
+Blackbox: MicroSD card slot
+ESP WiFi Telemetry(MAVLink) or ExpressLRS 2.4G receiver(CRSF protocol)
+6x UARTs, 1x Softserial1_Tx option(INAV)
+12x PWM outputs
+1x I2C
+4x ADC (VBAT, Current, RSSI, Airspeed)
+USB/Beep Extender with Type-C(USB2.0)
+Dual Camera Inputs switch
+9V(12V) for VTX power switch
+6.8~30V DC IN (2~6S LiPo)
+90A continuous, 220A peak Current Sense
+BEC 5V 2A for FC
+BEC 9V 2A for camera/VTX, 12V option
+BEC Vx 8A cont. 10A Peak for servos, 5V, 6V or 7.2V option
+LDO 3.3V 200mA
+ArduPilot: MatekF405-TE
+INAV: MATEKF405TE_SD
+
+Apr.2022 Rev 1.0
+
+www.mateksys.com
+
+LAYOUT
+INAV AirPlane INAV Multirotor ArduPilot
+Motor
+Motor
+PWM1
+Motor
+Motor
+PWM2
+Servo
+Motor
+PWM3
+Servo
+Motor
+PWM4
+Servo
+Motor
+PWM5
+Servo
+Motor
+PWM6
+Servo
+Motor
+PWM7
+Servo
+Motor
+PWM8
+Servo
+Servo
+PWM9
+Servo
+Servo
+PWM10
+Servo
+Servo
+PWM11
+2812 LED
+2812 LED
+PWM12
+
+S1
+S2
+S3
+S4
+S5
+S6
+S7
+S8
+S9
+S10
+S11
+LED
+
+ExpressLRS RX
+status indicator
+
+Vx: BEC 5V/6V/7.2V for servos, Default is 5V
+8A cont. Max.10A
+
+AirS: Analog Airspeed sensor (0~3.3V)
+no voltage divider built-in
+Rssi: Analog RSSI ADC, 0~3.3V
+
+DO NOT connect the ESC BEC output (Red wire in middle of connector) to Vx pad
+If Vx rail is powered from bottom PDB.
+
+ETx / ERx: ESP8285 UART_Tx/Rx
+WiFi
+ANT
+
+Rx2: UART2-RX for Serial_RX by default
+*PPM is not supported by INAV
+ESP8285
+
+MCU
+
+Sbus: UART2_RX + inverter for SBUS receiver
+Tx3/Rx3: UART3_Tx/Rx
+Tx5/Rx5: UART5_Tx/Rx
+DA & CL: I2C_SDA, SCL,
+for compass/digital Airspeed
+
+SX1281
+
+5V: onboard BEC 5V 2A cont.
+*** 5V is not supplied by USB
+4V5: 4.4~4.8V, Max.800mA,
+*** 4V5 is also supplied when connecting via USB.
+G: Ground
+
+F405 ELRS RX
+ESP
+2.4G ANT
+DFU
+Boot
+botton IPEX MHF-1 button
+
+LED 0: Blue, FC Status
+LED 1: Green, FC Status
+LED 3.3: Red, 3.3V Status
+C: SWCLK
+D: SWDIO
+
+BlackBox
+MicroSD Slot
+
+Tx2: UART2-TX
+*softserial1_tx is an alternative on Tx2 pad in INAV
+
+TX6/RX6: UART6_Tx/Rx
+TX4/RX4: UART4_Tx/Rx
+Vbat: Battery voltage
+onboard battery voltage sense: BATT_VOLT_PIN 14, BATT_VOLT_MULT 21
+INAV scale 2100
+Curr: Current signal (0~3.3V)
+onboard current sense: BATT_CURR_PIN 15, BATT_AMP_PERVLT 66.7
+INAV scale 150
+9V: 9V output, 9V will increase to 12V if “12V” jumper on bottom PDB is bridged.
+9Vsw: 9V ON/OFF can be switched via ArduPilot Relay or Modes/USER1 (INAV)
+Max.2A load on this pad. (Default ON)
+5V: onboard BEC 5V 2A cont. Max.3A
+G: Ground
+VTX: Video OUT for Video Transmitter
+C1: Camera-1 video IN (Default)
+C2: Camera-2 video IN
+*** C1/C2 can be switched via ArduPilot Relay or Modes/USER2 (INAV)
+*** Two cameras should be set with identical video format, both PAL or both NTSC
+
+4V5
+G
+DD+
+Boot
+Buz-
+
+6pin wires
+
+JST-SH-6P
+
+DFU
+
+Vx
+Vx
+G
+G
+5V
+9V
+Curr
+VBat
+Vx
+Vx
+G
+G
+5V
+9V
+G
+VBat
+
+Current Sense resistor
+90A continuous
+Battery + 6.8V-30V
+220A peak
+
+OSD
+AT7456E
+
+JST-SH-6P
+
+Buzzer ON/OFF
+
+TYPE-C
+
+Red LED, USB power indicator
+
+VBat
+Curr
+9V
+5V
+G
+G
+Vx
+Vx
+DFU Button: F405 DFU mode, same function as the button on FC board.
+Connect USB to the PC While holding the boot button in.
+
+ESC +
+
+VBat
+G
+9V
+5V
+G
+G
+Vx
+Vx
+
+Battery & ESC -
+
+0.3mOhm
+
+Tx1/Rx1: UART1_Tx/Rx
+
+BuzBoot
+D+
+DG
+4V5
+
+Vx= 5V (default)
+
+Vx Reg.
+
+IMU
+
+Vx= 6V
+
+BARO
+
+Vx= 7.2V
+
+5V Reg.
+9V Reg.
+
+Size: 44x29x12.7mm
+Weight: 22g w/ USB externder
+Holes: Φ2mm, 25mm mounting
+9V increase to 12V
+
+Apr.2022 Rev 1.0
+
+www.mateksys.com
+
+Wiring
+
+INAV fw: MATEKF405TE_SD
+ArduPilot fw: MATEKF405-TE
+
+VBAT
+ESC signal
+ESC onboard BEC output
+Signal Ground
+Power Ground
+DO NOT connect ESC onboard BEC output (Red wire) to Vx pad.
+
+BATTERY
+
+Camera-2
+
+Vx
+Vx
+G
+G
+5V
+9V
+Curr
+VBat
+
+0.3mOhm
+
+Camera-1
+
+BlackBox
+MicroSD Slot
+
+Vx
+Vx
+G
+G
+5V
+9V
+G
+VBat
+
+WiFi
+ANT
+
+4V5
+CL
+DA
+G
+
+ESP Boot
+
+JST-SH-6P Wires
+
+S3 ~ S11 Servos
+
+Vx Reg.
+
+ELRS
+RX
+ANT
+
+SX1281
+
+ESP8285
+
+MCU
+
+5V Reg.
+9V Reg.
+
+CL
+DA
+RX5
+TX5
+G
+4V5
+
+5V
+G
+RX
+TX
+SDA
+SCL
+
+*** GPS can work with any spare UART_TX & RX
+
+G
+4V5
+RX2
+TX2
+
+Gnd
+5V
+CH1
+CH2
+
+G
+4V5
+TX2
+
+Gnd
+5V
+SRXL2
+
+CRSF
+
+G
+4V5
+Sbus
+TX2
+
+Gnd
+SBUS
+5V
+SBUS
+SmartPort
+
+SRXL2
+
+G
+4V5
+RX2
+
+Gnd
+IBUS/DSM
+5V
+IBUS/DSM
+
+* INAV, Softserial1_Tx is an alternative on Tx2 pad by checking “Enable CPU based serial ports”
+* Non-inverted(hacked) S.Port signal is needed for FPORT
+* IBUS/DSM can be connected to any spare UART_RX
+* PPM is not supported by INAV4.1 or newer.
+
+* DJI FPV OSD can work with any spare UART_TX & RX
+
+9Vsw Power / Camera switch
+No USER1 definition
+9Vsw ON by default
+No USER2 definition
+C1 (Camera-1) ON by default
+Apr.2022 Rev 1.0
+
+9Vsw OFF
+
+C1 ON & C2 OFF
+
+9Vsw ON
+
+C2 ON & C1 OFF
+
+www.mateksys.com
+
+ESP8285
+ELRS Receiver 2.4G ANT
+Boot button IPEX MHF-1
+
+ERx: ESP8285 UART_Rx
+ETx: ESP8285 UART_Tx
+
+WiFi ANT
+IPEX MHF-1
+
+ELRS Receiver Status indicator
+
+ESP WIFI Telemetry
+
+Fw: ArduPilot MAVESP8266 (firmware-esp01_1m)
+*** Red LED for ELRS receiver will not turn on if MAVESP8266 firmware is flashed in.
+ArduPilot Parameters
+SERIAL1_PROTOCOL = 2 (MAVLink2) or 1
+SERIAL1_BAUD = 921 (921600 baud)
+
+Connect to Mission Planner or QGC over WiFi
+
+WiFi SSID “ArduPilot”
+Password “ardupilot”
+Bridge TX1 to ERx, RX1 to ETx
+
+ExpressLRS 2.4G Receiver
+
+Fw: DIY 2.4GHz / DIY_2400_RX_ESP8285_SX1280
+ArduPilot Parameters
+BRD_ALT_CONFIG = 1
+SERIAL6_PROTOCOL = 23 (RCIN)
+SERIAL6_OPTIONS = 0
+SERIAL6_BAUD = 115 (115200)
+RSSI_TYPE = 3 (ReceiverProtocol)
+RC_OPTIONS enable "Suppress CRSF mode/rate message for ELRS systems".
+
+Bridge TX2 to ERx, RX2 to ETx
+
+Apr.2022 Rev 1.0
+
+INAV
+Serial receiver is enabled on UART2 by default
+CRSF Protocol is enabled for Serial receiver by default
+
+www.mateksys.com
+
+I/O Mapping
+ArduPilot
+
+PWM
+5V tolerant I/O
+
+S1
+
+PWM1 GPIO50
+
+TIM8_CH4
+
+DMA/DShot
+
+S2
+S3
+S4
+S5
+S6
+S7
+S8
+S9
+S10
+S11
+
+PWM2 GPIO51
+PWM3 GPIO52
+PWM4 GPIO53
+PWM5 GPIO54
+PWM6 GPIO55
+PWM7 GPIO56
+PWM8 GPIO57
+PWM9 GPIO58
+PWM10 GPIO59
+PWM11 GPIO60
+PWM12 GPIO61
+
+TIM8_CH3
+TIM1_CH3N
+TIM1_CH1
+TIM2_CH4
+TIM2_CH3
+TIM2_CH2
+TIM2_CH1
+TIM12_CH1
+TIM13_CH1
+TIM4_CH1
+TIM3_CH4
+
+DMA/DShot
+DMA/DShot
+DMA/DShot
+DMA/DShot
+DMA/DShot
+DMA/DShot
+DMA/DShot
+NO DMA
+NO DMA
+NO DMA
+
+Gourp4
+Gourp5
+Gourp6
+
+DMA/DShot
+
+Gourp7
+
+LED pad
+
+SERVO12_FUNCTION 120, NTF_LED_TYPES neopixel
+
+Group1
+Group2
+
+Gourp3
+
+Mixing Dshot and normal PWM operation for outputs is restricted into groups, ie. enabling Dshot for an output in a group requires that ALL outputs in
+that group be configured and used as Dshot, rather than PWM outputs.
+If servo and motor are mixed in same group, make sure this group run lowest PWM frequency according to the servo specification. ie. Servo
+supports Max. 50Hz, ESC must run at 50Hz in this group.
+
+ADC
+
+I2C
+
+UART
+5V tolerant I/O
+
+Vbat Pad
+
+1K:20K divider builtin
+0~30V
+
+Curr pad
+
+0~3.3V
+
+RSSI Pad
+
+0~3.3V
+
+AirS /PC0 Pad
+
+no divider builtin
+0~3.3V
+
+I2C1
+
+5V tolerant I/O
+
+USB
+TX1 RX1
+TX3 RX3
+TX5 RX5
+TX4 RX4
+TX6 RX6
+
+USB
+USART1
+USART3
+UART5
+UART4
+USART6
+USART2
+RX2
+Sbus pad
+TX2 & RX2
+TX2
+TX2
+
+TX2 RX2
+SBUS
+
+Vbat ADC
+onboard battery voltage
+current sensor ADC
+onboard current sense
+RSSI ADC
+Analog RSSI
+AirS ADC
+Analog Airspeed
+
+BATT_VOLT_PIN
+BATT_VOLT_MULT
+BATT_CURR_PIN
+BATT_AMP_PERVLT
+RSSI_ANA_PIN
+RSSI_TYPE
+ARSPD_PIN
+ARSPD_TYPE
+
+14
+21.0
+15
+66.7
+8
+2
+10
+2
+
+Compass
+onboard Baro SPL06-001
+Digital Airspeed I2C
+MS4525
+DLVR-L10D
+
+COMPASS_AUTODEC
+Address
+ARSPD_BUS
+ARSPD_TYPE
+ARSPD_TYPE
+
+1
+0x76
+1
+1
+9
+
+console
+telem1
+telem2
+GPS1
+GPS2/DJI OSD
+USER
+RC input/Receiver
+BRD_ALT_CONFIG 0
+Default
+
+SERIAL0
+SERIAL1
+SERIAL2
+SERIAL3
+SERIAL4
+SERIAL5
+
+with DMA
+NO DMA
+NO DMA
+NO DMA
+TX6 with DMA
+with DMA
+IBUS/DSM/PPM
+SBUS
+CRSF
+uninverted FPort (hacked)
+SRXL2
+
+INAV
+
+PWM
+
+ADC
+
+I2C
+
+UART
+5V tolerant I/O
+
+S1
+S2
+S3
+S4
+S5
+S6
+S7
+S8
+S9
+S10
+S11
+LED
+
+5 V tolerant I/O
+5 V tolerant I/O
+5 V tolerant I/O
+5 V tolerant I/O
+5 V tolerant I/O
+5 V tolerant I/O
+5 V tolerant I/O
+5 V tolerant I/O
+5 V tolerant I/O
+5 V tolerant I/O
+5 V tolerant I/O
+5 V tolerant I/O
+
+TIM8_CH4
+TIM8_CH3
+TIM1_CH3N
+TIM1_CH1
+TIM2_CH4
+TIM2_CH3
+TIM2_CH2
+TIM2_CH1
+TIM12_CH1
+TIM13_CH1
+TIM4_CH1
+TIM3_CH4
+
+Vbat Pad
+
+1K:20K divider builtin
+0~30V
+
+Curr pad
+
+0~3.3V
+
+Vbat ADC
+ADC_CHANNEL_1
+Current ADC
+ADC_CHANNEL_2
+RSSI ADC
+ADC_CHANNEL_3
+AirS ADC
+ADC_CHANNEL_4
+
+RSSI Pad
+
+0~3.3V
+
+AirS /PC0 Pad
+
+no divider builtin
+0~3.3V
+
+I2C1
+
+USB
+TX1 RX1
+TX3 RX3
+TX4 RX4
+TX5 RX5
+TX6 RX6
+
+TX2 RX2
+SBUS
+
+Apr.2022 Rev 1.0
+
+5V tolerant I/O
+
+5V tolerant I/O
+
+5V tolerant I/O
+
+SERIAL6
+
+BRD_ALT_CONFIG 1
+SERIAL6_PROTOCOL 23
+
+SERIAL6_OPTIONS 0
+SERIAL6_OPTIONS 4
+SERIAL6_OPTIONS 4
+
+INAV MultiRotor
+Motor
+Motor
+Motor
+Motor
+Motor
+Motor
+Motor
+Motor
+Servo
+Servo
+Servo
+2812LED
+
+INAV Plane
+Motor
+Motor
+Servo
+Servo
+Servo
+Servo
+Servo
+Servo
+Servo
+Servo
+Servo
+2812LED
+
+BF scale 210, INAV scale 2100
+scale 150
+Analog RSSI
+Analog Airspeed
+
+Compass
+
+QMC5883 / HMC5883 / MAG3110 / LIS3MDL
+
+OLED
+onboard Barometer
+Digital Airspeed sensor
+Temperature sensor
+
+0.96"
+SPL06-001
+MS4525
+
+USB
+UART1
+UART3
+UART4
+UART5
+UART6
+UART2
+Sbus pad
+RX2 pad
+TX2 & RX2
+TX2 pad
+TX2 pad
+TX2 pad
+
+USER
+USER
+USER
+USER
+USER
+RC input/Receiver
+for SBUS receiver, Sbus pad = RX2+inverter
+IBUS/DSM
+CRSF
+SmartPort Telemetry
+enable Softserial_Tx1
+uninverted FPort (hacked)
+SRXL2
+
+www.mateksys.com
+
+

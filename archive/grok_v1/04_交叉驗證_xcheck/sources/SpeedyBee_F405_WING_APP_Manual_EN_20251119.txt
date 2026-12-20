@@ -1,0 +1,1837 @@
+Specification ove iew
+
+Speedybee
+F405 WING APP
+User Manual V1.1
+
+Product Name
+
+SpeedyBee F405 WING APP
+
+TOP Board
+
+SpeedyBee F405 WING Wireless Board
+
+FC Board
+
+SpeedyBee F405 WING FC Board
+
+PDB Board
+
+SpeedyBee F405 WING PDB Board
+
+USB extender
+
+SpeedyBee F405 WING USB extender
+
+Wireless con guration Suppo ed
+Suppo ed
+
+LED strip controller
+
+level indicator Suppo ed
+
+Batte
+
+Installation guide
+
+Speedybee APP
+
+Facebook
+
+FC Firmware
+
+INAV
+
+Power Input
+
+2-6S LiPo
+
+Dimension
+
+52（L） x 32（W） x 19（H） mm
+
+Weight
+
+35g（with USB extender）
+
+Pa 1 -OverView
+Assembly Instructions
+
+Assembly order
+1.Align the pin headers between boards A and B
+then press the two boards together tightly.
+2.Install both boards A and B onto board C ,
+and tighten the screws.
+
+The direction of
+the arrow is the
+machine head
+
+M2x4 small
+head cross screw
+
+C
+
+M3x8.1 mm
+Silicone Grommets
+
+A
+
+A
+B
+
+Wireless Board
+
+B
+
+FC Board
+
+M2 x 12 copper
+Stando Spacer
+
+C
+
+PDB Board
+
+C
+
+M3x4 mm
+Silicone Grommets
+
+Pa 2-hardware description
+Layout
+
+FC Board Front
+
+Analog VTX solder pads
+SDA
+
+GND
+
+R3
+
+T3
+
+4V5
+
+SCL
+
+SBUS
+
+GND
+
+R5
+
+T5
+
+9V
+
+Digital VTX
+solder pads
+
+GND
+
+GPS module
+solder pads
+
+The default power supply is 9V. If
+the VTX can only be powered by
+5V, please change the PDB board's
+VTX BEC to output 5V.
+
+9V G T5 UTX
+
+Analog camera solder pads
+
+9V G CAM
+
+2700P
+EI7JB
+
+MicroSD card
+slot
+
+The default power supply is 9V. If
+the camera can only be powered
+by 5V, please connect the power
+supply to the 5V solder pad.
+
+5V
+
+Telemet module
+solder pads
+
+T4
+R4
+I428P
+7AA1
+2203
+201
+201
+201
+
+201
+
+TELEM2/4
+
+RSSI solder pads
+
+2 3 0 2RS
+
+Analog RSSI signal
+input, suppo s
+up to 3.3V
+
+GND
+AIR
+4V5
+
+80 m
+
+GH1.25 6P
+
+Telemet module
+connector
+
+4V5
+T4
+R4
+T2
+R2
+GND
+
+GND
+SDA
+SCL
+4V5
+
+GH1.25 3P
+
+A1F21
+A71
+
+G
+
+GH1.25 4P
+
+R4 and T4 signals are the
+same asthe Telemet
+module connector
+
+Digital airspeed
+sensor connector
+
+Analog airspeed
+sensor connector
+
+Built-in voltage divider circuit,
+suppo s up to 6.6V.
+
+AIRSPEED
+201
+
+ELRS receiver pin headers
+
+4V5 GND
+
+T1 R1
+
+SBUS S1 S2 S3 S4 S5 S6 S7 S8 S9
+
+SBUS input
+pin headers
+
+4V5
+
+VX VX VX VX VX VX VX VX VX VX VX
+
+G
+
+G
+
+G
+
+G
+
+G
+
+G
+
+G
+
+G
+
+G
+
+Use these pin headers to connect
+the ELRS/TBS receiver.
+
+S10 S11
+
+G
+
+G
+
+Motor and se o output
+pin headers
+
+G
+
+PWM1-11
+
+With inversion
+circuit, connected
+to RX2
+
+FC Board Back
+Analog VTX connector
+
+GPS module connector
+
+SH1.0 4P SH1.0 4P
+
+SH1.0 6P
+
+Digital VTX
+connector
+
+SBUS
+GND
+RX5
+TX5
+GND
+9V
+
+SDA
+SCL
+4V5
+GND
+TX3
+RX3
+
+VTX
+TX5
+GND
+9V
+
+NC
+CAM
+GND
+9V
+
+Analog camera
+connector
+
+SH1.0 6P
+
+Airspeed sensor
+solder pads
+The signals are the
+same as the
+airspeed sensor
+connector.
+
+USB extender
+connector
+
+Connect to the PDB
+board
+
+UART6 solder
+pads
+
+USB extender front
+USB TYPE-C Po
+
+Buzzer
+FC board connector
+
+Buzzer mute switch
+
+BOOT button
+Press and hold the BOOT button
+while powering on to enter DFU
+mode for rmware ashing.When
+the FC is powered on and in
+operating state, the BOOT
+button is also used for
+controlling other
+functions of the
+wireless board.
+PDB board Front
+
+FC RGB status
+indicator
+
+VTX BEC voltage
+selection jumper
+Default 9V output
+12V output
+
+Se o BEC voltage
+selection jumper
+
+5V output
+
+Default 5V output
+
+Note: TX800 requires
+5V power supply.
+
+7.2V output
+6V output
+
+Connect as shown
+in the diagram
+
+DO NOT connect ESC BEC output
+to Vx pad (Red wire in middle of
+connector).
+
+ESC
+
+ESC
+
+Wireless board Front
+Wireless status indicator (RGB LED)
+LED mode indicator(orange LED)
+Batte
+
+LED：4-level batte level indicator.
+
+Wireless status indicator (RGB LED)
+
+The wireless board has built-in telemet function , which includes
+4 RF modes: Bluetooth BLE, Wi-Fi, classic Bluetooth SPP, and
+wireless o mode.
+Green slow ashing :BLE not connected
+Green solid:BLE connected successfully
+White slow ashing :Wi-Fi not connected
+White Solid:Wi-Fi connected successfully
+Blue slow ashing:Classic Bluetooth SPP not connected
+Blue Solid:Classic Bluetooth SPP not connected
+RGB LED o : Wireless module turned o
+Pressing the BOOT button for 6 seconds can switch between the 4
+wireless modes. When the yellow LED ashes rapidly and the board
+automatically resta s, the switch is successful.
+
+LED mode indicator(orange LED):
+Orange light always on:Solid orange LED means the 4 sets of LED
+strips are in SB_LED mode, controlled by the wireless chip.
+A sho press of the BOOT button cycles through di erent display
+e ects when the FC is operating normally.
+
+GH1.25 6P
+
+Orange light is o - O orange LED indicates FC_LED mode, where
+the FC controls the 4 sets of LED strips directly.
+Press and hold the BOOT button for 3 seconds to switch between
+FC_LED mode and SB_LED mode.
+
+Rese ed connector
+
+Note: disconnect the UART6 jumper on
+the back of the wireless board to use
+TX6 RX6. TX1 RX1 shares the same signal
+as the ELRS/TBS receiver pin header.
+
+SH1.0 3P SH1.0 3P SH1.0 3P SH1.0 3P
+
+UART6 jumper
+
+LED strip connector
+The maximum power supply for the
+LED connector is about 5.2V 1.3A.
+When the power exceeds the limit,
+the resettable fuse will cut o the
+power supply. Please reduce the
+number of light beads appropriately
+when the power exceeds the limit.
+Taking SpeedyBee Programable
+2812 Arm LED strips as an example,
+a total of 17 LED strips can be
+installed, including approximately
+68 light beads.
+
+Wiring Diagram
+Method 1：Plug and play
+
+GPS module
+
+TX
+
+P0072
+
+Anglog Cam
+
+pps
+
+T R G VC D
+
+V IRC G 5V
+
+Analog VTX
+
+BZ-215 GPS
+
+The GPS solder pad definition
+doesn't fully correspond to the
+GPS connector definition
+
+12F1A
+17A
+
+2203
+7AA1
+I428P
+
+Digital VTX
+08
+
+MS4525DO
+
+201
+
+102
+
+102
+
+102
+
+airspeed sensor
+
+ELRS/Cross re reciever
+
+4/2MELET
+
+DEEPSRIA
+102
+
+CH2 RX
+CH1 TX
+5V
+GND
+
+SBUS reciever
+
+USB extender
+
+BN-880 GPS
+
+Method 2, Direct soldering.
+
+GPS module
+
+5V
+GND
+
+Analog VTX
+
+VIDEO
+IRC
+PGND
+
+SDA
+
+GND
+
+T3
+
+R3
+
+4V5
+
+SCL
+
+SBUS
+
+GND
+
+R5
+
+T5
+
+GND
+
+9V
+
+3.7-5V
+
+9V G T5 VTX
+
+2700P
+EI7JB
+
+DJI Air Unit
+
+G/TX
+M/RX
+
+Menu
+GND
+
+5V
+T4
+
+5-36V
+GND
+Video
+
+Video
+GND
+5-36V
+
+R4
+
+201
+
+T4 R1
+
+4V5 GND
+
+SBBS S1 S2 S3 S4 S5 S6 S7 S8 S9
+
+S10 S11
+
+4V5
+
+VX VX VX VX VX VX VX VX VX VX VX
+
+G
+
+G
+
+G
+
+G
+
+G
+
+G
+
+G
+
+G
+
+G
+
+G
+
+5V
+5V
+SCL
+SCL
+SDA
+SDA
+GND
+GND
+
+AIRSPEED
+
+RS
+201
+
+SBUS reciever
+
+Anglog Cam
+
+80 m
+
+201
+201
+
+TELEM2/4
+
+201
+
+XR 2HC
+XT 1HC
+V5
+DNG
+
+I428P
+7AA1
+2203
+
+ELRS/Cross re reciever
+
+A1F21
+A71
+
+G
+
+2 2
+Phoenix
+Model:
+Phoenix
+Model:
+Edition
+Joshua
+
+9V G CAM
+
+G
+
+O
+MS4525D
+MS4525DO
+
+G
+
+airspeed sensor
+
+Power supply
+The power distribution logic for the F405 WING APP is as follows:
+9V Pads
+
+LED Connector
+
+VTX&CAM BEC
+9V 1.8A
+
+Reverse Protection
+
+5V/12V optional
+5V Pads
+
+Resettable Fuse
+1.3A Max
+FC BEC
+5.2V 2.4A
+
+Diode2A
+Max
+
+Wireless
+controller
+
+4V5 Pads
+
+SERVO BEC
+5V 5A
+6V/7.2V optional
+Vx Pads
+
+Wireless board
+
+FC board
+
+PDB board
+
+1、The 9V pad uses a VTX&CAM BEC for power supply. When the VTX&CAM BEC switches to another
+voltage through the pad jumper, the 9V pad will output the corresponding voltage.
+2、The Vx pin headers use a Se o BEC for power supply. When the Se o BEC switches to another
+voltage through the pad jumper, the Vx pin headers will output the corresponding voltage.
+
+Note: If your ESC suppo s BEC output, do not connect the ESC BEC red wire to the Vx pin
+headers, as this may burn the ESC or Se o BEC.
+3、The default voltage for the FC BEC is 5.2V, with power output divided into three directions:
+·The first path directly outputs to the 5V pad.
+·The second path outputs to the onboard chip and 4V5 pad through a diode.
+·The third path outputs to the LED connector through a self-recovering fuse and reverse connection
+protection circuit.
+
+Please note that the FC BEC can provide a continuous current of 2.4-2.5A and a peak current
+of 3A. The onboard chip requires less than 1A of power, GPS and receivers generally require
+less than 0.1A, and the wireless controller requires 0.1A.If the LED connector uses a maximum
+of 1.3A, the 5V pad will have no remaining capacity.If the LED connector is not used, the 5V
+pad will have a 1.3A surplus.
+The limit for the LED connector power supply is approximately 68 pieces of SpeedyBee 5050 LED strip
+beads. Do not exceed this limit.To test if other brands of LED strips meet the power requirements, you
+can take the following steps:
+·After connecting the LED strip, let the ight controller be powered and idle for 10 minutes. Obse e
+if the color of the LED strip suddenly dims and feel the wireless board with your hand. If it feels ve
+hot, the power supply is insu cient, and you need to reduce the number of LED beads.
+·You can also use a multimeter to test the voltage of the 5V pad or the LED strip power pad. If the
+voltage is below 5V, it indicates that the power supply is insu cient, and you need to reduce the
+number of LED beads.
+
+Pa 3-Firmware upgrade
+Firmware upgrade
+SpeedyBee F405 WING APP not suppo ing wireless rmware ashing, please update the rmware on a computer.
+Follow these steps:
+①Press and hold the BOOT button , and connect the FC to the computer via USB cable.
+②Open the INAV Con gurator on your computer, go to the "Firmware Flasher " page, select the ight controller target as
+"SPEEDYBEEF405WING", and then ash the rmware.
+
+APP Connection
+
+Connecting INAV Firmware to Speedybee APP.
+Check the color of the wireless status indicator .
+If it's slow ashing green, open the SpeedyBee
+app and follow the steps to connect to the
+corresponding product.
+
+1
+
+2
+
+3
+
+Pa 4-Specifications
+SpeedyBee F405 WING FC board
+MCU
+
+STM32F405,168MHz,1MB Flash
+
+IMU(Gyro&Accelerometer) ICM-42688-P
+Barometer
+
+SPL06-001
+
+OSD Chip
+
+AT7456E
+
+Blackbox
+
+MicroSD Card Slot
+
+UART
+
+6 sets(UART1, UART2, UART3, UART4, UART5, UART6
+(Dedicated for Wireless board Telemet connection))
+
+I2C
+
+1x
+
+ADC
+
+4x
+
+PWM
+
+12x (11 motor outputs + 1 LED signal pad)
+
+ELRS/CRSF receiver
+
+Suppo ed,connected to UART1
+
+SBUS
+
+Built in inve er for SBUS input (UART2-RX)
+
+LED
+
+3x LEDs for FC STATUS (Blue, Green) and 3.3V indicator(Red) 1x RGB
+
+RSSI
+
+Suppo ed,Named as RS .
+
+Suppo ed FC Firmware
+
+INAV:SpeedyBeeF405WING(default)
+
+Weight
+
+8.9g
+
+SpeedyBee F405 WING PDB board
+Input voltage range
+
+7~36V (2~6S LiPo)
+
+Batte
+
+Voltage Sensor
+
+Connect to FC board VBAT, 1K:10K
+
+Batte
+
+Current Sensor
+
+90A continuous, 215A peak Connect to FC board Current
+
+TVS Protective diode
+
+Yes
+
+FC BEC output
+
+Output 5.2V +/- 0.1V DC Continuous current 2.4 Amps, 3A Peak
+
+VTX BEC output Output
+
+Output 9V +/- 0.1V DC Continuous current 1.8 Amps, 2.3A Peak
+Voltage adjustable, 9V Default, 12V or 5V via jumper
+
+Se o BEC output
+
+Output 4.9V +/- 0.1V DC Continuous current 4.5 Amps, 5.5A Peak
+Voltage adjustable, 4.9V Default, 6V or 7.2V via jumper
+
+Weight
+
+11.4g
+
+SpeedyBee F405 WING Wireless board
+
+BLE mode, connect to Speedybee APP
+Wireless Con guration
+(long press BOOT button for
+6 seconds to switch modes)
+
+LED strip controller (sho
+press BOOT button to switch
+e ects, long press 3 seconds
+to switch modes)
+On-board batte
+
+Wi-Fi mode, connect to Speedybee APP
+4x WS2812 LED strip connectors, adjustable colors and
+ashing modes
+Max 5.2V 1.3A, suppo s around 70pcs 5050 WS2812 LED beads
+
+level indicator 4x RGB indicator LED for batte
+
+Weight
+
+level display by number of lights
+
+4.2g
+
+Pa 5-pin mapping
+INAV mapping
+
+UART
+USB
+TX1 RX1
+
+USB
+5V tolerant I/O
+
+UART1
+
+ELRS/TBS receiver
+
+SBUS pad
+
+SBUS receiver, SBUS pad = RX2 with inve er
+
+TX2
+
+Sma Po
+
+TX2 RX2
+SBUS
+
+5V tolerant I/O
+
+TX3 RX3
+
+5V tolerant I/O
+
+UART3
+
+GPS
+
+TX4 RX4
+
+5V tolerant I/O
+
+UART4
+
+USER
+
+TX5 RX5
+
+5V tolerant I/O
+
+UART5
+
+DJI OSD/VTX
+
+TX6 RX6
+
+5V tolerant I/O
+
+UART6
+
+Onboard wireless controller
+
+PWM
+
+Telemet ,enable Softserial_Tx2
+
+TIMER
+
+INAV Plane
+
+INAV MultiRotor
+
+S1
+
+5V tolerant I/O
+
+TIM4_CH2
+
+Motor
+
+Motor
+
+S2
+
+5V tolerant I/O
+
+TIM4_CH1
+
+Motor
+
+Motor
+
+S3
+
+5V tolerant I/O
+
+TIM3_CH3
+
+Se o
+
+Motor
+
+S4
+
+5V tolerant I/O
+
+TIM3_CH4
+
+Se o
+
+Motor
+
+S5
+
+5V tolerant I/O
+
+TIM8_CH3
+
+Se o
+
+Motor
+
+S6
+
+5V tolerant I/O
+
+TIM8_CH4
+
+Se o
+
+Motor
+
+S7
+
+5V tolerant I/O
+
+TIM8_CH2N
+
+Se o
+
+Se o
+
+S8
+
+5V tolerant I/O
+
+TIM2_CH1
+
+Se o
+
+Se o
+
+S9
+
+5V tolerant I/O
+
+TIM2_CH3
+
+Se o
+
+Se o
+
+S10
+
+5V tolerant I/O
+
+TIM2_CH4
+
+Se o
+
+Se o
+
+S11
+
+5V tolerant I/O
+
+TIM12_CH2
+
+Se o
+
+Se o
+
+LED
+
+5V tolerant I/O
+
+TIM1_CH1
+
+WS2812LED
+
+WS2812LED
+
+ADC
+VBAT
+
+1K:10K divider builtin
+0~30V
+
+VBAT ADC
+ADC_CHANNEL_1
+
+voltage scale 1100
+
+CURR
+
+0~3.3V
+
+CURRENT_METER ADC
+ADC_CHANNEL_2
+
+Current scale 195
+
+AIRSPD
+
+10K:10K divider builtin
+0~6.6V
+
+AIRSPEED ADC
+ADC_CHANNEL_3
+
+Analog Airspeed
+
+RSSI
+
+0~3.3V
+
+RSSI ADC
+ADC_CHANNEL_4
+
+Analog RSSI
+
+I2C
+
+I2C1
+
+5V tolerant I/O
+
+onboard Barometer
+
+SPL06-001
+
+Compass
+
+QMC5883 / HMC5883 /
+MAG3110 / LIS3MDL
+
+Digital Airspeed sensor
+
+MS4525
+
+OLED
+
+0.96″
+
+Pa 6-Standard settings
+Receiver Settings
+ELRS/TBS Receiver
+
+Hardware Connection：
+
+SDA
+
+GND
+
+R3
+
+T3
+
+4V5
+
+SCL
+
+SBUS
+
+GND
+
+R5
+
+T5
+
+GND
+
+9V
+
+Solder the receiver using a 4-pin Dupont single-head cable, then plug the Dupont cable into the
+corresponding pin header.
+
+9V G T5 VTX
+
+2700P
+EI7JB
+
+9V G CAM
+
+5V
+T4
+R4
+I428P
+7AA1
+2203
+
+A1F21
+A71
+
+G
+
+ELRS/TBS Receiver
+
+201
+201
+
+80 m
+
+CH2 RX
+CH1 TX
+5V
+GND
+
+201
+
+201
+
+TELEM2/4
+
+AIRSPEED
+
+RS
+201
+
+T4 R1
+
+4V5 GND
+
+SBBS S1 S2 S3 S4 S5 S6 S7 S8 S9
+
+S10 S11
+
+4V5
+
+VX VX VX VX VX VX VX VX VX VX VX
+
+G
+
+G
+
+G
+
+G
+
+G
+
+G
+
+G
+
+G
+
+G
+
+G
+
+G
+
+G
+
+INAV Settings
+Detectable with default settings.
+
+SBUS Receiver
+Hardware Connection:
+
+SDA
+
+GND
+
+R3
+
+T3
+
+4V5
+
+SCL
+
+SBUS
+
+GND
+
+R5
+
+T5
+
+GND
+
+9V
+
+Use a 3-pin Dupont male-to-male cable and plug it into the SBUS input pin header.
+
+9V G T5 VTX
+
+2700P
+EI7JB
+
+9V G CAM
+
+5V
+T4
+R4
+I428P
+7AA1
+2203
+
+A1F21
+A71
+
+G
+
+201
+
+80 m
+
+201
+201
+
+SBUS Receiver
+
+201
+
+TELEM2/4
+
+AIRSPEED
+
+RS
+201
+
+T4 R1
+
+4V5 GND
+
+SBBS S1 S2 S3 S4 S5 S6 S7 S8 S9
+
+SBUS-SBUS
+
+4V5
+
+S10 S11
+
+VX VX VX VX VX VX VX VX VX VX VX
+
+VCC-4V5
+G
+GND-GND
+
+G
+
+G
+
+G
+
+G
+
+G
+
+G
+
+G
+
+G
+
+G
+
+G
+
+G
+
+INAV Settings
+①In the Po s tab, disable Serial RX for UART1, enable Serial RX for UART2, then save and reboot.
+②Switch the CRSF protocol to SBUS in the Receiver tab, then save and reboot.
+
+INAV Settings
+
+1 Disable
+
+2 Enable
+4
+
+Switch to SBUS
+
+3 Save and reboot
+
+5 Save and reboot
+
+PPM Receiver：
+Hardware Connection：
+
+Use a 3-pin Dupont male-to-male cable and plug it into the SBUS input pin header.
+
+SDA
+
+GND
+
+R3
+
+T3
+
+4V5
+
+SCL
+
+SBUS
+
+GND
+
+R5
+
+T5
+
+GND
+
+9V
+
+PPM receivers only suppo ed in INAV 3.x and below.
+9V G T5 VTX
+
+2700P
+EI7JB
+
+9V G CAM
+
+5V
+T4
+R4
+I428P
+7AA1
+2203
+
+A1F21
+A71
+
+G
+
+201
+
+80 m
+
+201
+201
+
+PPM Receiver
+
+201
+
+TELEM2/4
+
+AIRSPEED
+
+RS
+201
+
+T4 R1
+
+4V5 GND
+
+SBBS S1 S2 S3 S4 S5 S6 S7 S8 S9
+
+PPM-SBUS
+
+4V5
+
+VCC-4V5
+G
+GND-GND
+
+S10 S11
+
+VX VX VX VX VX VX VX VX VX VX VX
+G
+
+G
+
+G
+
+G
+
+G
+
+G
+
+G
+
+G
+
+G
+
+G
+
+G
+
+INAV Settings
+INAV does not suppo
+
+GPS Settings
+Hardware Connection:
+Rearrange the pre-crimped JST SH1.0 cables of the GPS Module Cable according to the GPS module's
+pin layout. Inse them into the 6-pin JST SH1.0 housing. The BZ-251 GPS module is recommended.
+
+GPS module
+
+TX
+
+SDA
+SCL
+4V5
+GND
+TX3
+RX3
+
+pps
+
+T R G VC D
+
+BZ-251
+GPS
+
+TX
+RX
+GND
+VCC
+SCL
+SDA
+
+INAV Settings
+In the GPS tab, enable GPS for navigation and telemet , then save and reboot. If not using a UBLOX module,
+refer to the speci cations of the corresponding module and select the appropriate baud rate and protocol.
+
+INAV Settings
+
+1 Enable
+
+2 Save and reboot
+
+Compass (Magnetometer)Settings
+Hardware Connection:
+Use the recommended BZ-251 GPS module with an integrated QMC5883 compass. Install the GPS
+module away from the power supply lines, Motors, ESCs, and hatch magnets to avoid electromagnetic
+inte erence.Con rm the signal lines are connected as SDA to SDA, SCL to SCL.
+1
+
+INAV Settings
+
+In the Con guration tab, select the appropriate compass option based on the compass model,
+then save and reboot. Adjust the compass orientation according to the speci cations de ned in the
+GPS module's documentation, then save and reboot.
+
+INAV Settings
+
+Choose the appropriate
+
+1 compass option
+
+2 Save and reboot
+
+3
+
+Choose the appropriate
+compass orientation option
+
+4 Save and reboot
+
+Analog VTX Settings
+Hardware Connection:
+
+Use the Analog VTX cable to connect the Speedybee TX800 VTX. (The TX800 requires 5V power,
+
+so please adjust the VTX BEC power supply to 5V.）
+
+Analog VTX
+
+VTX
+TX5
+GND
+9V
+
+V IRC G 5V
+
+VIDEO
+IRC
+GND
+5V
+
+The TX800 requires 5V
+power, so please adjust the
+VTX BEC power supply to 5V
+
+INAV Settings
+①In the Po s tab, select "Peripherals" for UART5, choose the "IRC Tramp" option, then save and reboot.
+②In the Con guration tab, select the desired VTX options, then save and reboot.
+
+INAV Settings
+
+3
+
+Scroll to VTX settings, select
+desired functionality
+
+Select "Peripherals"
+1-1 for UART5,
+
+1-2
+
+choose the "IRC Tramp"
+option
+
+2 Save and reboot
+
+4 Save and reboot
+
+Digital VTX Settings
+Hardware Connection:
+
+Use a Digital VTX cable to connect to the Digital VTX.
+
+SBUS
+GND
+RX5
+TX5
+GND
+9V
+
+HDL
+GND
+TX
+RX
+GND
+POWER
+
+Digital VTX
+
+Disconnect HDL and SBUS signals
+when using an external SBUS receiver.
+
+INAV Settings
+①In the Po s tab, select "Peripherals" for UART5 and choose the "MSP DisplayPo " option,
+then save and reboot.
+②In the OSD tab, scroll down to the "Video Format" option and select the appropriate option based on
+the following guidelines.
+③Save and reboot.
+
+INAV Settings
+
+3-1 Scroll to Video Format
+
+3-2 select desired functionality
+
+Select "Peripherals"
+1-1 for UART5
+
+choose the "MSP
+
+1-2 DisplayPo " option
+
+4 Save and reboot
+Save and reboot
+
+2
+
+For DJI O3, DJI Air Unit V1 paired with DJI Goggles 2, RunCam Link paired
+with DJI Goggles 2 , Caddx Visita paired with DJI Goggles 2, select
+"BFHDCOMPAT" or "BF43COMPAT".
+For Caddx WS Avatar, select "AVATAR".
+For HDzero, select "HDZERO".
+For DJI Air Unit V1 / RunCam Link / Caddx Visita paired with DJI goggles V2 ,
+please go to the Po s tab and select "Peripheral" for UART5. Choose the
+"DJI FPV VTX" option, then save and reboot.
+
+Wireless board with FC settings
+Hardware Connection:
+Check the alignment and secure fastening of the pin headers and sockets between the wireless board
+and the ight controller.
+For INAV rmware, switch the wireless mode to BLE mode, indicated by a slow ashing green wireless
+status indicator.
+
+INAV Settings
+Default parameters enable direct connection. If wireless connection failsand the batte
+owing lights, please check this setting.
+
+indicator light shows
+
+INAV Settings
+
+2
+
+Default setting for
+wireless connection
+
+SDA
+
+GND
+
+T3
+
+R3
+
+SCL
+
+4V5
+
+GND
+
+SBUS
+
+T5
+
+R5
+
+9V
+
+GND
+
+Pa 7-Package
+9V G T5 VTX
+
+2700P
+EI7JB
+
+9V G CAM
+
+5V
+T4
+R4
+A1F21
+A71
+
+G
+
+I428P
+7AA1
+2203
+201
+
+80 m
+
+201
+201
+
+201
+
+TELEM2/4
+
+AIRSPEED
+
+RS
+201
+
+T4 R1
+
+4V5 GND
+
+SBBS S1 S2 S3 S4 S5 S6 S7
+S8 S9
+
+S10 S11
+
+4V5
+
+VX VX VX VX VX VX VX VX VX VX VX
+
+G
+
+G
+
+G
+
+G
+
+G
+
+G
+
+G
+
+G
+
+G
+
+G
+
+G
+
+G
+
+SpeedyBee
+F405 WING FC board x1
+
+SpeedyBee
+F405 WING PDB board x1
+
+SpeedyBee F405 WING
+Wireless board x1
+
+SpeedyBee
+F405 WING USB extender x1
+
+90 Degree pin
+Header(3x12) x1
+
+straight pin header(1x12) x3
+
+White straight pin
+header(1x4) x1
+
+M2 x 12 copperStando
+Spacer x5
+
+M2x4 small head
+cross screw x10
+
+M3x4 mm Silicone
+Grommets x5
+
+8pin SH1.0 USB
+extender Cable (80mm) x1
+
+4pin SH1.0 Analog VTX
+Cable (250mm) x1
+
+6pin SH1.0 GPS Module Cable without Connector
+on another end (250mm) x1
+
+4pin SH1.0 to 3+2pin JST1.25 FPV Cam
+Cable(250mm) x1
+
+4pin Dupont single-head
+Cable(150mm) x1
+
+6pin Digital VTX Cable (250mm) x1
+
+6pin GH1.25 Telemet
+
+module Cable(200mm) x1
+
+Double-sided tape for isolating
+pins and cables(32x9x1mm) x1
+
+

@@ -1,0 +1,225 @@
+             Amount   Item
+
+             ~400g    LW-PLA (we use white colorfabb LW-PLA, use the “-HT” variants if you prefer darker colors)
+
+             ~50g     PETG, ASA or some other tough material
+
+             ~2m      PETG filament (1.75mm) - for Elevon hinges and connection pins
+
+             ~10g     CA glue (super glue)
+
+
+ Bill of     4
+
+             2
+                      M3 Screws (short enough to not damage your motor when mounting)
+
+                      M3 Screws (12mm to 20mm length) for
+
+
+Materials    3
+
+             2
+                      M3 Screws (10mm length) (for rear motor mount, if used)
+
+                      M3 square nuts (for carbon wing spar mount)
+
+             3        M3 square nuts (for rear motor mount, if used)
+  Hardware
+             2        Carbon fiber tube (8mm outer diameter, 685mm length) as wing spar
+
+             2        Wing servo, servo horn, servo rod (we used the FeeTech FT3325M)
+
+             2        Servo extension cable (about 500mm, depending on where your FC/receiver is located)
+
+             10cm     Velcro strip (both sides)
+
+             2        D6-2mm magnets for fuselage cover
+                                        Part #   Amount Description           Notes                Part #   Amount   Description   Notes
+
+                                        Fuselage                                                   Wings
+
+
+ Bill of                                F01-A    1     Fuselage (all 3
+                                                       segments in one
+                                                       piece)
+                                                                              Needs printer with
+                                                                              at least 380mm
+                                                                              build height
+                                                                                                   W01      1        Wing
+                                                                                                                     segment L1
+
+
+
+
+Materials
+                                                                                                   W02      1        Wing
+                                                                                                                     segment L2
+                                        F01-B1 1       Fuselage front third
+                                                                                                   W03      1        Wing
+                                                                                                                     segment L3
+                                        F01-B2 1       Fuselage middle
+    Printed Parts                                      third
+                                                                                                   W04      1        Wing
+                                                                                                                     segment L4
+
+         (1)                            F01-B3 1       Fuselage rear third                         W05      1        Wing
+                                                                                                                     segment L5
+Parts with a suffix (-A, -B) are                                                                   W06      1        Wing
+                                        F02      1     Fuselage cover front
+alternatives to each other. Only                       half
+                                                                                                                     segment R1
+one of the variants should be
+                                                                                                   W07      1        Wing
+printed depending on your needs.        F03      1     Fuselage cover rear                                           segment R2
+Split parts variants (e.g. ending                      half
+                                                                                                   W08      1        Wing
+with -A1, -A2 or -B1, -B2) are split                                                                                 segment R3
+                                        F04-A    1     Fuselage nose with Only if you want to
+parts of the whole and should all
+                                                       motor mount option mount your motor
+be printed together to make one                                           in the front
+                                                                                                   W09      1        Wing
+                                                                                                                     segment R4
+full part. See the fuselage parts for
+an example.                             F04-B    1     Fuselage nose          If you don’t need
+                                                                                                   W10      1        Wing
+                                                       without extras         any extras in the
+                                                                                                                     segment R5
+                                                                              nose
+                                        Part #   Amount Description             Notes         Part #      Amount   Description    Notes
+
+                                        Motor mount                                           Elevons
+
+
+
+ Bill of                                M01-A    1       Motor bracket front, PETG or ASA
+                                                         no mounting holes
+                                                                                              E01         1        Elevon
+                                                                                                                   segment L1
+
+                                                                                              E02         1        Elevon
+
+Materials
+                                        M01-B    1       Motor bracket front,
+                                                                              Only needed                          segment L2
+                                                         12mm diameter
+                                                         mounting holes for when using
+                                                                                              E03         1        Elevon
+                                                         M2 screws            part F04-A
+                                                                                                                   segment L3
+
+                                        M01-C    1       Motor bracket front,                 E04         1        Elevon
+    Printed Parts                                        16mm and 19mm
+                                                         diameter mounting
+                                                                                                                   segment R1
+
+         (2)                                             holes for M3 screws                  E05         1        Elevon
+                                                                                                                   segment R2
+                                        M02      1       Motor mount rear       PETG or ASA
+Parts with a suffix (-A, -B) are                         receiver
+                                                                                              E06         1        Elevon
+                                                                                                                   segment R3
+alternatives to each other. Only
+one of the variants should be           M03-A    1       Motor bracket rear,                  Utilities
+                                                         no mounting holes Only needed
+printed depending on your needs.                                             when using
+                                                                                              U01         1        Wing spar      PETG or ASA
+Split parts variants (e.g. ending       M03-B    1       Motor bracket rear, part F04-B
+                                                                                                                   connector L
+                                                         12mm diameter
+with -A1, -A2 or -B1, -B2) are split                     mounting holes for                   U02         1        Wing spar      PETG or ASA
+parts of the whole and should all                        M2 screws                                                 connector R
+be printed together to make one
+full part. See the fuselage parts for   M03-C    1       Motor bracket rear,                  U03         2        Wing pin       PETG or ASA
+                                                         16mm and 19mm
+an example.                                              diameter mounting                    U04         1        Servo tray L   PETG or ASA
+                                                         holes for M3 screws
+                                                                                              U05         1        Servo tray R   PETG or ASA
+Fuselage assembly
+1. To connect the fuselage segments 8 1.5 cm long sections of filament are needed.
+2. Glue the filament pieces in the connector holes of the center fuselage segment (F01-B2); 4 pieces at the
+   front face and 4 at the rear face of the segment.
+3. Attach the front part of the fuselage (F01-B1) to the center part and glue both parts with superglue together
+   at the joint. Apply glue to the joint on the inside and outside surface.
+4. Repeat Step 3 for the rear segment (F01-B3).
+5. To connect the fuselage covers (F02 and F03) put both parts in their determined position on top of the
+   fuselage and glue them together with 2 drops of superglue. DON NOT glue the cover to the fuselage.
+6. Remove the cover after the superglue has dried and glue both halves together along the entire length of
+   the joint.
+7. Glue the magnets into the dedicated holes in the fuselage and the fuselage cover
+               Motor assembly
+
+
+              OR
+
+
+Front mount        Rear mount
+Front mount
+This section is only applicable if you plan to mount the motor in the nose of the fuselage.
+8. Pull the motor cables through the hole in the motor bracket (M01-B or M01-C).
+9. Screw the motor to the motor bracket.
+Front mount
+This section is only applicable if you plan to mount the motor in the nose of the fuselage.
+10. Slide the square nuts into the slots of the nose (F04-A).
+11. Glue the motor bracket into the nose.
+12. Screw the nose to the front of the fuselage (F01-A).
+
+
+
+
+                               square
+                                 nut
+                                slots
+Rear mount
+This section is only applicable if you plan to mount the motor in the rear of the fuselage.
+13. Screw the motor to the motor bracket.
+Rear mount
+This section is only applicable if you plan to mount the motor in the rear of the fuselage.
+14. Slide the square nuts into the slots of the motor mount rear receiver (M02).
+15. Glue the motor mount rear receiver into the fuselage (F01-A).
+Rear mount
+This section is only applicable if you plan to mount the motor in the rear of the fuselage.
+16. Screw the motor bracket to the motor mount rear receiver.
+Wing assembly
+17. To connect the wing segments 14 1.5 cm long sections of filament per wing are needed.
+18. Free the spar and connector openings. Especially the connector openings need to be free to reduce work while
+    assembling.
+19. Glue 4 filament pieces in the first wing section (W01) and slide the section onto the spar. DO NOT glue the
+    section to the spar yet.
+de the next section (W02) onto the spar. Check that all filament sections fit into the connector openings. Then
+e 4 filament pieces into the second wing section. DO NOT glue the section to each other yet.
+ It is helpful to put a rope into the cable duct now, so it’s easy to get the servo cable through the wing later.
+21. Repeat step 20 for the other wing sections (W03 - W5).
+heck if all wing sections fit into each other easily. Also check that the spar is not too long by putting the wing
+ o the fuselage.
+ow you can start gluing the sections to the bar with thin superglue. Start at the tip of the wing. Wait until the
+ue is cured.
+ut a drop of the thin superglue onto the spar at the inner part of the section. Then push the next section to
+e first section.
+5. Put some thin superglue into the gap between the sections. Use a towel to wipe away surplus superglue.
+26. Repeat step 24 and 25 for the other wing section.
+27. Screw the servo into the servo tray (U04) and put the cable through the hole in the side.
+28. Pull the servo cable through the cable duct.
+29. Glue the servo tray into the wing.
+Elevon assembly
+30. To connect the elevon segments, one 500mm long filament piece per elevon is needed.
+31. Slide all segments (E01 - E03) in the right order onto the filament piece.
+32. Aline the elevon sections all in one plane
+33. Glue the sections with superglue at the joints to each other.
+34. Connect the elevons to the servos using the elevon rods.
+Final assembly
+35. Cut the two openings
+36. Slide the square nuts into the slots in the spar connectors
+7. Position the wing spar connectors (U01 and U02) in the fuselage and insert the wing spars into the
+   wing connectors.
+38. Use thin superglue to glue the wing spar connectors to the bottom surface of fuselage.
+39. Pull out the wing spars and glue the connectors to the fuselage along the whole joint.
+40. Glue one wing pin into the rear hole of each wing.
+41. Attach the wings to the fuselage and lock them with the screws in the wing spar connectors.
+42. Glue two Velcro strips into back of the fuselage (front motor)
+            / into the front of the fuselage (rear motor)
+. Glue Velcro stripes to the battery.
+. Position the battery in the fuselage so that the center of gravity is at the same position as the cut outs in
+  the fuselage.
+

@@ -1,0 +1,54 @@
+Raspberry Pi | OpenHD
+Skip to main content
+Version: Evo (Latest)
+Raspberry Pi
+Supported Raspberry's for the AirSBC in descending order from good to worse
+SBCNotes
+Raspberry Pi Compute Module CM41,2
+Raspberry Pi 4B
+Raspberry Pi 3B+
+Raspberry Pi 3B
+Raspberry Pi 3B mini
+Raspberry Pi 3A
+Raspberry Pi Compute Module CM3+1
+Raspberry Pi 2B v1.2
+Raspberry Pi 3A+
+Raspberry Pi Zero 2
+3
+Earlier Raspberrys might work, but can't be officially supported anymore.
+Requires a dt-blob.bin file for your carrier board when used as AIR to support dual cameras at the moment, ask for help in Telegram
+Different carrier boards need different dt-blob.bin files, needs to be placed on the root of the SD-Card, if it differs from the ochin board-file
+The most widely used and cost/effective
+Supported Raspberry's for the GroundSBC in descending order from good to worse
+SBCNotes
+Raspberry Pi Compute Module CM41
+Raspberry Pi 4B
+Raspberry Pi 3B+
+Raspberry Pi 3B
+Raspberry Pi Compute Module CM3+
+1
+Earlier Raspberrys might work, but can't be officially supported anymore.
+Keep in mind, that your carrier board needs to support HDMI and needs (multiple) USB Ports to be used as Ground.
+Edit this page
+Last updated on Jul 29, 2025 by LimitlessGreen
+OpenHD
+                  Open source digital FPV ecosystem - The ultimate OpenSource Digital Video solution, 
+                  which doesn't require a doctors degree.
+About Us
+Features
+Downloads
+Team
+Contributing
+Useful Links
+Documentation
+FAQ
+First Time Setup
+Changelog
+Privacy
+Send us a Message
+                  For partnership or business inquiries, simply reach out to us here.
+                  [email protected]
+Support OpenHD
+              Help us continue developing OpenHD with your support. Every contribution helps us improve the platform for the entire FPV community.
+        Copyright © 2026 OpenHD Project. Built with Docusaurus.
+Love OpenHD?

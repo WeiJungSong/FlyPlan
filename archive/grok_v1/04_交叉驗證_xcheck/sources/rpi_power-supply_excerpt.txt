@@ -1,0 +1,116 @@
+Power supply
+Edit this on GitHub
+The power supply requirements differ by Raspberry Pi model. All models require a 5.1V supply, but the current required generally increases according to model. All models up to the Raspberry Pi 3 require a micro USB power connector, while Raspberry Pi 4, Raspberry Pi 400, and Raspberry Pi 5 use a USB-C connector.
+The current consumed by each Raspberry Pi depends on the peripherals connected.
+Recommended power supplies
+For Raspberry Pi 1, Raspberry Pi 2, and Raspberry Pi 3, we recommend the 2.5A micro USB supply. For Raspberry Pi 4 and Raspberry Pi 400, we recommend the 3A USB-C Supply for Raspberry Pi 4. For Raspberry Pi 5, we recommend the 27 W USB-C Power Supply.
+Note
+No Raspberry Pi models support USB-PPS.
+Note
+If you use a third-party USB-PD multi-port power supply, plugging an additional device into the supply when your Raspberry Pi is connected causes a renegotiation between the supply and the Raspberry Pi. If the Raspberry Pi is powered, this happens seamlessly. If the Raspberry Pi is powered down, this renegotiation can cause the Raspberry Pi to boot.
+Power over Ethernet (PoE) connector
+Raspberry Pi 5 PoE header
+The Ethernet jack on Raspberry Pi 5 is PoE+ capable, supporting the IEEE 802.3at-2009 PoE standard.
+The Ethernet jack on Raspberry Pi 4B and 3B+ is PoE capable, supporting the IEEE 802.3af-2003 PoE standard.
+All Raspberry Pi models with a PoE-capable Ethernet jack require a HAT to draw power through the Ethernet port. For models that support PoE, we recommend the PoE HAT. For models that support PoE+, we recommend the PoE+ HAT.
+Typical power requirements
+Product
+Recommended PSU current capacity
+Maximum total USB peripheral current draw
+Typical bare-board active current consumption
+Raspberry Pi 1 Model A
+700mA
+500mA
+200mA
+Raspberry Pi 1 Model B
+1.2A
+500mA
+500mA
+Raspberry Pi 1 Model A+
+700mA
+500mA
+180mA
+Raspberry Pi 1 Model B+
+1.8A
+1.2A
+330mA
+Raspberry Pi 2 Model B
+1.8A
+1.2A
+350mA
+Raspberry Pi 3 Model B
+2.5A
+1.2A
+400mA
+Raspberry Pi 3 Model A+
+2.5A
+Limited by PSU, board, and connector ratings only.
+350mA
+Raspberry Pi 3 Model B+
+2.5A
+1.2A
+500mA
+Raspberry Pi 4 Model B
+3.0A
+1.2A
+600mA
+Raspberry Pi 5
+5.0A
+1.6A (600mA if using a 3A power supply)
+800mA
+Pi 400
+3.0A
+1.2A
+800mA
+Pi 500
+5.0A
+1.6A (600mA if using a 3A power supply)
+800mA
+Pi 500+
+5.0A
+1.6A
+800mA (with LEDs off and SSD inactive)
+Zero
+1.2A
+Limited by PSU, board, and connector ratings only
+100mA
+Zero W
+1.2A
+Limited by PSU, board, and connector ratings only.
+150mA
+Zero 2 W
+2A
+Limited by PSU, board, and connector ratings only.
+350mA
+Note
+The Raspberry Pi 5 provides 1.6A of power to downstream USB peripherals when connected to a power supply capable of 5A at +5V (25W). When connected to any other compatible power supply, the Raspberry Pi 5 restricts downstream USB devices to 600mA of power.
+Most Raspberry Pi devices provide enough current to USB peripherals to power most USB devices, including keyboards, mice, and adapters. However, some devices require additional current, including modems, external disks, and high-powered antenna. To connect a USB device with power requirements that exceed the values specified in the table above, connect it using an externally-powered USB hub.
+The power requirements of the Raspberry Pi increase as you make use of the various interfaces on the Raspberry Pi. Combined, the GPIO pins can draw 50mA safely; each pin can individually draw up to 16mA. The HDMI port uses 50mA. The Camera Module requires 250mA. USB keyboards and mice can take as little as 100mA or as much as 1000mA. Check the power rating of the devices you plan to connect to the Raspberry Pi and purchase a power supply accordingly. If you’re not sure, use an externally-powered USB hub.
+Run the following command to check the status of power output to the USB ports:
+ Copy to Clipboard
+$ vcgencmd get_config usb_max_current_enable
+The following table describes the amount of current (in amps) drawn by different Raspberry Pi models during various workloads:
+Raspberry Pi 1B+
+Raspberry Pi 2B
+Raspberry Pi 3B
+Raspberry Pi Zero
+Raspberry Pi 4B
+Boot
+Max
+0.26
+0.40
+0.75
+0.20
+0.85
+Avg
+0.22
+0.22
+0.35
+0.15
+0.7
+Idle
+Avg
+0.20
+0.22
+0.30
+0.10
