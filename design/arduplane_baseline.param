@@ -1,10 +1,12 @@
-# X-40 v5.2 ArduPilot Plane baseline (SpeedyBee F405 Wing or Wing Mini, firmware target SpeedyBeeF405WING, Plane 4.7.x)
-# Based on v5.1. v5.2: BATT_LOW_TIMER name fixed, sag-compensated battery failsafe, ground-steering controller enabled,
-# compass motor-interference compensation, Taiwan parts (F405 Wing, Foxeer M10Q-250, APC 7x4E fixed props).
+# X-40 v5.3 ArduPilot Plane baseline (SpeedyBee F405 Wing or Wing Mini, firmware target SpeedyBeeF405WING, Plane 4.7.x)
+# Based on v5.2. v5.3 additions:
+#   - High-speed ground-steering derating (STEER2SRV_TCONST, DRTSPD, DRTFCT, DRTMIN) to prevent 10-14 m/s runway weaving
+#   - Maiden-safe raw-voltage failsafe (BATT_FS_VOLTSRC=0, BATT_LOW_VOLT=12.4) until BATT_AMP_PERVLT is wattmeter-calibrated
+#     (switch to BATT_FS_VOLTSRC=1 and BATT_LOW_VOLT=12.8 on Flight 2 after current calibration)
+#   - ESC Motor Brake ON recommended for BOTH folding props AND fixed APC 7x4E props (reduces windmilling drag in glide)
 # Start values only. Load in Mission Planner, then check every value against the parameter list of the flashed firmware.
 # Failsafe / security block taken from grok_v1 (02-failsafe-rtl-checklist.md); bench tests M1-1..M1-3 and V3/V4 must pass before the first flight.
 # ELRS receiver: set failsafe to "No Pulses" in the ELRS receiver options (not an ArduPilot parameter).
-# ESC setup (2x 35A BLHeli_32 / AM32 no-BEC): Motor Brake only matters with folding props; 7-inch folding props were not found in Taiwan shops (APC 7x4E fixed).
 #
 # ---- serial ports (ArduPilot default UART order for SpeedyBeeF405WING) ----
 SERIAL1_PROTOCOL,23        # UART1: ELRS / CRSF receiver
@@ -22,31 +24,35 @@ SERVO2_FUNCTION,78         # S2 elevon right
 SERVO3_FUNCTION,73         # S3 ESC left  (throttle left)   PWM group 2 (S3, S4): same protocol on both
 SERVO4_FUNCTION,74         # S4 ESC right (throttle right)
 SERVO5_FUNCTION,21         # S5 rudder servo (drives both rudders through Bowden cables) (PWM group 3: S5-S7, 50 Hz)
-SERVO6_FUNCTION,26         # S6 GroundSteering: v5.1 steerable nose gear (EMAX ES08MA II, 3 mm aluminum arm)
-SERVO6_MIN,1150            # limit nose wheel throw to approx +-15 deg to prevent high-speed ground loop
+SERVO6_FUNCTION,26         # S6 GroundSteering: steerable nose gear (EMAX ES08MA II, 3 mm aluminum single arm)
+SERVO6_MIN,1150            # limit static nose wheel throw to approx +-15 deg
 SERVO6_TRIM,1500           # fine-tune on ground roll so aircraft tracks straight hands-off
 SERVO6_MAX,1850
-RUDD_DT_GAIN,15            # reduced from 30 -> 15 now that nose wheel is actively steered (light differential thrust assist)
-GROUND_STEER_ALT,5         # v5.2: ground-steering controller is only active when this is > 0 (v5.1 left it at 0)
-STEER2SRV_P,4              # v5.2: start value; set to the measured turning-circle diameter in metres (ArduPilot ground-steering tuning page)
-THR_MAX,90                 # cap max throttle to 90% (~40 A peak) to stay safely inside 4S1P Molicel P42A 45 A continuous rating
+RUDD_DT_GAIN,15            # light differential thrust assist alongside active nose steering
+GROUND_STEER_ALT,5         # enables ground-steering controller below 5 m AGL
+STEER2SRV_P,4              # start value; replace with measured full-lock turning-circle diameter (m)
+STEER2SRV_TCONST,0.5       # v5.3: ArduPilot Plane recommended steering time constant (0.5 s)
+STEER2SRV_DRTSPD,5         # v5.3: begin derating nose-wheel steering authority above 5 m/s
+STEER2SRV_DRTFCT,2.0       # v5.3: reduce steering angle by 2.0 deg per additional m/s above 5 m/s
+STEER2SRV_DRTMIN,300       # v5.3: retain minimum 3.0 deg (300 cdeg) fine trim authority at high takeoff speed
+THR_MAX,90                 # cap max throttle to 90% (~40 A peak) inside 4S1P Molicel P42A 45 A continuous rating
 #
 # ---- airspeed (MS4525DO on I2C) ----
 ARSPD_TYPE,1
-ARSPD_USE,0                # v5.1 MAIDEN SAFETY: keep 0 on Flight 1 while ARSPD_AUTOCAL=1 calibrates ratio; set to 1 on Flight 2
+ARSPD_USE,0                # MAIDEN SAFETY: keep 0 on Flight 1 while ARSPD_AUTOCAL=1 calibrates ratio; set to 1 on Flight 2
 ARSPD_AUTOCAL,1            # auto-calibrate airspeed ratio during maiden flight
 #
-# ---- battery: Wing Mini PDB, 4S1P Molicel P42A ----
+# ---- battery: SpeedyBee F405 Wing / Wing Mini PDB, 4S1P Molicel P42A ----
 BATT_MONITOR,4
 BATT_VOLT_PIN,10
 BATT_CURR_PIN,11
 BATT_VOLT_MULT,11.05
-BATT_AMP_PERVLT,50         # calibrate against a wattmeter
+BATT_AMP_PERVLT,50         # calibrate against a wattmeter on bench (Wing Mini default ~40-50, full-size Wing ~50)
 BATT_CAPACITY,4200
-BATT_FS_VOLTSRC,1          # v5.2: failsafes use the sag-compensated (resting-estimate) voltage, so climb sag does not trigger RTL; needs the current sensor calibrated
-BATT_LOW_VOLT,12.8         # v5.2: 3.2 V/cell resting estimate (v5.0 value; v5.1 had lowered the raw threshold to 12.4)
-BATT_LOW_TIMER,10          # v5.2: correct parameter name (v5.1 wrote BATT_FS_LOW_TIMER, which does not exist); 10 s is the default
-BATT_CRT_VOLT,12.0         # 3.0 V/cell resting estimate
+BATT_FS_VOLTSRC,0          # v5.3 MAIDEN SAFETY: use raw voltage on Flight 1; switch to 1 (sag-compensated) + 12.8 V on Flight 2 after current calibration
+BATT_LOW_VOLT,12.4         # Flight 1 raw threshold (3.1 V/cell under 40 A climb sag); raise to 12.8 when BATT_FS_VOLTSRC=1
+BATT_LOW_TIMER,10          # 10 s sustained low voltage before RTL
+BATT_CRT_VOLT,11.8         # Flight 1 raw critical threshold (raise to 12.0 when BATT_FS_VOLTSRC=1)
 BATT_LOW_MAH,1050
 BATT_CRT_MAH,420
 BATT_FS_LOW_ACT,1          # RTL
@@ -67,12 +73,12 @@ RC5_OPTION,153             # arm / disarm switch
 RC6_OPTION,4               # RTL switch
 FLTMODE_CH,12              # ELRS hybrid switch channel used in grok_v1; match your EdgeTX setup
 #
-# ---- RTL / takeoff (v5.1 steerable tricycle gear) ----
-COMPASS_MOTCT,2            # v5.2: current-based motor interference compensation; run the compass/motor calibration in Mission Planner first
-#                            (battery leads pass 41 mm from the GPS/compass; twist the two 12 AWG leads tightly inside the power tunnel)
+# ---- RTL / takeoff (steerable tricycle gear) ----
+COMPASS_MOTCT,2            # current-based motor interference compensation; run compass/motor calibration in Mission Planner first
+#                            (battery leads pass 41 mm from GPS/compass; twist the two 12 AWG leads tightly inside power tunnel)
 RTL_ALTITUDE,60            # m above home; stay inside the 120 m limit and VLOS
 RTL_AUTOLAND,0             # land manually
 TKOFF_TDRAG_ELEV,0         # tricycle gear
-TKOFF_THR_MAX,65           # cap takeoff throttle so the thrust-line moment about the main wheels lets the elevons rotate (v5.0 rotation table: <= 14.9 N at 14 m/s); confirm thrust at 65% on a bench scale
-TKOFF_ROTATE_SPD,14        # v5.1: smooth rotation at 14.0 m/s in ~15.7 m (2.0 s) at 65% throttle (or use 55% + 13 m/s)
-TKOFF_LVL_PITCH,10         # keep initial-climb pitch <= 10 deg (7 in prop strike on the main wheels at 11.65 deg)
+TKOFF_THR_MAX,65           # cap takeoff throttle so thrust-line moment about main wheels lets elevons rotate (<= 14.9 N at 14 m/s); confirm 65% thrust on bench scale
+TKOFF_ROTATE_SPD,14        # smooth rotation at 14.0 m/s in ~15.7 m (2.0 s) at 65% throttle (or 55% + 13 m/s)
+TKOFF_LVL_PITCH,10         # keep initial-climb pitch <= 10 deg (7 in prop strike on main wheels at 11.65 deg)

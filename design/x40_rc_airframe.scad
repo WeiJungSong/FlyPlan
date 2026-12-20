@@ -1,5 +1,5 @@
 // ============================================================================
-// X-40 RC Airframe - v5.2 (v5.1 review: installable VTX / battery / nose cover, working VTX ducts)
+// X-40 RC Airframe - v5.3 (full-size F405 Wing FC bay, >=4 mm hatch bridges, side-cheek low-Cp VTX exhaust, 2 mm carbon nose pin)
 // Parametric OpenSCAD source.  Coordinates: X = span (right +),
 // Y = forward (nose tip at +516.8), Z = up.  Units: mm.
 // ----------------------------------------------------------------------------
@@ -40,7 +40,13 @@
 //      its inner end pointed forward. v5.2 inlet 18 x 4 mm enters the pocket floor at the front (y 442..446) and is
 //      inclined 30 deg so its outer opening is ahead of its inner end; 18 x 4 mm outlet straight down at the rear
 //      (y 413..417). Heat-shield tray split into two side rails so both openings stay clear under the module.
-//   K. Extra magnet pair at y = 335 holds the 13 mm longer rear of the nose cover.
+//   K. Extra magnet pair at y = 335 holds the 13 mm longer rear of the nose cover (3 pairs = 6 magnets total).
+// v5.3 improvements over v5.2:
+//   L. FC bay enlarged 40x55x24 -> 50x72x25 mm (y=20..92, z=3.5..28.5, 1.4 mm solid floor above main spar) so Taiwan full-size SpeedyBee F405 Wing (52x32x19) + side servo plugs fit cleanly.
+//   M. Top-spine hatch skin bridges restored to >= 4.0 mm everywhere: avionics front 322->319 (bridge 1.0->4.0 mm), steer front 214->210 (bridge 0.0->4.0 mm).
+//   N. VTX exhaust moved from bottom-rear high-Cp slot to dual side-upper low-Cp flank ducts (10x6 mm each, total 120 mm2, 5 mm clear of battery bay, ~0.60 g/s, dT +16.7 C at 10 W).
+//   O. Zero-interference nose cover front retention via 2.0 mm horizontal carbon dowel pin at (0, 470..476, z=29.0) into 2.4 mm nose socket (>10x peel SF at 26 m/s).
+//   P. Cleaned module naming (full_airframe_v5_3) and added motor_stack note for fixed APC 7x4E props.
 //   5. Tricycle landing gear, removable: 3 mm music-wire mains in L-grooves
 //      under flush clamps (3 x M3 heat-set inserts each) at y = -46, wheel
 //      55 mm at x = +-106; castering 3 mm nose leg in a 4 mm brass tube at
@@ -91,7 +97,7 @@ nacelle_front_y = 15;
 nacelle_r_front = 34;
 nacelle_r_rear  = 29;
 motor_wire_d    = 8;
-motor_stack     = 44;     // v5.0: SunnySky X2212 + folding-prop hub, firewall face -> prop plane (measure yours)
+motor_stack     = 44;     // v5.3: 44 mm for X2212 + 7x4 folding hub; set ~36 mm for fixed APC 7x4E prop (measure your adapter before printing I4)
 motor_bolt_a    = 16;     // v4.5: cross-mount hole spacing (check against your motor)
 motor_bolt_b    = 19;
 motor_bolt_d    = 4.2;    // v4.6: M3 brass heat-set insert pocket (set 2.6 for direct M3 tap into PETG)
@@ -320,9 +326,9 @@ module prism(x, y, w, l, z0 = -300, z1 = 300) { translate([x - w/2, y - l/2, z0]
 // Hatch list: [x, y, w, l, z_floor, top(1)/bottom(-1), name]
 HATCHES = [   // [x, y, w, l, z_floor, side, name, ledge_x, ledge_y]  (v4.6: 7 mm ledge for 5x1.5 mm magnets)
   [0,       399.5, 46, 141,  25,  1, "nose",            7, 3],   // v5.2: opening y 329..470 = battery bay rear wall .. nose (pack drops straight in)
-  [0,       271,   42, 102,  20,  1, "avionics",       7, 3],   // v5.0: GPS (rear) + Pi Zero 2 W + UBEC (front), y 220..322
-  [5,       181,   30,  66,  18,  1, "steer",          7, 3],   // v5.1: top access for EMAX ES08MA II steering servo & 3 mm aluminum arm (y 148..214)
-  [0,       64,    40, 55,   16,  1, "fc",              7, 3],
+  [0,       269.5, 42,  99,  20,  1, "avionics",       7, 3],   // v5.3: y 220..319 -> 4.0 mm skin bridge to nose hatch (y=326)
+  [5,       179,   30,  62,  18,  1, "steer",          7, 3],   // v5.3: y 148..210 -> 4.0 mm skin bridge to avionics hatch (y=217)
+  [0,       56,    50,  72,  20,  1, "fc",              7, 3],   // v5.3: enlarged 50x72 mm for full-size SpeedyBee F405 Wing + side plugs
   [ nacelle_x, 100, 30, 60,  26,  1, "esc_R",           7, 3],
   [-nacelle_x, 100, 30, 60,  26,  1, "esc_L",           7, 3],
   [0, rudder_servo_y, 13, 24, 12, 1, "servo",           3, 7],
@@ -369,6 +375,12 @@ module cover(name) {
                 if (name == "elevon_servo_R" || name == "elevon_servo_L")
                     translate([h[0] + sign(h[0])*13, eservo_shaft_y, 0]) cube([4, 20, 600], center = true);
             }
+            // v5.3: front 2.0 mm carbon dowel pin boss on cover_nose (inside opening y=466..469.5, clears camera; glue 10 mm x d=2.0 mm carbon pin)
+            if (name == "nose")
+                difference() {
+                    translate([0, 467.8, 30.8]) cube([7, 3.6, 6.4], center = true);
+                    translate([0, 465.5, 29.0]) rotate([-90, 0, 0]) cylinder(h = 6, d = 2.1, $fn = 16);
+                }
         }
 }
 
@@ -396,10 +408,10 @@ module motor_firewall_disc() {
 // v4.6: 5 x 1.5 mm magnet spots [x, y, side(1 top / -1 bottom)] centred on 7 mm ledges (0.9 mm wall each side)
 MAGNETS = [
   [ 26.5, 335, 1], [-26.5, 335, 1],                                         // v5.2: nose cover rear pair (opening now starts at y 329)
-  [ 26.5, 360, 1], [-26.5, 360, 1], [ 26.5, 405, 1], [-26.5, 405, 1],      // nose canopy (4x)
+  [ 26.5, 360, 1], [-26.5, 360, 1], [ 26.5, 405, 1], [-26.5, 405, 1],      // nose canopy (3 pairs = 6x magnets + front 2 mm carbon pin)
   [ 24.5, 240, 1], [-24.5, 240, 1], [ 24.5, 312, 1], [-24.5, 312, 1],      // avionics (4x, upgraded from 2x)
   [ 23.5, 162, 1], [-13.5, 162, 1], [ 23.5, 200, 1], [-13.5, 200, 1],      // steer hatch (4x)
-  [ 23.5,  55, 1], [-23.5,  55, 1],                                         // FC (2x)
+  [ 28.5,  36, 1], [-28.5,  36, 1], [ 28.5,  66, 1], [-28.5,  66, 1],      // v5.3: FC (4x, all inside C3 >= 12 mm from y=78 seam)
   [ 101.5, 82, 1], [ 138.5, 82, 1], [ 101.5, 118, 1], [ 138.5, 118, 1],    // ESC_R (4x)
   [-101.5, 82, 1], [-138.5, 82, 1], [-101.5, 118, 1], [-138.5, 118, 1],    // ESC_L (4x)
   [0, rudder_servo_y - 15.5, 1], [0, rudder_servo_y + 15.5, 1],            // rudder servo (clears C3/C4 y=-142 by 3.9 mm)
@@ -457,7 +469,10 @@ module bays() {
     // v5.2: VTX inlet 18 x 4 mm into the pocket floor at y 442..446, inclined 30 deg (outer opening forward of the inner end),
     //       outlet 18 x 4 mm straight down at the rear of the pocket (y 413..417)
     translate([0, vtx_y + vtx_l/2 - 4.5 + 7.5, vtx_z0 + 0.5 - 13]) rotate([30, 0, 0]) cube([18, 4, 30], center = true);
-    prism(0, vtx_y - vtx_l/2 + 4, 18, 4, -80, vtx_z0 + 0.5);   // y 413..417: 2 mm wall to the battery bay
+    // v5.3: dual side-upper low-Cp flank exhaust ducts (10x6 mm each = 120 mm2 total, y=416..426, z=2..8, 5 mm clear of battery bay)
+    for (s = [-1,1]) translate([s*26, 421, 5]) rotate([0, s*12, 0]) cube([20, 10, 6], center = true);
+    // v5.3: 2.4 mm mating socket in solid nose cap for cover_nose 2.0 mm carbon dowel pin (y=470..476, z=29.0)
+    translate([0, 469.5, 29.0]) rotate([-90, 0, 0]) cylinder(h = 7.0, d = 2.4, $fn = 16);
     // v5.1: dedicated vertical pitot silicone-tube channel at y=451..459 (3 mm solid wall ahead of VTX pocket)
     translate([0, 455, 11]) cube([8, 8, 29], center = true);
     difference() { camera_blister(); main_body(); }   // blister belongs to the nose cover
@@ -468,18 +483,19 @@ module bays() {
     translate([0, pitot_y0, 0]) rotate([-90, 0, 0]) cylinder(h = 80, d = pitot_d, $fn = 24);
     // avionics
     translate([0, 236, 26]) cube([32, 32, 12], center = true);       // v5.0: GPS (rear of avionics hatch)
-    translate([0, 288, 10]) cube([42, 68, 26], center = true);       // v5.0: Pi Zero 2 W + UBEC (front), y 254..322
+    translate([0, 286, 10]) cube([42, 66, 26], center = true);       // v5.3: Pi Zero 2 W (65 mm) + UBEC, y 253..319 (4 mm skin bridge to nose)
     // v5.0: battery power tunnel to the FC/PDB, kept 27 mm below the GPS (x = 14)
     hull() { translate([14, 333, -10]) sphere(d = 10, $fn = 16); translate([14, 250, -13]) sphere(d = 10, $fn = 16); }
     hull() { translate([14, 250, -13]) sphere(d = 10, $fn = 16); translate([14, 86, -2]) sphere(d = 10, $fn = 16); }
     // v5.1: steerable nose gear at y=205 (brass-tube bore + single-arm steering pocket x=-7..18 + EMAX ES08MA II servo bay)
     translate([nose_pivot[0], nose_pivot[1], -80]) cylinder(h = 82, d = nose_tube_d, $fn = 20);
-    translate([5.5, nose_pivot[1], 12]) cube([25, 20, 20], center = true);             // single-arm steering sweep pocket (x=-7..18)
+    translate([5.5, 202.5, 12]) cube([25, 15, 20], center = true);                     // v5.3: single-arm steering sweep pocket (y=195..210, x=-7..18)
     translate(steer_servo_pos) cube([13, 24, 24], center = true);                      // 4th EMAX ES08MA II upright
     translate([12, 184, 16]) cube([6, 30, 8], center = true);                          // straight pushrod slot servo -> arm
     // v5.0: main gear grooves, flush clamp seats, insert pockets
     for (s = [-1,1]) main_gear_cuts(s);
-    translate([0, 64, 8])   cube([40, 55, 24], center = true);       // FC
+    translate([0, 56, 16])  cube([50, 72, 25], center = true);       // v5.3: enlarged FC bay (y=20..92, z=3.5..28.5, 1.4 mm above main spar)
+    hull() { translate([14, 86, -2]) sphere(d = 10, $fn = 16); translate([14, 84, 8]) sphere(d = 10, $fn = 16); } // power tunnel riser into FC bay
     // ESCs
     for (s = [-1,1]) translate([s*nacelle_x, 100, 22]) cube([30, 60, 16], center = true);
     // rudder servo
@@ -602,7 +618,7 @@ module vtx_heat_shield_tray() {
         cube([24, vtx_l + 1, 10], center = true);
     }
 }
-module full_airframe_v5_1() {
+module full_airframe_v5_3() {
     difference() {
         outer();
         if (include_bays) { bays(); hatch_cuts(); magnet_pockets_airframe(); }
@@ -612,7 +628,7 @@ module full_airframe_v5_1() {
 }
 module body_core() {   // airframe minus control surfaces and fin skins
     difference() {
-        full_airframe_v5_1();
+        full_airframe_v5_3();
         for (s = [-1,1]) { elevon_region(s); rudder_region(s); fin_skin_region(s); }
     }
 }
@@ -658,12 +674,12 @@ CELLS = [
 module cell(c) { translate([c[1], c[3], -300]) cube([c[2] - c[1], c[4] - c[3], 600]); }
 
 
-if (part == "all") full_airframe_v5_1();
+if (part == "all") full_airframe_v5_3();
 else if (part == "outer") outer();
 else if (part == "main_body") main_body();
-else if (part == "elevon_R") intersection() { full_airframe_v5_1(); elevon_region(1); }
-else if (part == "rudder_R") intersection() { full_airframe_v5_1(); rudder_region(1); }
-else if (part == "fin_R")    intersection() { full_airframe_v5_1(); fin_skin_region(1); }
+else if (part == "elevon_R") intersection() { full_airframe_v5_3(); elevon_region(1); }
+else if (part == "rudder_R") intersection() { full_airframe_v5_3(); rudder_region(1); }
+else if (part == "fin_R")    intersection() { full_airframe_v5_3(); fin_skin_region(1); }
 else if (part == "cover_nose")           cover("nose");
 else if (part == "cover_avionics")       cover("avionics");
 else if (part == "cover_fc")             cover("fc");

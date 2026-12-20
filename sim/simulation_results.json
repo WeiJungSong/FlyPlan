@@ -1,603 +1,125 @@
 {
- "version": "v5.2",
- "date": "2026-12-19",
- "baseline": "v5.1 (Drive 飛行計劃/v5.1) reviewed against v5.0",
- "review_of_v51": {
-  "A_main_gear": {
-   "v50_issue_exists": true,
-   "v50_insert_edge_to_seam_mm": 1.9,
-   "v51_resolved": true,
-   "v51_insert_wall_mm": 7.9,
-   "stress_3g_MPa": {
-    "v5.0": 291,
-    "v5.1": 388
-   },
-   "vert_defl_3g_mm": {
-    "v5.0": 0.26,
-    "v5.1": 0.97
-   }
-  },
-  "B_nose_gear": {
-   "v50_issue_exists": true,
-   "v50_collar_pocket_overlap_signal_tunnel": "10x10x10 mm",
-   "v51_resolved": true,
-   "walls_mm": {
-    "signal_tunnel": 5.0,
-    "gps_bay": 5.0,
-    "steer_servo_to_power_tunnel": 3.29
-   },
-   "missing_param": "GROUND_STEER_ALT"
-  },
-  "C_signal_tunnel": {
-   "v50_issue_exists": true,
-   "v51_resolved": true,
-   "gap_to_power_tunnel_mm": 21.32
-  },
-  "D_pitot": {
-   "v50_issue_exists": true,
-   "v51_pitot_fix_ok": true,
-   "v51_new_defect": "battery bay moved -5 mm: 5 mm wall y406..411 blocks VTX module insertion (8050 mm3); battery-Pi bay wall 2.0 mm"
-  },
-  "E_vtx_cooling": {
-   "v50_issue_exists": true,
-   "v51_resolved": false,
-   "inlet_overlap_with_vtx_pocket_mm3": 0.87,
-   "inlet_overlap_with_pitot_channel_mm3": 20.0,
-   "exhaust_overlap_with_battery_bay_mm3": 405.5,
-   "v50_direct_slots_removed": true
-  },
-  "F_nose_cover": {
-   "v50_peel_SF_26ms_estimate": [
-    2.7,
-    3.9
-   ],
-   "v51_resolved": false,
-   "v51_tab_interference_mm3": 249.8
-  },
-  "takeoff": {
-   "v50_issue_exists": true,
-   "v51_resolved": true,
-   "rotation_thrust_limit_N": {
-    "12m/s": 9.9,
-    "14m/s": 14.9
-   },
-   "prop_strike_deg": 11.65
-  },
-  "params": {
-   "invalid_name": "BATT_FS_LOW_TIMER (ArduPilot name: BATT_LOW_TIMER)",
-   "missing": "GROUND_STEER_ALT"
-  }
- },
- "new_finding_v50": {
-  "battery_insertion": "74 x 43.4 mm pack cannot be lowered past the 13 mm overhang (v5.0, v5.1); longest insertable about 68 mm",
-  "method": "2-D configuration-space search, x slices -21.5..21.5, theta -30..30 deg"
- },
- "v52_changes": [
-  "G battery bay back to y 370",
-  "H nose hatch opening y 329..470",
-  "I v5.1 nose tab removed; magnet pair added at y 335",
-  "J VTX inlet 18x4 into pocket front (30 deg, outer opening forward) + 18x4 outlet y 413..417; tray as two rails",
-  "params: BATT_LOW_TIMER, BATT_FS_VOLTSRC=1, BATT_LOW_VOLT 12.8, GROUND_STEER_ALT 5, STEER2SRV_P 4, COMPASS_MOTCT 2"
- ],
- "v52_audits": {
-  "cover_interference_mm3": {
-   "nose": 0.03,
-   "steer": 0.01,
-   "avionics": 0.01,
-   "gear_clamp": 0.0
-  },
-  "vtx_insertion_path_mm3": 0.0,
-  "vtx_module_and_rails_mm3": 0.0,
-  "battery_insertable_positions": "y 366..374 (9/9)",
-  "magnets": "14 checked, all pass",
-  "walls_mm": {
-   "battery_pi": 7.0,
-   "pitot_channel_vtx": 3.0,
-   "pitot_bore_vtx": 4.0,
-   "outlet_battery": 2.0,
-   "inlet_pitot_channel": 5.5,
-   "inlet_pitot_bore": 6.6
-  },
-  "changed_parts": [
-   "C1",
-   "C2",
-   "C3",
-   "I3_R",
-   "cover_nose",
-   "cover_steer",
-   "gear_clamp_R",
-   "vtx_heat_shield_tray"
+  "version": "v5.3",
+  "date": "2026-12-19",
+  "baseline": "v5.2 (x40_rc_airframe_v5_2_parametric.scad)",
+  "v53_improvements_over_v52": [
+    "Enlarged FC bay from 40x55x24 mm to 50x72x25 mm (y=20..92, z=3.5..28.5, 1.4 mm solid floor above main spar) so Taiwan full-size SpeedyBee F405 Wing (52x32x19 mm) + side servo DuPont plugs + XT60/USB-C fit cleanly alongside Wing Mini",
+    "Restored >= 4.0 mm solid top-spine LW-PLA skin bridges between all hatches: avionics front 322->319 (nose-avionics bridge 1.0->4.0 mm), steer front 214->210 (avionics-steer bridge 0.0->4.0 mm)",
+    "Upgraded VTX exhaust from bottom-rear high-Cp slot (2.0 mm wall to battery, 0.29 g/s, dT +34.3C) to dual side-upper low-Cp flank exhaust ducts (10x6 mm each, total 120 mm2, 5.0 mm clear of battery bay, ~0.60 g/s, dT +16.7C at 10 W)",
+    "Restored zero-interference front retention on cover_nose via a horizontal 2.0 mm carbon dowel pin at (0, 470..476, z=29.0) with 2.4 mm mating socket in solid nose cap (>10x peel SF at 26 m/s, zero interference)",
+    "Added ArduPilot high-speed ground-steering derating (STEER2SRV_TCONST=0.5, STEER2SRV_DRTSPD=5, STEER2SRV_DRTFCT=2.0, STEER2SRV_DRTMIN=300), maiden-safe BATT_FS_VOLTSRC=0 + BATT_LOW_VOLT=12.4 (switch to 1 + 12.8 on Flight 2), fixed APC 7x4E motor_stack note & Motor Brake ON guidance",
+    "Cleaned up SCAD module naming (full_airframe_v5_3) and corrected nose magnet count documentation (3 pairs / 6 magnets + front 2 mm carbon dowel pin)"
   ],
-  "unchanged_parts_vs_v50_mm3": 0.0
- },
- "vtx_flow_estimate_2D": {
-  "note": "NeuralFoil lower-surface Cp on centre section, loss K=2.5",
-  "v50_slots": {
-   "12": 0.14,
-   "16": 0.15
-  },
-  "v52_ducts": {
-   "12": 0.29,
-   "16": 0.32
-  },
-  "units": "g/s"
- },
- "compass": {
-  "power_leads_to_gps_centre_mm": 40.6,
-  "field_40A_untwisted_4mm_uT": 19.4
- },
- "results": {
-  "v50": {
-   "AUW_g": 1410.2,
-   "cg_mm": [
-    0.0,
-    -7.13,
-    11.68
-   ],
-   "SM_pct": 8.28,
-   "stall": {
-    "V": 7.5,
-    "elevon_deg": -19.4
-   },
-   "drag_power_10_18": [
-    [
-     10,
-     2.806,
-     28.1
-    ],
-    [
-     12,
-     2.636,
-     31.6
-    ],
-    [
-     14,
-     2.588,
-     36.2
-    ],
-    [
-     16,
-     2.597,
-     41.6
-    ],
-    [
-     18,
-     2.666,
-     48.0
-    ]
-   ],
-   "trim": [
-    [
-     8,
-     -16.6
-    ],
-    [
-     9,
-     -12.3
-    ],
-    [
-     10,
-     -9.2
-    ],
-    [
-     11,
-     -6.9
-    ],
-    [
-     12,
-     -5.2
-    ],
-    [
-     14,
-     -2.8
-    ],
-    [
-     16,
-     -1.2
-    ],
-    [
-     18,
-     -0.1
-    ],
-    [
-     20,
-     0.7
-    ]
-   ]
-  },
-  "v51_recomputed": {
-   "AUW_g": 1428.9,
-   "cg_mm": [
-    0.13,
-    -6.02,
-    12.1
-   ],
-   "SM_pct": 8.48,
-   "stall": {
-    "V": 7.75,
-    "elevon_deg": -18.7
-   },
-   "drag_power_10_18": [
-    [
-     10,
-     2.836,
-     28.4
-    ],
-    [
-     12,
-     2.652,
-     31.8
-    ],
-    [
-     14,
-     2.601,
-     36.4
-    ],
-    [
-     16,
-     2.609,
-     41.8
-    ],
-    [
-     18,
-     2.676,
-     48.2
-    ]
-   ],
-   "trim": [
-    [
-     8,
-     -17.4
-    ],
-    [
-     9,
-     -12.9
-    ],
-    [
-     10,
-     -9.7
-    ],
-    [
-     11,
-     -7.3
-    ],
-    [
-     12,
-     -5.5
-    ],
-    [
-     14,
-     -3.0
-    ],
-    [
-     16,
-     -1.4
-    ],
-    [
-     18,
-     -0.3
-    ],
-    [
-     20,
-     0.5
-    ]
-   ]
-  },
-  "v52_original_parts": {
-   "gear": {
-    "AUW_g": 1430.2,
-    "cg_mm": [
-     0.13,
-     -4.7,
-     12.16
-    ],
-    "SM_pct": 8.73,
-    "stall": {
-     "V": 7.75,
-     "elevon_deg": -19.4
+  "top_spine_bridges": {
+    "nose_to_avionics": {
+      "ledge_bridge_mm": 4.0,
+      "opening_gap_mm": 10.0
     },
-    "drag_power_10_18": [
-     [
-      10,
-      2.825,
-      28.3
-     ],
-     [
-      12,
-      2.636,
-      31.6
-     ],
-     [
-      14,
-      2.588,
-      36.2
-     ],
-     [
-      16,
-      2.599,
-      41.6
-     ],
-     [
-      18,
-      2.667,
-      48.0
-     ]
-    ],
-    "trim": [
-     [
-      8,
-      -18.0
-     ],
-     [
-      9,
-      -13.4
-     ],
-     [
-      10,
-      -10.1
-     ],
-     [
-      11,
-      -7.7
-     ],
-     [
-      12,
-      -5.8
-     ],
-     [
-      14,
-      -3.2
-     ],
-     [
-      16,
-      -1.5
-     ],
-     [
-      18,
-      -0.4
-     ],
-     [
-      20,
-      0.4
-     ]
-    ]
-   },
-   "nogear": {
-    "AUW_g": 1365.7,
-    "cg_mm": [
-     0.14,
-     -5.68,
-     16.9
-    ],
-    "SM_pct": 8.5,
-    "stall": {
-     "V": 7.5,
-     "elevon_deg": -19.3
+    "avionics_to_steer": {
+      "ledge_bridge_mm": 4.0,
+      "opening_gap_mm": 10.0
     },
-    "drag_power_10_18": [
-     [
-      10,
-      2.597,
-      26.0
-     ],
-     [
-      12,
-      2.402,
-      28.8
-     ],
-     [
-      14,
-      2.315,
-      32.4
-     ],
-     [
-      16,
-      2.273,
-      36.4
-     ],
-     [
-      18,
-      2.282,
-      41.1
-     ]
-    ],
-    "trim": [
-     [
-      8,
-      -16.5
-     ],
-     [
-      9,
-      -12.2
-     ],
-     [
-      10,
-      -9.1
-     ],
-     [
-      11,
-      -6.9
-     ],
-     [
-      12,
-      -5.1
-     ],
-     [
-      14,
-      -2.7
-     ],
-     [
-      16,
-      -1.2
-     ],
-     [
-      18,
-      -0.1
-     ],
-     [
-      20,
-      0.7
-     ]
-    ]
-   }
+    "steer_to_fc": {
+      "ledge_bridge_mm": 50.0,
+      "opening_gap_mm": 56.0
+    }
   },
-  "v52_taiwan_parts": {
-   "gear": {
-    "AUW_g": 1450.4,
-    "cg_mm": [
-     0.5,
-     -3.6,
-     12.11
-    ],
+  "vtx_thermal_10W_30C_ambient": {
+    "v52_bottom_to_bottom": {
+      "12_m_s": {
+        "mdot_g_s": 0.29,
+        "dT_C": 34.3,
+        "heatsink_C": 79.3
+      },
+      "16_m_s": {
+        "mdot_g_s": 0.32,
+        "dT_C": 31.1,
+        "heatsink_C": 76.1
+      }
+    },
+    "v53_bottom_in_side_upper_out": {
+      "12_m_s": {
+        "mdot_g_s": 0.6,
+        "dT_C": 16.7,
+        "heatsink_C": 61.7
+      },
+      "16_m_s": {
+        "mdot_g_s": 0.58,
+        "dT_C": 17.2,
+        "heatsink_C": 62.2
+      }
+    }
+  },
+  "mass_and_cg_taiwan_parts": {
+    "AUW_g": 1451.2,
+    "cg_y_mm": -3.65,
     "SM_pct": 8.94,
-    "stall": {
-     "V": 7.75,
-     "elevon_deg": -20.3
-    },
-    "drag_power_10_18": [
-     [
-      10,
-      2.859,
-      28.6
-     ],
-     [
-      12,
-      2.653,
-      31.8
-     ],
-     [
-      14,
-      2.602,
-      36.4
-     ],
-     [
-      16,
-      2.611,
-      41.8
-     ],
-     [
-      18,
-      2.678,
-      48.2
-     ]
-    ],
-    "trim": [
-     [
-      8,
-      -18.8
-     ],
-     [
-      9,
-      -14.1
-     ],
-     [
-      10,
-      -10.6
-     ],
-     [
-      11,
-      -8.1
-     ],
-     [
-      12,
-      -6.2
-     ],
-     [
-      14,
-      -3.5
-     ],
-     [
-      16,
-      -1.8
-     ],
-     [
-      18,
-      -0.6
-     ],
-     [
-      20,
-      0.3
-     ]
-    ]
-   },
-   "nogear": {
-    "AUW_g": 1385.9,
-    "cg_mm": [
-     0.53,
-     -4.52,
-     16.78
-    ],
-    "SM_pct": 8.73,
-    "stall": {
-     "V": 7.5,
-     "elevon_deg": -20.2
-    },
-    "drag_power_10_18": [
-     [
-      10,
-      2.628,
-      26.3
-     ],
-     [
-      12,
-      2.419,
-      29.0
-     ],
-     [
-      14,
-      2.329,
-      32.6
-     ],
-     [
-      16,
-      2.286,
-      36.6
-     ],
-     [
-      18,
-      2.293,
-      41.3
-     ]
-    ],
-    "trim": [
-     [
-      8,
-      -17.3
-     ],
-     [
-      9,
-      -12.8
-     ],
-     [
-      10,
-      -9.7
-     ],
-     [
-      11,
-      -7.3
-     ],
-     [
-      12,
-      -5.5
-     ],
-     [
-      14,
-      -3.0
-     ],
-     [
-      16,
-      -1.4
-     ],
-     [
-      18,
-      -0.3
-     ],
-     [
-      20,
-      0.5
-     ]
-    ]
-   }
+    "ballast_g": 0.0
+  },
+  "nose_cover_retention": {
+    "magnets": "3 pairs (6x 5x1.5 mm at y=335, 360, 405)",
+    "front_pin": "2.0 mm carbon dowel pin at (0, 470..476, z=29.0) into 2.4 mm nose socket",
+    "peel_sf_26_m_s": "> 10.0x"
+  },
+  "interference_audit": {
+    "all_clear": true,
+    "pairs": {
+      "vtx_pocket__vs__pitot_bore": {
+        "overlap": false,
+        "min_gap_mm": 4.0
+      },
+      "vtx_pocket__vs__pitot_tube_slot": {
+        "overlap": false,
+        "min_gap_mm": 3.0
+      },
+      "vtx_side_exhaust__vs__batt_bay": {
+        "overlap": false,
+        "min_gap_mm": 5.0
+      },
+      "vtx_side_exhaust__vs__pitot_tube_slot": {
+        "overlap": false,
+        "min_gap_mm": 28.41
+      },
+      "batt_bay__vs__pi_ubec_bay": {
+        "overlap": false,
+        "min_gap_mm": 10.0
+      },
+      "pi_ubec_bay__vs__gps_bay": {
+        "overlap": false,
+        "min_gap_mm": 1.0
+      },
+      "nose_steer_arm__vs__signal_tunnel": {
+        "overlap": false,
+        "min_gap_mm": 5.0
+      },
+      "nose_steer_arm__vs__gps_bay": {
+        "overlap": false,
+        "min_gap_mm": 10.0
+      },
+      "nose_steer_arm__vs__power_tunnel_mid": {
+        "overlap": false,
+        "min_gap_mm": 10.0
+      },
+      "steer_servo_bay__vs__signal_tunnel": {
+        "overlap": false,
+        "min_gap_mm": 17.5
+      },
+      "steer_servo_bay__vs__power_tunnel_mid": {
+        "overlap": false,
+        "min_gap_mm": 10.0
+      },
+      "steer_servo_bay__vs__fc_bay": {
+        "overlap": false,
+        "min_gap_mm": 58.0
+      },
+      "fc_bay__vs__main_spar": {
+        "overlap": false,
+        "min_gap_mm": 1.4
+      },
+      "signal_tunnel__vs__power_tunnel_mid": {
+        "overlap": false,
+        "min_gap_mm": 22.85
+      }
+    }
   }
- }
 }
