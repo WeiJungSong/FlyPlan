@@ -1,4 +1,10 @@
-# X-40 v5.12 ArduPilot Plane baseline (SpeedyBee F405 Wing or Wing Mini, firmware target SpeedyBeeF405WING, Plane 4.7.x)
+# X-40 v5.13 ArduPilot Plane baseline (SpeedyBee F405 Wing or Wing Mini, firmware target SpeedyBeeF405WING, Plane 4.7.x)
+# v5.13: no parameter value changes over v5.12. ELRS receiver moved to the right wing (rx pocket at x 330..376, y -252..-226);
+#   CRSF stays on UART1 (SERIAL1_PROTOCOL 23, RC_OPTIONS bit 13 = 420k). Cable route right wing -> elevon servo tunnel ->
+#   rudder servo bay -> centre tunnel -> FC, centre-line length 551 mm.
+#   Pi Zero 2 W talks to the FC on UART4 (MAVLink2) only: for flight, add "dtoverlay=disable-wifi" and "dtoverlay=disable-bt"
+#   to the Pi's config.txt (Raspberry Pi firmware overlays) so its 2.4 GHz radio is off. The FC on-board wireless module
+#   stays off in flight (SERIAL6_PROTOCOL -1).
 # v5.12: no parameter value changes over v5.11.
 # v5.11: no parameter value changes over v5.10.
 # v5.10 changes over v5.9: airspeed mismatch protection (ArduPilot: these protections are off by default).

@@ -1,929 +1,1102 @@
 {
- "version": "5.12",
- "date": "2026-12-19",
- "base": "v5.11 + AV, AW, AX",
+ "version": "v5.13",
+ "date": "2026-12-20",
+ "base": "v5.12",
  "changes": {
-  "AV": "stepped side ports both sides, y 416..426: inner 10 x 7 mm (z 0..7, x 18.0..27.0), counterbore 12 x 9 mm from x 27.0 to the skin; removed 929.9 mm3 per side",
-  "AW": "antenna_clip_R/L PETG 797.3 mm3 (1.01 g) each: flush with the skin, seats on the step, 4 crush ribs (0.15 mm press fit, 2.74 mm3), side-entry cable slot (ant_coax_d-0.1) + bore (ant_coax_d+0.1), pry notch 3 x 1 mm",
-  "AX": "battery_spacer_front VTX cable groove moved to x -16.5..-12.5"
+  "AY": "RP3-H receiver pocket in M2_R x 330..376 y -252..-226 z 4..14, top hatch rx (46x26, 4 magnets), cover_rx",
+  "AZ": "ANT1 vertical in right fin outboard-face groove (centre h70 y-335.5, z 44.4..109.8), coax groove + 3.2 mm closed hole to pocket",
+  "BA": "ANT2 spanwise in right wing top groove y -275 x 337..403",
+  "BB": "CRSF channel d5 to right elevon servo tunnel (route 551 mm)",
+  "BC": "M2_L / fin_L part selectors; left parts no longer mirrored from right",
+  "Pi": "config.txt dtoverlay=disable-wifi, dtoverlay=disable-bt for flight"
  },
- "geometry": {
-  "airframe": {
-   "volume": 20724947.48,
-   "watertight": true,
-   "bodies": 6
-  },
-  "removed_vs_v511": {
-   "volume": 1859.72,
-   "bounds": [
-    [
-     -40.0,
-     389.55,
-     -1.55
-    ],
-    [
-     40.0,
-     511.15,
-     12.49
-    ]
+ "grooves": {
+  "ant1_axis_offset": 1.1939758968233876,
+  "ant1_el_wall_min": 2.4569130368503376,
+  "ant1_junc": {
+   "face": [
+    328.3181690461602,
+    -335.5,
+    76.81618348184836
    ],
-   "bodies": 2
+   "n": [
+    0.9902680687415704,
+    0.0,
+    -0.13917310096006544
+   ],
+   "e1": [
+    0.13917310096006544,
+    0,
+    0.9902680687415704
+   ],
+   "e2": [
+    0,
+    1,
+    0
+   ]
   },
-  "added_vs_v511": 0.0,
-  "C1": {
-   "volume": 618063.89,
-   "watertight": true,
-   "removed": 1859.74
-  },
-  "port_min_walls": [
-   {
-    "at": [
-     31.0,
-     416.1,
-     8.0
-    ],
-    "n": [
-     -0.93,
-     -0.3,
-     -0.2
-    ],
-    "wall": 0.0
-   },
-   {
-    "at": [
-     -2.9,
-     507.4,
-     -1.1
-    ],
-    "n": [
-     0.95,
-     -0.3,
-     0.07
-    ],
-    "wall": 0.01
-   },
-   {
-    "at": [
-     -31.1,
-     415.8,
-     8.0
-    ],
-    "n": [
-     0.0,
-     -0.0,
-     1.0
-    ],
-    "wall": 0.01
-   },
-   {
-    "at": [
-     -2.8,
-     507.8,
-     -1.5
-    ],
-    "n": [
-     0.95,
-     -0.3,
-     0.07
-    ],
-    "wall": 0.02
-   },
-   {
-    "at": [
-     -28.5,
-     427.0,
-     0.4
-    ],
-    "n": [
-     0.95,
-     -0.3,
-     -0.07
-    ],
-    "wall": 0.02
-   },
-   {
-    "at": [
-     -27.9,
-     427.0,
-     6.3
-    ],
-    "n": [
-     0.0,
-     1.0,
-     -0.0
-    ],
-    "wall": 0.02
-   },
-   {
-    "at": [
-     -29.9,
-     419.7,
-     8.0
-    ],
-    "n": [
-     0.0,
-     -0.0,
-     1.0
-    ],
-    "wall": 0.04
-   },
-   {
-    "at": [
-     28.4,
-     427.0,
-     1.4
-    ],
-    "n": [
-     -0.95,
-     -0.3,
-     -0.07
-    ],
-    "wall": 0.04
-   },
-   {
-    "at": [
-     28.5,
-     427.0,
-     0.2
-    ],
-    "n": [
-     -0.95,
-     -0.3,
-     -0.07
-    ],
-    "wall": 0.1
-   },
-   {
-    "at": [
-     -28.8,
-     425.8,
-     -1.0
-    ],
-    "n": [
-     0.0,
-     0.0,
-     -1.0
-    ],
-    "wall": 0.11
-   }
-  ],
-  "interference_mm3": {
-   "clipR_vs_airframe": 0.0,
-   "clipR_outside_outer_mold": 0.001,
-   "clipR_vs_cover": 0.0,
-   "clipR_vs_module": 0.0,
-   "clipR_vs_heatshield": 0.0,
-   "clipR_push_in_0.1": 0.0,
-   "clipR_push_in_0.15": 0.0,
-   "clipR_push_in_0.2": 1.418,
-   "clipR_up_0.1": 0.0,
-   "clipR_up_0.2": 4.838,
-   "clipR_fwd_0.1": 0.0,
-   "clipR_fwd_0.2": 3.235,
-   "clipR_pull_out_1": 0.0,
-   "clipR_pull_out_5": 0.0,
-   "clipR_pull_out_15": 0.0,
-   "clipL_vs_airframe": 0.0,
-   "clipL_outside_outer_mold": 0.001,
-   "clipL_vs_cover": 0.0,
-   "clipL_vs_module": 0.0,
-   "clipL_vs_heatshield": 0.0,
-   "clipL_push_in_0.1": 0.0,
-   "clipL_push_in_0.15": 0.0,
-   "clipL_push_in_0.2": 1.418,
-   "clipL_up_0.1": 0.0,
-   "clipL_up_0.2": 4.838,
-   "clipL_fwd_0.1": 0.0,
-   "clipL_fwd_0.2": 3.235,
-   "clipL_pull_out_1": 0.0,
-   "clipL_pull_out_5": 0.0,
-   "clipL_pull_out_15": 0.0,
-   "heatshield_vs_airframe": 0.0,
-   "module_vs_airframe": 0.0,
-   "module_vs_heatshield": 0.0,
-   "module_slide_y429.5_vs_airframe": 0.0,
-   "module_slide_y429.5_vs_front_spacer": 0.0,
-   "module_slide_y420_vs_airframe": 0.0,
-   "module_slide_y420_vs_front_spacer": 0.0,
-   "module_slide_y410_vs_airframe": 0.0,
-   "module_slide_y410_vs_front_spacer": 0.0,
-   "module_slide_y400_vs_airframe": 0.0,
-   "module_slide_y400_vs_front_spacer": 0.0,
-   "module_slide_y390_vs_airframe": 0.0,
-   "module_slide_y390_vs_front_spacer": 0.0,
-   "front_spacer_vs_airframe": 0.0,
-   "front_spacer_vs_cover": 0.0,
-   "coax_gap_x16.8_18.4_vs_airframe": 0.0
-  },
-  "clip_section_area_x23": 60.92,
-  "port_inner_area": 70.0,
-  "clipR": {
-   "volume": 791.8,
-   "mass_PETG_g": 1.01,
-   "watertight": true,
-   "bodies": 1
-  },
-  "clipL": {
-   "volume": 791.8,
-   "mass_PETG_g": 1.01,
-   "watertight": true,
-   "bodies": 1
-  }
- },
- "port_walls_to_other_cavities": {
-  "+z (up)": {
-   "min_wall": 7.36,
-   "at": [
-    -28.9,
-    416.1,
+  "ant1_junc_wall": 2.630470672658028,
+  "ant1_coax_wall_min": 5.117163398927976,
+  "ant1_hole": [
+   [
+    319.0735539103438,
+    -279.43237250554324,
+    16.607749992495265
+   ],
+   [
+    319.6,
+    -279.0,
+    11.2
+   ],
+   [
+    321.4,
+    -276.0,
+    9.2
+   ],
+   [
+    324.5,
+    -270.0,
+    8.3
+   ],
+   [
+    333.0,
+    -251.0,
     8.0
    ]
-  },
-  "-z (down)": {
-   "min_wall": 10.2,
-   "at": [
-    -29.4,
-    417.3,
-    -1.0
+  ],
+  "ant2_axis_z": 13.238684573351748,
+  "ant2_el_wall_min": 13.104343037022124,
+  "ant2_junc": {
+   "face": [
+    370.0,
+    -275.0,
+    15.40242168994024
    ]
   },
-  "+y (fwd)": {
-   "min_wall": 6.65,
-   "at": [
-    -26.4,
-    426.0,
-    4.2
-   ]
-  },
-  "-y (aft)": {
-   "min_wall": 4.98,
-   "at": [
-    -20.4,
-    416.0,
-    5.4
-   ]
-  },
-  "lateral": {
-   "min_wall": 8.48,
-   "at": [
-    -27.0,
-    415.4,
-    -0.6
-   ]
-  }
+  "ant1_coax_len_groove": 83.70107941416987,
+  "ant1_coax_len_hole": 37.11042183350138,
+  "ant2_coax_len": 21.01940447023781
  },
- "antenna_pose": {
-  "skin_x": 30.16,
-  "el30": {
-   "vs_outer_mold": 2.162,
-   "vs_cover_lift0": 0.0,
-   "vs_cover_lift1": 0.0,
-   "vs_cover_lift5": 0.0,
-   "vs_cover_lift20": 0.0,
-   "vs_cover_lift40": 0.0,
-   "min_angle_from_camera_axis_deg": 117.5,
-   "gear_down_clearance_mm": 156.8,
-   "belly_level_clearance_mm": 50.8,
-   "tip": [
-    69.1,
-    421.0,
-    26.0
+ "audit": {
+  "airframe": {
+   "watertight": true,
+   "bodies": 6,
+   "volume": 20701993.72764687,
+   "v512_volume": 20724947.47608338,
+   "removed": 22953.748436510563
+  },
+  "removed_region": {
+   "volume": 22955.807064425855,
+   "bounds": [
+    [
+     285.2879943847656,
+     -410.2659912109375,
+     1.4064699411392212
+    ],
+    [
+     404.8630065917969,
+     -197.2729949951172,
+     159.26400756835938
+    ]
    ],
-   "element_centre": [
-    54.0,
-    421.0,
-    17.2
-   ]
+   "left_side_volume": 0.0
   },
-  "el0": {
-   "vs_outer_mold": 0.312,
-   "vs_cover_lift0": 0.0,
-   "vs_cover_lift1": 0.0,
-   "vs_cover_lift5": 0.0,
-   "vs_cover_lift20": 0.0,
-   "vs_cover_lift40": 0.0,
-   "min_angle_from_camera_axis_deg": 117.5,
-   "gear_down_clearance_mm": 156.6,
-   "belly_level_clearance_mm": 50.5,
-   "tip": [
-    75.2,
-    421.0,
-    3.5
+  "added_volume": 2.0667810535160243,
+  "removed_outside_features": 5.529067469121841,
+  "walls_to_v512_cavities": {
+   "pocket": {
+    "min_wall": 5.336538377689701,
+    "nearest_cavity": [
+     959800.1,
+     [
+      -443.0,
+      -331.7,
+      -33.4
+     ],
+     [
+      443.0,
+      516.8,
+      66.3
+     ]
+    ]
+   },
+   "ant1_el": {
+    "min_wall": 2.6548597879339955,
+    "nearest_cavity": [
+     2114.3,
+     [
+      311.4,
+      -470.0,
+      7.9
+     ],
+     [
+      345.1,
+      -289.4,
+      211.1
+     ]
+    ]
+   },
+   "ant1_coax": {
+    "min_wall": 5.644667824015647,
+    "nearest_cavity": [
+     2114.3,
+     [
+      311.4,
+      -470.0,
+      7.9
+     ],
+     [
+      345.1,
+      -289.4,
+      211.1
+     ]
+    ]
+   },
+   "ant1_junc": {
+    "min_wall": 2.4890863226854454,
+    "nearest_cavity": [
+     2114.3,
+     [
+      311.4,
+      -470.0,
+      7.9
+     ],
+     [
+      345.1,
+      -289.4,
+      211.1
+     ]
+    ]
+   },
+   "ant1_hole": {
+    "min_wall": 11.174204203280311,
+    "nearest_cavity": [
+     2114.3,
+     [
+      311.4,
+      -470.0,
+      7.9
+     ],
+     [
+      345.1,
+      -289.4,
+      211.1
+     ]
+    ]
+   },
+   "ant2_el": {
+    "min_wall": 17.350006103515625,
+    "nearest_cavity": [
+     11796.5,
+     [
+      320.0,
+      -364.9,
+      -1.7
+     ],
+     [
+      600.0,
+      -294.2,
+      13.7
+     ]
+    ]
+   },
+   "ant2_coax": {
+    "min_wall": 22.404297881478787,
+    "nearest_cavity": [
+     11796.5,
+     [
+      320.0,
+      -364.9,
+      -1.7
+     ],
+     [
+      600.0,
+      -294.2,
+      13.7
+     ]
+    ]
+   },
+   "ant2_junc": {
+    "min_wall": 15.75,
+    "nearest_cavity": [
+     11796.5,
+     [
+      320.0,
+      -364.9,
+      -1.7
+     ],
+     [
+      600.0,
+      -294.2,
+      13.7
+     ]
+    ]
+   },
+   "crsf": {
+    "min_wall": 9.366000165308044,
+    "nearest_cavity": [
+     32831.1,
+     [
+      -550.0,
+      -198.1,
+      -2.1
+     ],
+     [
+      550.0,
+      -191.9,
+      4.1
+     ]
+    ]
+   }
+  },
+  "skin_wall": {
+   "pocket_bottom_and_sides": 4.049335723000038,
+   "ant1_hole_excluding_entry": 1.7001298832738936,
+   "crsf": 9.666494972300182
+  },
+  "groove_walls_inboard": {
+   "ant1_element": 2.4569130368503376,
+   "ant1_junction": 2.630470672658028,
+   "ant1_coax": 5.117163398927976,
+   "ant2_element": 13.104343037022124
+  },
+  "insert_fit": {
+   "receiver": {
+    "interf": 0.0,
+    "outside_mold": 0.0
+   },
+   "ant1_element": {
+    "interf": 0.0,
+    "outside_mold": 0.0
+   },
+   "ant1_T": {
+    "interf": 0.0,
+    "outside_mold": 0.0
+   },
+   "ant2_element": {
+    "interf": 0.0,
+    "outside_mold": 0.0
+   },
+   "ant2_T": {
+    "interf": 0.0,
+    "outside_mold": 0.0
+   },
+   "ant1_coax": {
+    "interf": 0.0,
+    "outside_mold": 0.0
+   },
+   "ant2_coax": {
+    "interf": 0.0,
+    "outside_mold": 0.0
+   },
+   "crsf_cable": {
+    "interf": 0.0,
+    "outside_mold": 0.0
+   }
+  },
+  "parts": {
+   "cover_rx": {
+    "watertight": true,
+    "bodies": 1,
+    "volume": 4529.226860718844,
+    "bounds": [
+     [
+      323.3,
+      -254.7,
+      14.73
+     ],
+     [
+      382.7,
+      -223.3,
+      20.85
+     ]
+    ]
+   },
+   "fin_R": {
+    "watertight": true,
+    "bodies": 2,
+    "volume": 101404.79327200266,
+    "bounds": [
+     [
+      311.4,
+      -437.13,
+      7.95
+     ],
+     [
+      346.33,
+      -215.7,
+      211.06
+     ]
+    ]
+   },
+   "fin_L": {
+    "watertight": true,
+    "bodies": 2,
+    "volume": 102818.68710219674,
+    "bounds": [
+     [
+      -346.33,
+      -437.13,
+      7.95
+     ],
+     [
+      -311.4,
+      -215.7,
+      211.06
+     ]
+    ]
+   },
+   "M2_R": {
+    "watertight": true,
+    "bodies": 1,
+    "volume": 524438.7328003063,
+    "bounds": [
+     [
+      290.0,
+      -375.94,
+      -9.88
+     ],
+     [
+      500.0,
+      -180.0,
+      25.4
+     ]
+    ]
+   },
+   "M2_L": {
+    "watertight": true,
+    "bodies": 1,
+    "volume": 545978.613466074,
+    "bounds": [
+     [
+      -500.0,
+      -375.94,
+      -9.88
+     ],
+     [
+      -290.0,
+      -180.0,
+      25.4
+     ]
+    ]
+   }
+  },
+  "cover_rx": {
+   "interf_airframe": 0.0025450910262536652,
+   "interf_receiver": 0.0,
+   "interf_coax": 0.0,
+   "lift_path": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
    ],
-   "element_centre": [
-    57.7,
-    421.0,
-    3.5
-   ]
+   "fin_interf": 0.0
   },
-  "el-30": {
-   "vs_outer_mold": 3.826,
-   "vs_cover_lift0": 0.0,
-   "vs_cover_lift1": 0.0,
-   "vs_cover_lift5": 0.0,
-   "vs_cover_lift20": 0.0,
-   "vs_cover_lift40": 0.0,
-   "min_angle_from_camera_axis_deg": 119.1,
-   "gear_down_clearance_mm": 134.1,
-   "belly_level_clearance_mm": 28.0,
-   "tip": [
-    69.1,
-    421.0,
-    -19.0
+  "left_vs_right_note": "checked below"
+ },
+ "clearances": {
+  "ant1_to_pushrod": 34.19252452277086,
+  "ant1_to_bowden_end": 39.81314734554032,
+  "ant1_to_aft_spar": 143.9721582764789,
+  "ant1_to_ant2": 69.86682315951867,
+  "ant2_to_receiver": 24.022465852674635,
+  "ant1_to_receiver": 91.0232825928619,
+  "ant2_to_elevon_servo": 30.470376040657484,
+  "ant2_to_aft_spar": 77.83074450644432,
+  "ant2_to_elevon_hinge_gap": 21.05000000000001,
+  "ant1_to_rudder_hinge_min": 33.213414634146375,
+  "ant_to_VTX_antenna_R": 743.7438013033918,
+  "ant_to_Pi": 615.3373058737785,
+  "v512_rx_to_Pi": 189.0,
+  "elements": {
+   "ant1": [
+    [
+     321.33,
+     -335.5,
+     44.47
+    ],
+    [
+     330.52,
+     -335.5,
+     109.83
+    ]
    ],
-   "element_centre": [
-    54.0,
-    421.0,
-    -10.2
+   "ant2": [
+    [
+     337.0,
+     -275.0,
+     13.24
+    ],
+    [
+     403.0,
+     -275.0,
+     13.24
+    ]
    ]
-  }
- },
- "antenna_assumptions": "external length 45 mm (10 mm coax + 35 mm element), element diameter 5 mm, horizontal outboard at the port (y 421, z 3.5)",
- "los_blockage_percent": {
-  "O4 external el+30": {
-   "all_az_2_35_below": {
-    "one": 23.1,
-    "both": 0.0
-   },
-   "flying_away": {
-    "one": 22.9,
-    "both": 0.0
-   }
   },
-  "O4 external level": {
-   "all_az_2_35_below": {
-    "one": 11.9,
-    "both": 0.0
+  "coax": {
+   "ant1": {
+    "groove_incl_junction": 88.70107941416987,
+    "closed_hole": 37.11042183350138,
+    "in_pocket": 5.386093203798093,
+    "total": 131.19759445146934,
+    "slack_150": 18.802405548530658
    },
-   "flying_away": {
-    "one": 7.7,
-    "both": 0.0
-   }
-  },
-  "ELRS in FC bay top (0,64,26)": {
-   "all_az_2_35_below": {
-    "one": 78.8,
-    "both": 78.8
-   },
-   "flying_away": {
-    "one": 79.4,
-    "both": 79.4
+   "ant2": {
+    "total": 56.49663004528947,
+    "slack_150": 93.50336995471054
    }
   }
  },
- "vtx_flow_network_v512": {
-  "ports_sealed_tubesK1.0": {
-   "c09": {
-    "Cp_pocket": 0.089,
-    "side_ports": 0.0,
-    "V": 9,
-    "Cp_inlet": 0.282,
-    "Cp_rear": 0.264,
-    "Cp_louvres": -0.368,
-    "total": 0.593,
-    "front_inlet": 0.426,
-    "rear_inlet": 0.167,
-    "over_top_to_vent": 0.593,
-    "via_battery_bay": 0.0,
-    "Cp_bay": -0.261,
-    "dT_10W": 16.8
+ "rf_model": {
+  "method": "dipole pattern x polarisation (TX vertical/horizontal) x blockage -10 dB, 15 attitudes, best of two antennas; no dielectric detuning or multipath",
+  "v513": {
+   "v5.13 定案: 右垂尾垂直 + 右翼上表面展向": {
+    "tx_vertical": {
+     "all": {
+      "below10": 1.6944444444444446,
+      "below15": 0.0,
+      "below20": 0.0,
+      "p10_dB": -3.318382122396855,
+      "median_dB": -1.3551516985041148
+     },
+     "away": {
+      "below10": 0.0,
+      "below15": 0.0,
+      "below20": 0.0,
+      "p10_dB": -2.4346683690557778,
+      "median_dB": -1.3261959559341756
+     }
+    },
+    "tx_horizontal": {
+     "all": {
+      "below10": 24.555555555555557,
+      "below15": 8.25,
+      "below20": 2.9814814814814814,
+      "p10_dB": -14.484790297854165,
+      "median_dB": -4.649662340902745
+     },
+     "away": {
+      "below10": 0.0,
+      "below15": 0.0,
+      "below20": 0.0,
+      "p10_dB": -2.5154216009962,
+      "median_dB": -1.4412934339185337
+     }
+    }
    },
-   "c12": {
-    "Cp_pocket": 0.023,
-    "side_ports": 0.0,
-    "V": 12,
-    "Cp_inlet": 0.164,
-    "Cp_rear": 0.142,
-    "Cp_louvres": -0.295,
-    "total": 0.677,
-    "front_inlet": 0.485,
-    "rear_inlet": 0.193,
-    "over_top_to_vent": 0.677,
-    "via_battery_bay": 0.0,
-    "Cp_bay": -0.217,
-    "dT_10W": 14.7
+   "只有垂尾天線": {
+    "tx_vertical": {
+     "all": {
+      "below10": 14.129629629629632,
+      "below15": 5.9907407407407405,
+      "below20": 3.111111111111111,
+      "p10_dB": -11.576580275219142,
+      "median_dB": -2.639725278769198
+     },
+     "away": {
+      "below10": 4.242424242424243,
+      "below15": 0.08658008658008658,
+      "below20": 0.0,
+      "p10_dB": -8.692458085811378,
+      "median_dB": -2.266330441295072
+     }
+    },
+    "tx_horizontal": {
+     "all": {
+      "below10": 49.861111111111114,
+      "below15": 30.76851851851852,
+      "below20": 16.574074074074076,
+      "p10_dB": -24.419793040338096,
+      "median_dB": -9.959783747172594
+     },
+     "away": {
+      "below10": 23.636363636363637,
+      "below15": 16.363636363636363,
+      "below20": 3.6363636363636362,
+      "p10_dB": -17.320571696400396,
+      "median_dB": -4.413877744995366
+     }
+    }
    },
-   "c16": {
-    "Cp_pocket": -0.003,
-    "side_ports": 0.0,
-    "V": 16,
-    "Cp_inlet": 0.096,
-    "Cp_rear": 0.075,
-    "Cp_louvres": -0.22,
-    "total": 0.76,
-    "front_inlet": 0.544,
-    "rear_inlet": 0.216,
-    "over_top_to_vent": 0.76,
-    "via_battery_bay": 0.0,
-    "Cp_bay": -0.165,
-    "dT_10W": 13.1
+   "只有翼面天線": {
+    "tx_vertical": {
+     "all": {
+      "below10": 27.39814814814815,
+      "below15": 17.98148148148148,
+      "below20": 12.12037037037037,
+      "p10_dB": -22.201036120934457,
+      "median_dB": -5.14978775459192
+     },
+     "away": {
+      "below10": 20.432900432900432,
+      "below15": 20.0,
+      "below20": 16.883116883116884,
+      "p10_dB": -28.027686281885483,
+      "median_dB": -5.651296402160412
+     }
+    },
+    "tx_horizontal": {
+     "all": {
+      "below10": 37.22222222222222,
+      "below15": 18.287037037037038,
+      "below20": 9.712962962962964,
+      "p10_dB": -19.662619855473025,
+      "median_dB": -7.269964117052023
+     },
+     "away": {
+      "below10": 0.08658008658008658,
+      "below15": 0.08658008658008658,
+      "below20": 0.0,
+      "p10_dB": -6.805975847180994,
+      "median_dB": -2.0100173208092205
+     }
+    }
    },
-   "c26": {
-    "Cp_pocket": -0.013,
-    "side_ports": 0.0,
-    "V": 26,
-    "Cp_inlet": 0.049,
-    "Cp_rear": 0.028,
-    "Cp_louvres": -0.137,
-    "total": 0.972,
-    "front_inlet": 0.697,
-    "rear_inlet": 0.274,
-    "over_top_to_vent": 0.972,
-    "via_battery_bay": 0.0,
-    "Cp_bay": -0.103,
-    "dT_10W": 10.2
+   "對照: 兩根都在翼面(展向+弦向)": {
+    "tx_vertical": {
+     "all": {
+      "below10": 20.27777777777778,
+      "below15": 10.472222222222221,
+      "below20": 5.0092592592592595,
+      "p10_dB": -15.29923698771881,
+      "median_dB": -4.875873646630539
+     },
+     "away": {
+      "below10": 15.584415584415584,
+      "below15": 9.87012987012987,
+      "below20": 5.541125541125541,
+      "p10_dB": -14.724532658926444,
+      "median_dB": -5.651296402160412
+     }
+    },
+    "tx_horizontal": {
+     "all": {
+      "below10": 5.268518518518518,
+      "below15": 1.1759259259259258,
+      "below20": 0.0,
+      "p10_dB": -6.347305634609244,
+      "median_dB": -1.6554716061640367
+     },
+     "away": {
+      "below10": 0.0,
+      "below15": 0.0,
+      "below20": 0.0,
+      "p10_dB": -6.45645419665502,
+      "median_dB": -2.0100173208092205
+     }
+    }
    },
-   "c12b": {
-    "Cp_pocket": -0.099,
-    "side_ports": 0.0,
-    "V": 12,
-    "Cp_inlet": 0.039,
-    "Cp_rear": 0.034,
-    "Cp_louvres": -0.429,
-    "total": 0.691,
-    "front_inlet": 0.481,
-    "rear_inlet": 0.21,
-    "over_top_to_vent": 0.691,
-    "via_battery_bay": 0.0,
-    "Cp_bay": -0.347,
-    "dT_10W": 14.4
+   "final_by_attitude": [
+    {
+     "roll": -60,
+     "pitch": -10,
+     "below10": 0.28,
+     "below15": 0.0,
+     "below20": 0.0,
+     "p10_dB": -2.82,
+     "median_dB": -1.45
+    },
+    {
+     "roll": -60,
+     "pitch": 0,
+     "below10": 0.83,
+     "below15": 0.0,
+     "below20": 0.0,
+     "p10_dB": -2.58,
+     "median_dB": -1.32
+    },
+    {
+     "roll": -60,
+     "pitch": 10,
+     "below10": 0.42,
+     "below15": 0.0,
+     "below20": 0.0,
+     "p10_dB": -2.79,
+     "median_dB": -1.41
+    },
+    {
+     "roll": -30,
+     "pitch": -10,
+     "below10": 2.08,
+     "below15": 0.0,
+     "below20": 0.0,
+     "p10_dB": -2.85,
+     "median_dB": -1.08
+    },
+    {
+     "roll": -30,
+     "pitch": 0,
+     "below10": 2.22,
+     "below15": 0.0,
+     "below20": 0.0,
+     "p10_dB": -2.65,
+     "median_dB": -0.96
+    },
+    {
+     "roll": -30,
+     "pitch": 10,
+     "below10": 2.5,
+     "below15": 0.0,
+     "below20": 0.0,
+     "p10_dB": -2.92,
+     "median_dB": -1.08
+    },
+    {
+     "roll": 0,
+     "pitch": -10,
+     "below10": 3.06,
+     "below15": 0.0,
+     "below20": 0.0,
+     "p10_dB": -2.51,
+     "median_dB": -0.62
+    },
+    {
+     "roll": 0,
+     "pitch": 0,
+     "below10": 6.25,
+     "below15": 0.0,
+     "below20": 0.0,
+     "p10_dB": -2.3,
+     "median_dB": -0.58
+    },
+    {
+     "roll": 0,
+     "pitch": 10,
+     "below10": 6.11,
+     "below15": 0.0,
+     "below20": 0.0,
+     "p10_dB": -2.76,
+     "median_dB": -0.63
+    },
+    {
+     "roll": 30,
+     "pitch": -10,
+     "below10": 0.28,
+     "below15": 0.0,
+     "below20": 0.0,
+     "p10_dB": -3.73,
+     "median_dB": -2.18
+    },
+    {
+     "roll": 30,
+     "pitch": 0,
+     "below10": 0.0,
+     "below15": 0.0,
+     "below20": 0.0,
+     "p10_dB": -3.59,
+     "median_dB": -2.06
+    },
+    {
+     "roll": 30,
+     "pitch": 10,
+     "below10": 1.25,
+     "below15": 0.0,
+     "below20": 0.0,
+     "p10_dB": -3.82,
+     "median_dB": -2.18
+    },
+    {
+     "roll": 60,
+     "pitch": -10,
+     "below10": 0.14,
+     "below15": 0.0,
+     "below20": 0.0,
+     "p10_dB": -3.59,
+     "median_dB": -1.62
+    },
+    {
+     "roll": 60,
+     "pitch": 0,
+     "below10": 0.0,
+     "below15": 0.0,
+     "below20": 0.0,
+     "p10_dB": -3.49,
+     "median_dB": -1.48
+    },
+    {
+     "roll": 60,
+     "pitch": 10,
+     "below10": 0.0,
+     "below15": 0.0,
+     "below20": 0.0,
+     "p10_dB": -3.57,
+     "median_dB": -1.58
+    }
+   ],
+   "positions": {
+    "A1": [
+     325.92447327267587,
+     -335.5,
+     77.15259548387745
+    ],
+    "A1_axis": [
+     0.13917310096006544,
+     0,
+     0.9902680687415704
+    ],
+    "A2": [
+     370.0,
+     -275.0,
+     13.238684573351748
+    ],
+    "A2_axis": [
+     1,
+     0,
+     0
+    ]
    }
   },
-  "ports_slot_3.6mm2_tubesK0.5": {
-   "c09": {
-    "Cp_pocket": 0.058,
-    "side_ports": -0.021,
-    "V": 9,
-    "Cp_inlet": 0.282,
-    "Cp_rear": 0.264,
-    "Cp_louvres": -0.368,
-    "total": 0.649,
-    "front_inlet": 0.459,
-    "rear_inlet": 0.189,
-    "over_top_to_vent": 0.628,
-    "via_battery_bay": 0.0,
-    "Cp_bay": -0.248,
-    "dT_10W": 15.3
+  "candidates": {
+   "A_兩根展向水平(左右對稱)": {
+    "all": {
+     "below10": 25.574074074074076,
+     "below15": 15.88888888888889,
+     "below20": 10.148148148148147,
+     "p10_dB": -20.207163085960133,
+     "median_dB": -5.043132967276485
+    },
+    "away": {
+     "below10": 20.346320346320347,
+     "below15": 20.0,
+     "below20": 16.883116883116884,
+     "p10_dB": -28.027686281885483,
+     "median_dB": -5.637542133347793
+    }
    },
-   "c12": {
-    "Cp_pocket": 0.011,
-    "side_ports": 0.02,
-    "V": 12,
-    "Cp_inlet": 0.164,
-    "Cp_rear": 0.142,
-    "Cp_louvres": -0.295,
-    "total": 0.734,
-    "front_inlet": 0.506,
-    "rear_inlet": 0.208,
-    "over_top_to_vent": 0.734,
-    "via_battery_bay": 0.0,
-    "Cp_bay": -0.204,
-    "dT_10W": 13.6
+   "B_展向+弦向水平": {
+    "all": {
+     "below10": 19.35185185185185,
+     "below15": 7.8240740740740735,
+     "below20": 3.1203703703703702,
+     "p10_dB": -13.767348858958057,
+     "median_dB": -4.927053550754387
+    },
+    "away": {
+     "below10": 16.536796536796537,
+     "below15": 10.043290043290042,
+     "below20": 5.541125541125541,
+     "p10_dB": -15.030079369216502,
+     "median_dB": -5.676692231648957
+    }
    },
-   "c16": {
-    "Cp_pocket": -0.01,
-    "side_ports": 0.038,
-    "V": 16,
-    "Cp_inlet": 0.096,
-    "Cp_rear": 0.075,
-    "Cp_louvres": -0.22,
-    "total": 0.831,
-    "front_inlet": 0.562,
-    "rear_inlet": 0.23,
-    "over_top_to_vent": 0.831,
-    "via_battery_bay": 0.0,
-    "Cp_bay": -0.154,
-    "dT_10W": 12.0
+   "C_右垂尾垂直+翼內展向": {
+    "all": {
+     "below10": 1.6018518518518519,
+     "below15": 0.0,
+     "below20": 0.0,
+     "p10_dB": -3.293737454083914,
+     "median_dB": -1.3620743018531942
+    },
+    "away": {
+     "below10": 0.0,
+     "below15": 0.0,
+     "below20": 0.0,
+     "p10_dB": -2.4365898038793152,
+     "median_dB": -1.3272096706719645
+    }
    },
-   "c26": {
-    "Cp_pocket": -0.016,
-    "side_ports": 0.067,
-    "V": 26,
-    "Cp_inlet": 0.049,
-    "Cp_rear": 0.028,
-    "Cp_louvres": -0.137,
-    "total": 1.072,
-    "front_inlet": 0.715,
-    "rear_inlet": 0.29,
-    "over_top_to_vent": 1.072,
-    "via_battery_bay": 0.0,
-    "Cp_bay": -0.095,
-    "dT_10W": 9.3
+   "C2_右垂尾垂直+翼內弦向": {
+    "all": {
+     "below10": 9.37962962962963,
+     "below15": 2.2685185185185186,
+     "below20": 0.6203703703703703,
+     "p10_dB": -9.720961642951629,
+     "median_dB": -2.6594940329669865
+    },
+    "away": {
+     "below10": 2.4242424242424243,
+     "below15": 0.0,
+     "below20": 0.0,
+     "p10_dB": -8.445715809214455,
+     "median_dB": -2.256754565218673
+    }
    },
-   "c12b": {
-    "Cp_pocket": -0.109,
-    "side_ports": 0.033,
-    "V": 12,
-    "Cp_inlet": 0.039,
-    "Cp_rear": 0.034,
-    "Cp_louvres": -0.429,
-    "total": 0.753,
-    "front_inlet": 0.498,
-    "rear_inlet": 0.222,
-    "over_top_to_vent": 0.753,
-    "via_battery_bay": 0.0,
-    "Cp_bay": -0.332,
-    "dT_10W": 13.2
-   }
-  },
-  "ports_slot_3.6mm2_tubesK1.0": {
-   "c09": {
-    "Cp_pocket": 0.08,
-    "side_ports": -0.023,
-    "V": 9,
-    "Cp_inlet": 0.282,
-    "Cp_rear": 0.264,
-    "Cp_louvres": -0.368,
-    "total": 0.609,
-    "front_inlet": 0.436,
-    "rear_inlet": 0.173,
-    "over_top_to_vent": 0.586,
-    "via_battery_bay": 0.0,
-    "Cp_bay": -0.264,
-    "dT_10W": 16.3
+   "D_中央外露垂直+展向": {
+    "all": {
+     "below10": 2.5277777777777777,
+     "below15": 0.0,
+     "below20": 0.0,
+     "p10_dB": -3.2876632163763997,
+     "median_dB": -1.3874808285252718
+    },
+    "away": {
+     "below10": 0.0,
+     "below15": 0.0,
+     "below20": 0.0,
+     "p10_dB": -2.2493022213422718,
+     "median_dB": -1.3531111511105713
+    }
    },
-   "c12": {
-    "Cp_pocket": 0.027,
-    "side_ports": 0.017,
-    "V": 12,
-    "Cp_inlet": 0.164,
-    "Cp_rear": 0.142,
-    "Cp_louvres": -0.295,
-    "total": 0.682,
-    "front_inlet": 0.478,
-    "rear_inlet": 0.188,
-    "over_top_to_vent": 0.682,
-    "via_battery_bay": 0.0,
-    "Cp_bay": -0.216,
-    "dT_10W": 14.6
+   "E_v512前提FC艙內兩根": {
+    "all": {
+     "below10": 67.85185185185185,
+     "below15": 25.712962962962965,
+     "below20": 7.138888888888889,
+     "p10_dB": -18.300736298246683,
+     "median_dB": -11.254014092132572
+    },
+    "away": {
+     "below10": 62.077922077922075,
+     "below15": 37.922077922077925,
+     "below20": 13.073593073593074,
+     "p10_dB": -21.146780873700905,
+     "median_dB": -11.309457608603722
+    }
    },
-   "c16": {
-    "Cp_pocket": 0.002,
-    "side_ports": 0.036,
-    "V": 16,
-    "Cp_inlet": 0.096,
-    "Cp_rear": 0.075,
-    "Cp_louvres": -0.22,
-    "total": 0.771,
-    "front_inlet": 0.529,
-    "rear_inlet": 0.205,
-    "over_top_to_vent": 0.771,
-    "via_battery_bay": 0.0,
-    "Cp_bay": -0.163,
-    "dT_10W": 12.9
-   },
-   "c26": {
-    "Cp_pocket": -0.008,
-    "side_ports": 0.065,
-    "V": 26,
-    "Cp_inlet": 0.049,
-    "Cp_rear": 0.028,
-    "Cp_louvres": -0.137,
-    "total": 0.991,
-    "front_inlet": 0.673,
-    "rear_inlet": 0.253,
-    "over_top_to_vent": 0.991,
-    "via_battery_bay": 0.0,
-    "Cp_bay": -0.102,
-    "dT_10W": 10.0
-   },
-   "c12b": {
-    "Cp_pocket": -0.092,
-    "side_ports": 0.03,
-    "V": 12,
-    "Cp_inlet": 0.039,
-    "Cp_rear": 0.034,
-    "Cp_louvres": -0.429,
-    "total": 0.7,
-    "front_inlet": 0.468,
-    "rear_inlet": 0.201,
-    "over_top_to_vent": 0.7,
-    "via_battery_bay": 0.0,
-    "Cp_bay": -0.345,
-    "dT_10W": 14.2
-   }
-  },
-  "ports_slot_3.6mm2_tubesK1.5": {
-   "c09": {
-    "Cp_pocket": 0.098,
-    "side_ports": -0.024,
-    "V": 9,
-    "Cp_inlet": 0.282,
-    "Cp_rear": 0.264,
-    "Cp_louvres": -0.368,
-    "total": 0.576,
-    "front_inlet": 0.416,
-    "rear_inlet": 0.16,
-    "over_top_to_vent": 0.552,
-    "via_battery_bay": 0.0,
-    "Cp_bay": -0.275,
-    "dT_10W": 17.3
-   },
-   "c12": {
-    "Cp_pocket": 0.04,
-    "side_ports": 0.014,
-    "V": 12,
-    "Cp_inlet": 0.164,
-    "Cp_rear": 0.142,
-    "Cp_louvres": -0.295,
-    "total": 0.641,
-    "front_inlet": 0.455,
-    "rear_inlet": 0.171,
-    "over_top_to_vent": 0.641,
-    "via_battery_bay": 0.0,
-    "Cp_bay": -0.225,
-    "dT_10W": 15.5
-   },
-   "c16": {
-    "Cp_pocket": 0.011,
-    "side_ports": 0.035,
-    "V": 16,
-    "Cp_inlet": 0.096,
-    "Cp_rear": 0.075,
-    "Cp_louvres": -0.22,
-    "total": 0.723,
-    "front_inlet": 0.503,
-    "rear_inlet": 0.185,
-    "over_top_to_vent": 0.723,
-    "via_battery_bay": 0.0,
-    "Cp_bay": -0.17,
-    "dT_10W": 13.8
-   },
-   "c26": {
-    "Cp_pocket": -0.003,
-    "side_ports": 0.064,
-    "V": 26,
-    "Cp_inlet": 0.049,
-    "Cp_rear": 0.028,
-    "Cp_louvres": -0.137,
-    "total": 0.926,
-    "front_inlet": 0.64,
-    "rear_inlet": 0.223,
-    "over_top_to_vent": 0.926,
-    "via_battery_bay": 0.0,
-    "Cp_bay": -0.106,
-    "dT_10W": 10.7
-   },
-   "c12b": {
-    "Cp_pocket": -0.079,
-    "side_ports": 0.027,
-    "V": 12,
-    "Cp_inlet": 0.039,
-    "Cp_rear": 0.034,
-    "Cp_louvres": -0.429,
-    "total": 0.657,
-    "front_inlet": 0.445,
-    "rear_inlet": 0.185,
-    "over_top_to_vent": 0.657,
-    "via_battery_bay": 0.0,
-    "Cp_bay": -0.355,
-    "dT_10W": 15.1
-   }
-  },
-  "plug_lost_70mm2_tubesK1.0": {
-   "c09": {
-    "Cp_pocket": -0.008,
-    "side_ports": -0.245,
-    "V": 9,
-    "Cp_inlet": 0.282,
-    "Cp_rear": 0.264,
-    "Cp_louvres": -0.368,
-    "total": 0.756,
-    "front_inlet": 0.522,
-    "rear_inlet": 0.234,
-    "over_top_to_vent": 0.511,
-    "via_battery_bay": 0.0,
-    "Cp_bay": -0.289,
-    "dT_10W": 13.2
-   },
-   "c12": {
-    "Cp_pocket": 0.059,
-    "side_ports": 0.161,
-    "V": 12,
-    "Cp_inlet": 0.164,
-    "Cp_rear": 0.142,
-    "Cp_louvres": -0.295,
-    "total": 0.723,
-    "front_inlet": 0.417,
-    "rear_inlet": 0.144,
-    "over_top_to_vent": 0.723,
-    "via_battery_bay": 0.0,
-    "Cp_bay": -0.206,
-    "dT_10W": 13.8
-   },
-   "c16": {
-    "Cp_pocket": 0.058,
-    "side_ports": 0.481,
-    "V": 16,
-    "Cp_inlet": 0.096,
-    "Cp_rear": 0.075,
-    "Cp_louvres": -0.22,
-    "total": 0.88,
-    "front_inlet": 0.338,
-    "rear_inlet": 0.061,
-    "over_top_to_vent": 0.88,
-    "via_battery_bay": 0.0,
-    "Cp_bay": -0.146,
-    "dT_10W": 11.3
-   },
-   "c26": {
-    "Cp_pocket": 0.039,
-    "side_ports": 1.002,
-    "V": 26,
-    "Cp_inlet": 0.049,
-    "Cp_rear": 0.028,
-    "Cp_louvres": -0.137,
-    "total": 1.186,
-    "front_inlet": 0.284,
-    "rear_inlet": -0.099,
-    "over_top_to_vent": 1.186,
-    "via_battery_bay": 0.0,
-    "Cp_bay": -0.086,
-    "dT_10W": 8.4
-   },
-   "c12b": {
-    "Cp_pocket": -0.038,
-    "side_ports": 0.278,
-    "V": 12,
-    "Cp_inlet": 0.039,
-    "Cp_rear": 0.034,
-    "Cp_louvres": -0.429,
-    "total": 0.766,
-    "front_inlet": 0.359,
-    "rear_inlet": 0.129,
-    "over_top_to_vent": 0.766,
-    "via_battery_bay": 0.0,
-    "Cp_bay": -0.329,
-    "dT_10W": 13.0
+   "F_單根展向(參考)": {
+    "all": {
+     "below10": 27.101851851851848,
+     "below15": 16.444444444444446,
+     "below20": 10.36111111111111,
+     "p10_dB": -20.466948904419322,
+     "median_dB": -5.224091082946193
+    },
+    "away": {
+     "below10": 21.298701298701296,
+     "below15": 20.173160173160174,
+     "below20": 16.883116883116884,
+     "p10_dB": -28.027686281885483,
+     "median_dB": -5.676692231648957
+    }
    }
   }
  },
- "flow_note": "sealed front gap, tube blockage 130 mm2 (OD 4.5) with K 0.5..1.5; side-port Cp from OpenFOAM surfaces at the port (c09 -0.047, c12 0.069, c16 0.106, c26 0.118, c12b 0.24 / -0.074)",
- "clip_pressure_force_N": {
-  "c09": -0.0007,
-  "c12": 0.0004,
-  "c16": 0.0017,
-  "c26": 0.0055
+ "fin_section": {
+  "20": {
+   "A512": 753.8,
+   "A513": 750.2,
+   "I512": 2826.1,
+   "I513": 2795.4,
+   "I_ratio": 0.989
+  },
+  "35": {
+   "A512": 706.1,
+   "A513": 702.6,
+   "I512": 2503.1,
+   "I513": 2474.6,
+   "I_ratio": 0.989
+  },
+  "45": {
+   "A512": 675.0,
+   "A513": 657.8,
+   "I512": 2303.6,
+   "I513": 2226.3,
+   "I_ratio": 0.966
+  },
+  "55": {
+   "A512": 644.3,
+   "A513": 626.8,
+   "I512": 2116.0,
+   "I513": 2036.3,
+   "I_ratio": 0.962
+  },
+  "70": {
+   "A512": 599.2,
+   "A513": 550.8,
+   "I512": 1856.1,
+   "I513": 1587.3,
+   "I_ratio": 0.855
+  },
+  "85": {
+   "A512": 555.3,
+   "A513": 540.3,
+   "I512": 1620.2,
+   "I513": 1554.3,
+   "I_ratio": 0.959
+  },
+  "100": {
+   "A512": 512.4,
+   "A513": 499.0,
+   "I512": 1406.6,
+   "I513": 1360.7,
+   "I_ratio": 0.967
+  },
+  "110": {
+   "A512": 484.4,
+   "A513": 484.4,
+   "I512": 1275.9,
+   "I513": 1275.9,
+   "I_ratio": 1.0
+  }
  },
- "antenna_drag_estimate": {
-  "N_at_16ms": 0.032,
-  "total_drag_N_at_16ms": 2.6,
-  "power_W_at_16ms": 0.52,
-  "assumption": "2 cylinders 3 x 35 mm, Cd 1.0"
+ "fin_stress_rel_v512_root": {
+  "20.0": [
+   1.0,
+   1.011
+  ],
+  "35.0": [
+   0.905,
+   0.916
+  ],
+  "45.0": [
+   0.841,
+   0.871
+  ],
+  "55.0": [
+   0.777,
+   0.807
+  ],
+  "70.0": [
+   0.679,
+   0.794
+  ],
+  "85.0": [
+   0.581,
+   0.605
+  ],
+  "100.0": [
+   0.483,
+   0.499
+  ],
+  "110.0": [
+   0.419,
+   0.419
+  ]
+ },
+ "trim_cfd": {
+  "v5.12 gear": {
+   "rows": [
+    [
+     "c26",
+     1.7,
+     -0.11,
+     25.42
+    ],
+    [
+     "c16",
+     3.93,
+     -2.94,
+     16.82
+    ],
+    [
+     "c12",
+     7.14,
+     -7.08,
+     12.55
+    ],
+    [
+     "c10",
+     10.36,
+     -12.83,
+     10.74
+    ],
+    [
+     "c09",
+     12.84,
+     -19.63,
+     10.67
+    ]
+   ],
+   "min_trim_V": 10.67,
+   "de_at_min": -19.63,
+   "de_at_13_5": -6.16
+  },
+  "v5.13 gear": {
+   "rows": [
+    [
+     "c26",
+     1.7,
+     -0.05,
+     25.36
+    ],
+    [
+     "c16",
+     3.93,
+     -2.79,
+     16.77
+    ],
+    [
+     "c12",
+     7.14,
+     -6.78,
+     12.51
+    ],
+    [
+     "c10",
+     10.36,
+     -12.4,
+     10.71
+    ],
+    [
+     "c09",
+     12.84,
+     -19.14,
+     10.62
+    ]
+   ],
+   "min_trim_V": 10.62,
+   "de_at_min": -19.14,
+   "de_at_13_5": -5.85
+  },
+  "v5.13 nogear": {
+   "rows": [
+    [
+     "c26",
+     1.7,
+     -0.02,
+     24.75
+    ],
+    [
+     "c16",
+     3.93,
+     -2.7,
+     16.36
+    ],
+    [
+     "c12",
+     7.14,
+     -6.63,
+     12.2
+    ],
+    [
+     "c10",
+     10.36,
+     -12.18,
+     10.44
+    ],
+    [
+     "c09",
+     12.84,
+     -18.89,
+     10.36
+    ]
+   ],
+   "min_trim_V": 10.36,
+   "de_at_min": -18.89,
+   "de_at_13_5": -5.4
+  }
  },
  "mass_aero": {
   "gear": {
-   "AUW_g": 1460.9,
+   "AUW_g": 1465.4042892073096,
    "cg": [
-    0.5,
-    -0.84,
-    12.39
+    2.3722591488778084,
+    -2.4108699013357917,
+    12.357793918874608
    ],
-   "SM": 0.0946,
-   "stall_strip": {
-    "V": 8.0,
-    "alpha": 16.62,
-    "de": -20.33
-   },
-   "polar_V_P_W": [
-    [
-     10,
-     28.6
-    ],
-    [
-     12,
-     31.6
-    ],
-    [
-     14,
-     36.1
-    ],
-    [
-     16,
-     41.5
-    ],
-    [
-     18,
-     48.0
-    ]
-   ]
+   "SM": 0.09163439044847199
   },
   "nogear": {
-   "AUW_g": 1396.4,
+   "AUW_g": 1400.9042892073094,
    "cg": [
-    0.52,
-    -1.59,
-    17.04
+    2.481481967511049,
+    -3.2330182218951293,
+    16.99328383620645
    ],
-   "SM": 0.0928,
-   "stall_strip": {
-    "V": 7.75,
-    "alpha": 16.86,
-    "de": -20.31
-   },
-   "polar_V_P_W": [
-    [
-     10,
-     26.2
-    ],
-    [
-     12,
-     28.8
-    ],
-    [
-     14,
-     32.3
-    ],
-    [
-     16,
-     36.3
-    ],
-    [
-     18,
-     41.1
-    ]
-   ]
+   "SM": 0.08968043822461694
   }
  },
- "trim": {
-  "min_trim_speed_m_s": 10.65,
-  "elevon_at_min_trim_deg": -19.5,
-  "elevon_at_13.5ms_deg": "about -6"
- },
- "peel_note": "cover unchanged; bay Cp in every v5.12 case is at or below v5.8 (26 m/s: -0.086..-0.106 vs -0.082), so the v5.8 safety factors remain conservative",
- "nose_cover_peel_v58": {
-  "9 m/s 1g": {
-   "bay_Cp": -0.2,
-   "cover_lift_N": 0.026,
-   "peel_moment_Nmm": 1.9,
-   "SF_N35": 385.8,
-   "SF_N52": 576.2
-  },
-  "12 m/s 1g": {
-   "bay_Cp": -0.172,
-   "cover_lift_N": -0.008,
-   "peel_moment_Nmm": 0.2,
-   "SF_N35": 4550.5,
-   "SF_N52": 6796.1
-  },
-  "16 m/s 1g": {
-   "bay_Cp": -0.132,
-   "cover_lift_N": -0.049,
-   "peel_moment_Nmm": -1.8,
-   "SF_N35": "pressed down",
-   "SF_N52": "pressed down"
-  },
-  "26 m/s 1g": {
-   "bay_Cp": -0.082,
-   "cover_lift_N": -0.135,
-   "peel_moment_Nmm": -4.5,
-   "SF_N35": "pressed down",
-   "SF_N52": "pressed down"
-  },
-  "26 m/s 2g (interp)": {
-   "bay_Cp": -0.082,
-   "cover_lift_N": -0.055,
-   "peel_moment_Nmm": 0.4,
-   "SF_N35": 1941.0,
-   "SF_N52": 2898.8
-  },
-  "26 m/s 2g, louvres blocked (bay Cp 0)": {
-   "bay_Cp": 0.0,
-   "cover_lift_N": 0.183,
-   "peel_moment_Nmm": 15.8,
-   "SF_N35": 47.0,
-   "SF_N52": 70.2
-  }
- },
- "lateral": {
-  "CFD_beta_derivs_per_rad": {
-   "CYb": -0.407,
-   "Clb": -0.064,
-   "Cnb": 0.0882
-  },
-  "spiral_eig_12ms": 0.0501,
-  "spiral_T2_s": 13.8,
-  "dutch_roll": "-0.61 +- 5.87i",
-  "roll": -13.31
- },
- "landing_gear": {
-  "pitch_prop_strike_deg": 11.65,
-  "tipback_deg": 13.7,
-  "nose_load_frac": 0.14,
-  "overturn_deg": 58.46
- },
- "cfd_basis": "outer mold unchanged since v5.0: OpenFOAM cases c09,c10,c12,c16,c26 (half model, 499,891 cells), c09f (802,240 cells), c12b (10 deg sideslip, full span, 1,000,769 cells) apply directly",
- "cable_lengths": {
-  "camera_coax_mm": 140,
-  "camera_coax_path_installed_mm": "about 40",
-  "camera_coax_path_module_in_bay_mm": "about 75",
-  "antenna_inside_length_available_mm": 53,
-  "three_in_one_stock_mm": 100,
-  "three_in_one_route_to_FC_mm": "about 390 (pocket -> front gap groove x -14.5 -> over pack -> rear gap -> signal tunnel -> FC bay)"
- },
- "new_findings": {
-  "elrs_antennas": "RP3-H has 2 x 150 mm IPX T antennas (2.404-2.479 GHz); the model gives the receiver at (0,64,14) in the FC bay and no antenna placement. LOS from the FC bay top (0,64,26): 79 % of directions blocked (geometric; at 2.4 GHz the wavelength is 125 mm).",
-  "pi_wifi": "Pi Zero 2 W has 2.4 GHz 802.11b/g/n WLAN and Bluetooth 4.2 in the same band as ELRS 2.4 GHz; Pi bay y 253..319, receiver y 64.",
-  "coax_stowage": "about 100 mm of the 140 mm camera coax is surplus when the module is installed; stow it beside the tubes in the nose bay (x 6..10, y 431..437)."
- }
+ "to_measure": [
+  "T antenna element dia/length and junction size (designed for <=3.2x66, junction <=10x7x4.4)",
+  "ant_coax_d",
+  "RSSI1/RSSI2 bench comparison after install"
+ ],
+ "open_items_from_v512": [
+  "camera coax ~100 mm stowage",
+  "3-in-1 extension ~390 mm"
+ ]
 }
