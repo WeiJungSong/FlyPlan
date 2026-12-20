@@ -1,4 +1,6 @@
-# X-40 v5.3 ArduPilot Plane baseline (SpeedyBee F405 Wing or Wing Mini, firmware target SpeedyBeeF405WING, Plane 4.7.x)
+# X-40 v5.4 ArduPilot Plane baseline (SpeedyBee F405 Wing or Wing Mini, firmware target SpeedyBeeF405WING, Plane 4.7.x)
+# v5.4: values unchanged from v5.3. Steering pocket restored to y 195..215: the 12 mm arm clears the pocket wall up to
+#   +-38 deg (1.5 mm left at +-30 deg). On the bench set SERVO6_MIN/MAX/TRIM so the wheel stops at +-30 deg or less.
 # Based on v5.2. v5.3 additions:
 #   - High-speed ground-steering derating (STEER2SRV_TCONST, DRTSPD, DRTFCT, DRTMIN) to prevent 10-14 m/s runway weaving
 #   - Maiden-safe raw-voltage failsafe (BATT_FS_VOLTSRC=0, BATT_LOW_VOLT=12.4) until BATT_AMP_PERVLT is wattmeter-calibrated
@@ -34,7 +36,7 @@ STEER2SRV_P,4              # start value; replace with measured full-lock turnin
 STEER2SRV_TCONST,0.5       # v5.3: ArduPilot Plane recommended steering time constant (0.5 s)
 STEER2SRV_DRTSPD,5         # v5.3: begin derating nose-wheel steering authority above 5 m/s
 STEER2SRV_DRTFCT,2.0       # v5.3: reduce steering angle by 2.0 deg per additional m/s above 5 m/s
-STEER2SRV_DRTMIN,300       # v5.3: retain minimum 3.0 deg (300 cdeg) fine trim authority at high takeoff speed
+STEER2SRV_DRTMIN,300       # v5.3: lower limit 300 cdeg of the 4500 full-scale steering output (6.7 % of full throw)
 THR_MAX,90                 # cap max throttle to 90% (~40 A peak) inside 4S1P Molicel P42A 45 A continuous rating
 #
 # ---- airspeed (MS4525DO on I2C) ----

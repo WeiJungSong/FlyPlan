@@ -1,125 +1,351 @@
 {
-  "version": "v5.3",
-  "date": "2026-12-19",
-  "baseline": "v5.2 (x40_rc_airframe_v5_2_parametric.scad)",
-  "v53_improvements_over_v52": [
-    "Enlarged FC bay from 40x55x24 mm to 50x72x25 mm (y=20..92, z=3.5..28.5, 1.4 mm solid floor above main spar) so Taiwan full-size SpeedyBee F405 Wing (52x32x19 mm) + side servo DuPont plugs + XT60/USB-C fit cleanly alongside Wing Mini",
-    "Restored >= 4.0 mm solid top-spine LW-PLA skin bridges between all hatches: avionics front 322->319 (nose-avionics bridge 1.0->4.0 mm), steer front 214->210 (avionics-steer bridge 0.0->4.0 mm)",
-    "Upgraded VTX exhaust from bottom-rear high-Cp slot (2.0 mm wall to battery, 0.29 g/s, dT +34.3C) to dual side-upper low-Cp flank exhaust ducts (10x6 mm each, total 120 mm2, 5.0 mm clear of battery bay, ~0.60 g/s, dT +16.7C at 10 W)",
-    "Restored zero-interference front retention on cover_nose via a horizontal 2.0 mm carbon dowel pin at (0, 470..476, z=29.0) with 2.4 mm mating socket in solid nose cap (>10x peel SF at 26 m/s, zero interference)",
-    "Added ArduPilot high-speed ground-steering derating (STEER2SRV_TCONST=0.5, STEER2SRV_DRTSPD=5, STEER2SRV_DRTFCT=2.0, STEER2SRV_DRTMIN=300), maiden-safe BATT_FS_VOLTSRC=0 + BATT_LOW_VOLT=12.4 (switch to 1 + 12.8 on Flight 2), fixed APC 7x4E motor_stack note & Motor Brake ON guidance",
-    "Cleaned up SCAD module naming (full_airframe_v5_3) and corrected nose magnet count documentation (3 pairs / 6 magnets + front 2 mm carbon dowel pin)"
+ "version": "5.4",
+ "date": "2026-12-19",
+ "base": "v5.3 (Drive) with fixes Q,R,S,T,U",
+ "changes": {
+  "Q": "nose cover 2 mm carbon pin, boss and socket removed (not installable: 0.3 mm fore/aft play vs ~6 mm engagement slide; tilted entry hits camera seat 109-154 mm3; seated boss overlapped camera seat 11.1 mm3)",
+  "R": "steering arm pocket y 195..215 restored (v5.3 195..210 limited 12 mm arm to +-12 deg; now contact at 38.7 deg, 1.5 mm clearance at 30 deg)",
+  "S": "VTX pocket 37 mm wide for z -2..10 (module side gaps 0.75 -> 1.75 mm), tray-locating width 35 mm kept below z -2",
+  "T": "v5.2 rear-bottom outlet 18x4 mm at y 413..417 restored in parallel with flank ducts (2.0 mm wall to battery bay)",
+  "U": "nose cover front lip trimmed where skin overhangs it (9.05 mm3) so the cover lifts straight off; pre-existing since v5.0"
+ },
+ "geometry_checks": {
+  "watertight": true,
+  "bodies": 6,
+  "covers_vs_airframe_mm3": {
+   "cover_nose": 0.03,
+   "cover_fc": 0.01,
+   "cover_avionics": 0.02,
+   "cover_steer": 0.01
+  },
+  "cover_gaps_mm": [
+   4.6,
+   4.6
   ],
-  "top_spine_bridges": {
-    "nose_to_avionics": {
-      "ledge_bridge_mm": 4.0,
-      "opening_gap_mm": 10.0
-    },
-    "avionics_to_steer": {
-      "ledge_bridge_mm": 4.0,
-      "opening_gap_mm": 10.0
-    },
-    "steer_to_fc": {
-      "ledge_bridge_mm": 50.0,
-      "opening_gap_mm": 56.0
-    }
+  "cover_nose_vs_camera_seat_mm3": 0.0,
+  "nose_cover_lift_mm3": {
+   "0.1": 0.032,
+   "0.5": 0.032,
+   "1": 0.0,
+   "2": 0.0,
+   "5": 0.0,
+   "40": 0.0
   },
-  "vtx_thermal_10W_30C_ambient": {
-    "v52_bottom_to_bottom": {
-      "12_m_s": {
-        "mdot_g_s": 0.29,
-        "dT_C": 34.3,
-        "heatsink_C": 79.3
-      },
-      "16_m_s": {
-        "mdot_g_s": 0.32,
-        "dT_C": 31.1,
-        "heatsink_C": 76.1
-      }
-    },
-    "v53_bottom_in_side_upper_out": {
-      "12_m_s": {
-        "mdot_g_s": 0.6,
-        "dT_C": 16.7,
-        "heatsink_C": 61.7
-      },
-      "16_m_s": {
-        "mdot_g_s": 0.58,
-        "dT_C": 17.2,
-        "heatsink_C": 62.2
-      }
-    }
+  "nose_cover_lift_v5.2_v5.3_cover_mm3": {
+   "0.5": 3.22,
+   "2": 3.11,
+   "5": 0.0
   },
-  "mass_and_cg_taiwan_parts": {
-    "AUW_g": 1451.2,
-    "cg_y_mm": -3.65,
-    "SM_pct": 8.94,
-    "ballast_g": 0.0
+  "other_covers_lift": "cover_fc/avionics/steer up 0 mm3; esc_R, servo up 0; elevon_servo down 0",
+  "skin_opened_by_trim": "4 of 786 skin samples (0.5 %) at y 470..472, x +-2.7..4.3 next to the camera aperture",
+  "vtx_path_mm3": 0.0,
+  "vtx_module_mm3": 0.0,
+  "battery_366_370_374_mm3": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "tray_vs_airframe_mm3": 0.0,
+  "module_vs_tray_mm3": 0.0,
+  "geometry_diff_vs_v53": {
+   "removed": [
+    [
+     2500.0,
+     [
+      -7.0,
+      210.0,
+      2.0
+     ],
+     [
+      18.0,
+      215.0,
+      22.0
+     ]
+    ],
+    [
+     1851.4,
+     [
+      -9.0,
+      413.0,
+      -33.6
+     ],
+     [
+      9.0,
+      417.0,
+      -6.0
+     ]
+    ],
+    [
+     382.7,
+     [
+      -18.5,
+      411.0,
+      -2.0
+     ],
+     [
+      -17.5,
+      448.0,
+      10.0
+     ]
+    ],
+    [
+     382.7,
+     [
+      17.5,
+      411.0,
+      -2.0
+     ],
+     [
+      18.5,
+      448.0,
+      10.0
+     ]
+    ]
+   ],
+   "added": [
+    [
+     28.7,
+     [
+      -1.2,
+      470.0,
+      27.8
+     ],
+     [
+      1.2,
+      476.5,
+      30.2
+     ]
+    ]
+   ]
   },
-  "nose_cover_retention": {
-    "magnets": "3 pairs (6x 5x1.5 mm at y=335, 360, 405)",
-    "front_pin": "2.0 mm carbon dowel pin at (0, 470..476, z=29.0) into 2.4 mm nose socket",
-    "peel_sf_26_m_s": "> 10.0x"
+  "walls_mm": {
+   "widened_pocket_to_skin_min": 1.87,
+   "same_corner_v53": 2.81,
+   "outlet_to_battery_bay": 2.0,
+   "steer_pocket_to_GPS_bay": 5.0,
+   "steer_pocket_to_signal_tunnel": 5.0
   },
-  "interference_audit": {
-    "all_clear": true,
-    "pairs": {
-      "vtx_pocket__vs__pitot_bore": {
-        "overlap": false,
-        "min_gap_mm": 4.0
-      },
-      "vtx_pocket__vs__pitot_tube_slot": {
-        "overlap": false,
-        "min_gap_mm": 3.0
-      },
-      "vtx_side_exhaust__vs__batt_bay": {
-        "overlap": false,
-        "min_gap_mm": 5.0
-      },
-      "vtx_side_exhaust__vs__pitot_tube_slot": {
-        "overlap": false,
-        "min_gap_mm": 28.41
-      },
-      "batt_bay__vs__pi_ubec_bay": {
-        "overlap": false,
-        "min_gap_mm": 10.0
-      },
-      "pi_ubec_bay__vs__gps_bay": {
-        "overlap": false,
-        "min_gap_mm": 1.0
-      },
-      "nose_steer_arm__vs__signal_tunnel": {
-        "overlap": false,
-        "min_gap_mm": 5.0
-      },
-      "nose_steer_arm__vs__gps_bay": {
-        "overlap": false,
-        "min_gap_mm": 10.0
-      },
-      "nose_steer_arm__vs__power_tunnel_mid": {
-        "overlap": false,
-        "min_gap_mm": 10.0
-      },
-      "steer_servo_bay__vs__signal_tunnel": {
-        "overlap": false,
-        "min_gap_mm": 17.5
-      },
-      "steer_servo_bay__vs__power_tunnel_mid": {
-        "overlap": false,
-        "min_gap_mm": 10.0
-      },
-      "steer_servo_bay__vs__fc_bay": {
-        "overlap": false,
-        "min_gap_mm": 58.0
-      },
-      "fc_bay__vs__main_spar": {
-        "overlap": false,
-        "min_gap_mm": 1.4
-      },
-      "signal_tunnel__vs__power_tunnel_mid": {
-        "overlap": false,
-        "min_gap_mm": 22.85
-      }
-    }
+  "magnets": "11 positions audited in v5.3 geometry (unchanged in v5.4): pocket empty, 0.6/0.9 mm walls and 0.6 mm floor 100 %",
+  "segments_rendered": [
+   "C1",
+   "C2",
+   "C3"
+  ],
+  "segments_identical_to_v52": "all others (diff vs v5.2 confined to |x|<=40)"
+ },
+ "vtx_cooling": {
+  "method": "lumped K=2.5 on 72 mm2 inlet + laminar parallel-plate gap friction, pressure from v5.3's own figures",
+  "flank_path_g_s": {
+   "v5.3_gaps": {
+    "12": 0.478,
+    "16": 0.458
+   },
+   "v5.4_gaps": {
+    "12": 0.554,
+    "16": 0.534
+   }
+  },
+  "rear_outlet_path_g_s_v52_basis": {
+   "12": 0.29,
+   "16": 0.32
+  },
+  "note": "flank exits sit on the swept leading edge (x~30, z 0..6, LE at y 419 for x=31); their Cp is not computable with this pipeline. v5.3 figures imply ~70 Pa at both 12 and 16 m/s."
+ },
+ "nose_peel_magnets_only": {
+  "method": "NeuralFoil centreline upper Cp, width 59.4 mm, hinge at rear edge y 326.3, 3 positions per side y 335/360/405",
+  "N35_3.06N": {
+   "22m/s_1g": 5.65,
+   "26m/s_1g": 4.69,
+   "26m/s_2g": 3.32
+  },
+  "N52_4.57N": {
+   "22m/s_1g": 8.44,
+   "26m/s_1g": 7.0,
+   "26m/s_2g": 4.97
+  },
+  "magnet_count": 12
+ },
+ "steering": {
+  "arm_radius_mm": 12,
+  "contact_deg_v53": 12.0,
+  "contact_deg_v54": 38.7,
+  "clearance_at_30deg_mm": 1.5
+ },
+ "mass_aero": {
+  "gear": {
+   "AUW_g": 1452.8,
+   "cg": [
+    0.5,
+    -3.74,
+    12.3
+   ],
+   "SM": 0.0891,
+   "NP_y": -50.8,
+   "stall": {
+    "V": 7.75,
+    "alpha": 17.38,
+    "de": -20.29
+   },
+   "polar_V_D_P": [
+    [
+     10,
+     2.866,
+     28.7
+    ],
+    [
+     12,
+     2.659,
+     31.9
+    ],
+    [
+     14,
+     2.606,
+     36.5
+    ],
+    [
+     16,
+     2.615,
+     41.8
+    ],
+    [
+     18,
+     2.681,
+     48.3
+    ]
+   ],
+   "trim_de": [
+    [
+     8,
+     -18.8
+    ],
+    [
+     9,
+     -14.0
+    ],
+    [
+     10,
+     -10.6
+    ],
+    [
+     11,
+     -8.1
+    ],
+    [
+     12,
+     -6.2
+    ],
+    [
+     14,
+     -3.5
+    ],
+    [
+     16,
+     -1.8
+    ],
+    [
+     18,
+     -0.6
+    ],
+    [
+     20,
+     0.3
+    ]
+   ],
+   "roll_rate_deg_s_12ms_15deg": 169.1
+  },
+  "nogear": {
+   "AUW_g": 1388.3,
+   "cg": [
+    0.52,
+    -4.66,
+    16.98
+   ],
+   "SM": 0.087,
+   "NP_y": -50.59,
+   "stall": {
+    "V": 7.5,
+    "alpha": 17.64,
+    "de": -20.19
+   },
+   "polar_V_D_P": [
+    [
+     10,
+     2.634,
+     26.3
+    ],
+    [
+     12,
+     2.425,
+     29.1
+    ],
+    [
+     14,
+     2.334,
+     32.7
+    ],
+    [
+     16,
+     2.29,
+     36.6
+    ],
+    [
+     18,
+     2.296,
+     41.3
+    ]
+   ],
+   "trim_de": [
+    [
+     8,
+     -17.3
+    ],
+    [
+     9,
+     -12.8
+    ],
+    [
+     10,
+     -9.6
+    ],
+    [
+     11,
+     -7.3
+    ],
+    [
+     12,
+     -5.5
+    ],
+    [
+     14,
+     -3.0
+    ],
+    [
+     16,
+     -1.4
+    ],
+    [
+     18,
+     -0.3
+    ],
+    [
+     20,
+     0.5
+    ]
+   ],
+   "roll_rate_deg_s_12ms_15deg": 169.2
   }
+ },
+ "landing_gear": {
+  "pitch_prop_strike_deg": 11.65,
+  "pitch_body_strike_deg": 14.95,
+  "tipback_deg": 13.71,
+  "nose_load_frac": 0.14,
+  "overturn_deg": 58.36,
+  "roll_to_tip_deg": 11.33
+ },
+ "params": {
+  "changes_vs_v53": "none (header notes only)",
+  "STEER2SRV_DRTMIN": "300 cdeg of 4500 full scale; derate limit = 4500-(V-5)*2*100, 3500 at 10 m/s, floor at ~26 m/s",
+  "bench": "set SERVO6 limits so the wheel stops at <= +-30 deg"
+ }
 }
