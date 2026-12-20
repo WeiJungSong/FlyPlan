@@ -1,4 +1,12 @@
-# X-40 v5.13 ArduPilot Plane baseline (SpeedyBee F405 Wing or Wing Mini, firmware target SpeedyBeeF405WING, Plane 4.7.x)
+# X-40 v5.14 ArduPilot Plane baseline (SpeedyBee F405 Wing or Wing Mini, firmware target SpeedyBeeF405WING, Plane 4.7.x)
+# v5.14 changes over v5.13:
+#   BH. Added RSSI_TYPE,3 (ReceiverProtocol) so CRSF/ELRS RSSI dBm and LQ populate OSD & logs (required for RSSI1/RSSI2 bench check).
+#   Hardware/ops notes:
+#     - ELRS RX (RP3-H): enable Dynamic Telemetry Power and cap telemetry at 25-50 mW to prevent 100 mW PA heat from softening sealed LW-PLA pocket.
+#     - TX antenna: keep vertical in flight (horizontal TX increases RF model below10 from 1.7% to 24.6%).
+#     - CRSF cable (551 mm): use 28 AWG twisted pairs (TX/GND + RX/5V) or 4-core shielded cable (shield grounded at FC end only); bench-check LQ/RSNR at full throttle.
+#     - Pi Zero 2 W: with wifi/bt disabled via config.txt overlays, enable USB OTG Ethernet (g_ether) for field SSH/log download.
+# v5.13 baseline notes:
 # v5.13: no parameter value changes over v5.12. ELRS receiver moved to the right wing (rx pocket at x 330..376, y -252..-226);
 #   CRSF stays on UART1 (SERIAL1_PROTOCOL 23, RC_OPTIONS bit 13 = 420k). Cable route right wing -> elevon servo tunnel ->
 #   rudder servo bay -> centre tunnel -> FC, centre-line length 551 mm.
@@ -109,6 +117,7 @@ FS_LONG_ACTN,1             # RTL (the parameter default is 0 = continue in AUTO)
 FS_LONG_TIMEOUT,5
 FS_GCS_ENABL,0             # loss of the video / MAVLink link must not change the flight mode
 RC_OPTIONS,8194            # bit 1 ignore MAVLink RC overrides + bit 13 ELRS 420k baud
+RSSI_TYPE,3                # v5.14 BH: ReceiverProtocol (CRSF/ELRS RSSI & LQ for OSD/telemetry/logs)
 RC_OVERRIDE_TIME,0
 RC11_OPTION,46             # RC override enable switch: keep CH11 fixed LOW in EdgeTX
 RC5_OPTION,153             # arm / disarm switch

@@ -153,6 +153,13 @@
 //   BB. CRSF wire channel d 5 from the pocket front wall (x 340) into the right elevon servo tunnel
 //       (tunnel -> rudder servo bay -> centre tunnel -> FC bay).
 //   BC. Part selectors M2_L and fin_L (left parts without the receiver features).
+// v5.14 changes over v5.13 (real-mesh verified assembly & RF/EMI fixes):
+//   BD. rx_pocket layout reversed: RP3-H sits outboard (x 347..375, y -251..-227), inboard x 330..346 is dedicated
+//       wiring/plug bay so ANT1 (x 338, y -252), ANT2 (x 343, y -252), and CRSF (x 338, y -226) never collide with the RX case.
+//   BE. ANT1 closed curved Ø3.2 mm hole (53.5 deg elbow) replaced by an open wing-top coax groove (1.8 mm wide) from
+//       fin root (319.1, -279.4) to (338, -251) diving 4.0 mm under cover_rx rear ledge: zero IPEX1 threading, -1.3 mm shorter coax.
+//   BF. CRSF channel enlarged from d 5.0 to d 6.8 mm (at x 338) so a 6.0 mm JST-GH 4-pin plug passes without de-pinning.
+//   BG. rudder_cuts root relief extended aft (+12 mm vs +4 mm) to eliminate the 0.0055 mm3 trailing-edge sliver on fin_R/fin_L.
 //   5. Tricycle landing gear, removable: 3 mm music-wire mains in L-grooves
 //      under flush clamps (3 x M3 heat-set inserts each) at y = -46, wheel
 //      55 mm at x = +-106.5; steerable 3 mm Ti-6Al-4V/316L nose leg in 4 mm brass
@@ -468,7 +475,7 @@ module hatch_cuts() {
 
 
 // v5.6 AC: airframe skin around the nose cover front lip (v5.4 U swept trim: only the lip under the overhang is cut)
-module nose_overhang() { render() intersection() { full_airframe_v5_13(); translate([-8, 464, 24]) cube([16, 12, 16]); } }   // v5.8 AJ
+module nose_overhang() { render() intersection() { full_airframe_v5_14(); translate([-8, 464, 24]) cube([16, 12, 16]); } }   // v5.8 AJ
 
 module cover(name) {
     for (h = HATCHES) if (h[6] == name)
@@ -704,8 +711,8 @@ module rudder_cuts() {
     for (s = [-1,1]) {
         hull() { translate(root_hinge(s)) cube([16, rudder_gap, 1.5], center = true);
                  translate(tip_hinge(s))  cube([16, rudder_gap, 1.5], center = true); }
-        translate([s*fin_x, fin_y_le - fin_c_root*(1 - rudder_frac/2), fin_z0 + 12])
-            cube([16, fin_c_root*rudder_frac + 4, 1.5], center = true);
+        translate([s*fin_x, fin_y_le - fin_c_root*(1 - rudder_frac/2) - 4, fin_z0 + 12])
+            cube([16, fin_c_root*rudder_frac + 12, 1.5], center = true); // v5.14 BG: shifted aft -4 mm so forward edge is unchanged, TE sliver eliminated
     }
 }
 module rudder_region(s) {   // forward face lies exactly on the hinge-slot center line
@@ -807,12 +814,12 @@ module battery_spacer_rear() {
 ANT1_EL = [[[321.332, -335.500, 44.474], [327.273, -335.500, 43.639]], [[321.749, -335.500, 47.445], [327.691, -335.500, 46.610]], [[322.167, -335.500, 50.415], [328.108, -335.500, 49.580]], [[322.584, -335.500, 53.386], [328.526, -335.500, 52.551]], [[323.002, -335.500, 56.357], [328.943, -335.500, 55.522]], [[323.419, -335.500, 59.328], [329.361, -335.500, 58.493]], [[323.837, -335.500, 62.299], [329.778, -335.500, 61.464]], [[324.254, -335.500, 65.269], [330.196, -335.500, 64.434]], [[324.672, -335.500, 68.240], [330.614, -335.500, 67.405]], [[325.089, -335.500, 71.211], [331.031, -335.500, 70.376]], [[325.507, -335.500, 74.182], [331.449, -335.500, 73.347]], [[325.924, -335.500, 77.153], [331.866, -335.500, 76.318]], [[326.342, -335.500, 80.123], [332.284, -335.500, 79.288]], [[326.760, -335.500, 83.094], [332.701, -335.500, 82.259]], [[327.177, -335.500, 86.065], [333.119, -335.500, 85.230]], [[327.595, -335.500, 89.036], [333.536, -335.500, 88.201]], [[328.012, -335.500, 92.007], [333.954, -335.500, 91.172]], [[328.430, -335.500, 94.977], [334.371, -335.500, 94.142]], [[328.847, -335.500, 97.948], [334.789, -335.500, 97.113]], [[329.265, -335.500, 100.919], [335.206, -335.500, 100.084]], [[329.682, -335.500, 103.890], [335.624, -335.500, 103.055]], [[330.100, -335.500, 106.861], [336.041, -335.500, 106.026]], [[330.517, -335.500, 109.831], [336.459, -335.500, 108.996]]];
 ANT1_COAX = [[[327.475, -330.500, 76.935], [331.436, -330.500, 76.378]], [[327.500, -329.666, 76.931], [331.461, -329.666, 76.375]], [[327.524, -328.832, 76.928], [331.486, -328.832, 76.371]], [[327.549, -327.998, 76.924], [331.510, -327.998, 76.368]], [[327.574, -327.165, 76.921], [331.535, -327.165, 76.364]], [[327.598, -326.331, 76.917], [331.559, -326.331, 76.361]], [[327.623, -325.497, 76.914], [331.584, -325.497, 76.357]], [[327.627, -324.663, 76.913], [331.588, -324.663, 76.357]], [[327.581, -323.829, 76.920], [331.542, -323.829, 76.363]], [[327.196, -321.252, 74.505], [331.157, -321.252, 73.949]], [[326.864, -318.854, 72.532], [330.825, -318.854, 71.976]], [[326.587, -316.634, 71.000], [330.548, -316.634, 70.444]], [[326.364, -314.593, 69.910], [330.325, -314.593, 69.353]], [[326.195, -312.732, 69.260], [330.156, -312.732, 68.704]], [[326.080, -311.049, 69.052], [330.041, -311.049, 68.495]], [[325.816, -309.854, 67.070], [329.777, -309.854, 66.513]], [[325.141, -306.812, 62.023], [329.102, -306.812, 61.467]], [[324.467, -303.769, 56.977], [328.428, -303.769, 56.421]], [[323.793, -300.727, 51.931], [327.754, -300.727, 51.374]], [[323.119, -297.685, 46.885], [327.080, -297.685, 46.328]], [[322.445, -294.643, 41.839], [326.406, -294.643, 41.282]], [[321.770, -291.601, 36.793], [325.731, -291.601, 36.236]], [[321.096, -288.559, 31.746], [325.057, -288.559, 31.190]], [[320.422, -285.517, 26.700], [324.383, -285.517, 26.143]], [[319.748, -282.475, 21.654], [323.709, -282.475, 21.097]], [[319.074, -279.432, 16.608], [323.035, -279.432, 16.051]]];
 ANT2_EL = [[[337.000, -275.000, 13.239], [337.000, -275.000, 19.239]], [[340.000, -275.000, 13.239], [340.000, -275.000, 19.239]], [[343.000, -275.000, 13.239], [343.000, -275.000, 19.239]], [[346.000, -275.000, 13.239], [346.000, -275.000, 19.239]], [[349.000, -275.000, 13.239], [349.000, -275.000, 19.239]], [[352.000, -275.000, 13.239], [352.000, -275.000, 19.239]], [[355.000, -275.000, 13.239], [355.000, -275.000, 19.239]], [[358.000, -275.000, 13.239], [358.000, -275.000, 19.239]], [[361.000, -275.000, 13.239], [361.000, -275.000, 19.239]], [[364.000, -275.000, 13.239], [364.000, -275.000, 19.239]], [[367.000, -275.000, 13.239], [367.000, -275.000, 19.239]], [[370.000, -275.000, 13.239], [370.000, -275.000, 19.239]], [[373.000, -275.000, 13.239], [373.000, -275.000, 19.239]], [[376.000, -275.000, 13.239], [376.000, -275.000, 19.239]], [[379.000, -275.000, 13.239], [379.000, -275.000, 19.239]], [[382.000, -275.000, 13.239], [382.000, -275.000, 19.239]], [[385.000, -275.000, 13.239], [385.000, -275.000, 19.239]], [[388.000, -275.000, 13.239], [388.000, -275.000, 19.239]], [[391.000, -275.000, 13.239], [391.000, -275.000, 19.239]], [[394.000, -275.000, 13.239], [394.000, -275.000, 19.239]], [[397.000, -275.000, 13.239], [397.000, -275.000, 19.239]], [[400.000, -275.000, 13.239], [400.000, -275.000, 19.239]], [[403.000, -275.000, 13.239], [403.000, -275.000, 19.239]]];
-ANT2_COAX = [[[370.000, -271.000, 14.782], [370.000, -271.000, 18.782]], [[370.000, -268.000, 15.067], [370.000, -268.000, 19.067]], [[370.000, -265.000, 15.352], [370.000, -265.000, 19.352]], [[370.000, -262.000, 15.637], [370.000, -262.000, 19.637]], [[370.000, -259.000, 15.919], [370.000, -259.000, 19.919]], [[370.000, -256.500, 13.555], [370.000, -256.500, 20.155]], [[370.000, -254.000, 13.790], [370.000, -254.000, 20.390]], [[370.000, -251.000, 14.072], [370.000, -251.000, 20.672]]];
-ANT1_HOLE = [[319.074, -279.432, 16.608], [319.600, -279.000, 11.200], [321.400, -276.000, 9.200], [324.500, -270.000, 8.300], [333.000, -251.000, 8.000]];
+ANT2_COAX = [[[370.0, -271.0, 14.181], [370.0, -271.0, 18.281]], [[370.0, -267.0, 14.561], [370.0, -267.0, 18.661]], [[363.0, -264.0, 14.873], [363.0, -264.0, 18.973]], [[355.0, -261.0, 15.205], [355.0, -261.0, 19.305]], [[347.0, -258.5, 15.490], [347.0, -258.5, 19.590]], [[343.0, -256.5, 13.323], [343.0, -256.5, 19.823]], [[343.0, -254.0, 13.568], [343.0, -254.0, 20.068]], [[343.0, -251.0, 13.861], [343.0, -251.0, 20.361]]]; // v5.14 BD: routed into inboard wiring bay (x 343)
+ANT1_WING_COAX = [[[319.074, -279.432, 13.720], [319.074, -279.432, 17.820]], [[321.778, -276.156, 14.023], [321.778, -276.156, 18.123]], [[324.481, -272.880, 14.322], [324.481, -272.880, 18.422]], [[327.185, -269.604, 14.620], [327.185, -269.604, 18.720]], [[329.889, -266.328, 14.915], [329.889, -266.328, 19.015]], [[332.593, -263.052, 15.204], [332.593, -263.052, 19.304]], [[335.296, -259.776, 15.496], [335.296, -259.776, 19.596]], [[338.000, -256.500, 13.392], [338.000, -256.500, 19.892]], [[338.000, -254.000, 13.638], [338.000, -254.000, 20.138]], [[338.000, -251.000, 13.931], [338.000, -251.000, 20.431]]]; // v5.14 BE: open wing-top coax groove (replaces closed 3.2 mm elbow hole)
 ANT1_J = [328.318, -335.500, 76.816];  ANT1_N = [0.99027, 0, -0.13917];  ANT1_E1 = [0.13917, 0, 0.99027];
 ANT2_J = [370.000, -275.000, 15.402];
 rx_pocket = [330, -252, 4, 46, 26, 10];   // v5.13 AY: x0, y0, z0, dx, dy, dz
-ant_el_bore = 3.8;  ant_coax_bore = 1.8;  ant_hole_d = 3.2;  crsf_d = 5;
+ant_el_bore = 3.8;  ant_coax_bore = 1.8;  crsf_d = 6.8;  // v5.14 BF: 6.8 mm clears JST-GH 4-pin plug without de-pinning
 module groove_chain(P, d) {   // open groove: each entry = [inner centre, point outside the skin]
     for (i = [0 : len(P) - 2]) hull() for (q = [P[i][0], P[i][1], P[i+1][0], P[i+1][1]]) translate(q) sphere(d = d, $fn = 16);
 }
@@ -823,13 +830,13 @@ module rx_features() {   // v5.13 AY..BB (right side only)
     // ANT1 T-junction pocket: 10 mm along the element, 7 mm along the chord, 4.6 mm deep from the fin face
     multmatrix([[ANT1_E1[0], 0, ANT1_N[0], ANT1_J[0]], [0, 1, 0, ANT1_J[1]], [ANT1_E1[2], 0, ANT1_N[2], ANT1_J[2]], [0, 0, 0, 1]])
         translate([-5, -3.5, -4.6]) cube([10, 7, 7.6]);
-    for (i = [0 : len(ANT1_HOLE) - 2]) hull() { translate(ANT1_HOLE[i]) sphere(d = ant_hole_d, $fn = 16); translate(ANT1_HOLE[i+1]) sphere(d = ant_hole_d, $fn = 16); }
+    groove_chain(ANT1_WING_COAX, ant_coax_bore);   // v5.14 BE: open wing-top coax groove into inboard wiring bay
     groove_chain(ANT2_EL, ant_el_bore);
     groove_chain(ANT2_COAX, ant_coax_bore);
     translate(ANT2_J + [-5, -3.5, -4.6]) cube([10, 7, 7.6]);                     // ANT2 T-junction pocket
-    hull() { translate([340, -227, 8]) sphere(d = crsf_d, $fn = 16); translate([340, -208.3, 7.8]) sphere(d = crsf_d, $fn = 16); }   // BB
+    hull() { translate([338, -227, 8.2]) sphere(d = crsf_d, $fn = 16); translate([338, -208.3, 8.0]) sphere(d = crsf_d, $fn = 16); }   // v5.14 BD+BF
 }
-module full_airframe_v5_13() {
+module full_airframe_v5_14() {
     difference() {
         outer();
         if (include_bays) { bays(); hatch_cuts(); magnet_pockets_airframe(); rx_features(); }
@@ -839,7 +846,7 @@ module full_airframe_v5_13() {
 }
 module body_core() {   // airframe minus control surfaces and fin skins
     difference() {
-        full_airframe_v5_13();
+        full_airframe_v5_14();
         for (s = [-1,1]) { elevon_region(s); rudder_region(s); fin_skin_region(s); }
     }
 }
@@ -885,12 +892,12 @@ CELLS = [
 module cell(c) { translate([c[1], c[3], -300]) cube([c[2] - c[1], c[4] - c[3], 600]); }
 
 
-if (part == "all") full_airframe_v5_13();
+if (part == "all") full_airframe_v5_14();
 else if (part == "outer") outer();
 else if (part == "main_body") main_body();
-else if (part == "elevon_R") intersection() { full_airframe_v5_13(); elevon_region(1); }
-else if (part == "rudder_R") intersection() { full_airframe_v5_13(); rudder_region(1); }
-else if (part == "fin_R")    intersection() { full_airframe_v5_13(); fin_skin_region(1); }
+else if (part == "elevon_R") intersection() { full_airframe_v5_14(); elevon_region(1); }
+else if (part == "rudder_R") intersection() { full_airframe_v5_14(); rudder_region(1); }
+else if (part == "fin_R")    intersection() { full_airframe_v5_14(); fin_skin_region(1); }
 else if (part == "cover_nose")           difference() {   // v5.6 AC: lip trimmed where the skin overhangs it (v5.4 U)
     cover("nose");
     for (dz = [0 : 0.2 : 6]) translate([0, 0, -dz]) nose_overhang();
@@ -902,7 +909,7 @@ else if (part == "cover_servo")          cover("servo");
 else if (part == "cover_elevon_servo_R") cover("elevon_servo_R");
 else if (part == "cover_steer")          cover("steer");
 else if (part == "cover_rx")             cover("rx");
-else if (part == "fin_L")    intersection() { full_airframe_v5_13(); fin_skin_region(-1); }
+else if (part == "fin_L")    intersection() { full_airframe_v5_14(); fin_skin_region(-1); }
 else if (part == "M2_L")     intersection() { body_core(); translate([-500, -700, -300]) cube([210, 520, 600]); }
 else if (part == "vtx_heat_shield_tray") vtx_heat_shield_tray();
 else if (part == "airspeed_mount")       airspeed_mount();
