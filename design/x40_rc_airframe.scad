@@ -1,29 +1,32 @@
 // ============================================================================
-// X-40 RC Airframe - v4.7 (verified fixes on top of v4.6)
+// X-40 RC Airframe - v5.0 (electronics integration + tricycle landing gear)
 // Parametric OpenSCAD source.  Coordinates: X = span (right +),
 // Y = forward (nose tip at +516.8), Z = up.  Units: mm.
 // ----------------------------------------------------------------------------
-// Based on x40_rc_airframe_v4_6_parametric.scad. Aerodynamic outer mold unchanged.
-// Kept from v4.6 (checked and confirmed): 5 x 1.5 mm magnets on 7 mm ledges,
-// cover_t 2.5 mm, C1..C5 split at 298/78/-142/-362 + rudder servo at y = -120,
-// aft spar 1100 mm (x = +-550, 3.6 mm min wall), M3 heat-set insert holes,
-// printable motor firewall disc.
-// v4.7 changes:
-//   1. The part selector called full_airframe_v4_4(), which v4.6 had renamed,
-//      so part = "all", "elevon_R", "rudder_R", "fin_R" rendered nothing.
-//      Module renamed full_airframe_v4_7() and every call updated.
-//   2. Front tongue tabs removed. In v4.6 each receiver slot started 2 mm
-//      ahead of the hatch opening (5 of 6 were sealed voids), the tab overlapped
-//      1.5 mm of airframe (44.5 mm3 per top cover), and the servo-hatch slot cut
-//      into the front magnet pocket. The 5 x 1.5 mm magnets carry the load alone.
-//   3. Rudder Bowden channels: smooth curve (65 points, min bend radius 66.9 mm,
-//      max 5.2 deg between 6 mm samples) in a 3.8 mm bore for the 3.2 mm tube.
-//      v4.6 used 7 straight segments with 23.6 / 26.9 deg sharp corners in a
-//      3.2 mm (= tube OD) bore. Starts at servo-horn height (z 17) heading aft,
-//      exits the top skin at (+-297, -326) aimed at the rudder horn (+-305, -368, 26).
-//   4. Motor firewall sits on the full nacelle face; the face moved 2 mm
-//      forward (y = -411) so the prop plane stays at -445. v4.6's 30 mm recess
-//      in the 32 mm face left a 1.0 mm rim.
+// Based on v4.7. Wing, fins, elevons, rudders, spars, magnets and print split unchanged.
+// Electronics baseline: integration report rank 1 (Plan C): DJI O4 Air Unit Pro,
+// SpeedyBee F405 Wing Mini (ArduPilot target SpeedyBeeF405WING), 2 x 35A no-BEC
+// ESC, 4S1P Molicel P42A 21700, SunnySky X2212 + 7x4 folding props, EMAX ES08MA II.
+// grok_v1 items: Pi Zero 2 W as companion computer only, on its own 5 V 3 A UBEC
+// fed from the battery (not the FC 5 V rail); control / video / RC links separate.
+// v5.0 changes:
+//   1. Battery bay 46 x 82 x 46 (y 329..411) for a 4S1P 21700 2 x 2 pack (74 mm).
+//   2. Nose: O4 Air Unit Pro transmission module in a pocket ahead of the
+//      battery (y 411..448, slides in from the battery bay) with bottom inlet /
+//      outlet cooling slots; camera module tilted up 15 deg under a 2.5 mm camera
+//      blister that is part of the nose hatch cover, conical lens window, printable
+//      camera seat; MS4525DO on the nose hatch floor (y 415..437); 6 mm pitot tube
+//      on the centre line through the nose tip (printed side boom removed).
+//   3. Avionics hatch y 220..322: GPS at the rear (114 mm from the VTX), Pi Zero
+//      2 W + UBEC at the front. Battery power tunnel to the FC/PDB moved to x = 14,
+//      z = -13 (27 mm below the GPS).
+//   4. Motor stack 44 mm (X2212 + folding-prop hub): nacelle face y = -399,
+//      prop plane stays at -445.
+//   5. Fixed tricycle landing gear, removable: 3 mm music-wire mains in L-grooves
+//      under flush clamps (3 x M3 heat-set inserts each) at y = -46, wheel
+//      55 mm at x = +-106; castering 3 mm nose leg in a 4 mm brass tube at
+//      (0, 245) with 15 mm trail, 45 mm wheel. Static attitude 4 deg nose-up.
+//      Ventral skids kept as tail bumpers.
 // ============================================================================
 
 /* [Build Selection] */
@@ -65,7 +68,7 @@ nacelle_front_y = 15;
 nacelle_r_front = 34;
 nacelle_r_rear  = 29;
 motor_wire_d    = 8;
-motor_stack     = 32;     // v4.5: mount face -> prop plane (2212 can + prop adapter)
+motor_stack     = 44;     // v5.0: SunnySky X2212 + folding-prop hub, firewall face -> prop plane (measure yours)
 motor_bolt_a    = 16;     // v4.5: cross-mount hole spacing (check against your motor)
 motor_bolt_b    = 19;
 motor_bolt_d    = 4.2;    // v4.6: M3 brass heat-set insert pocket (set 2.6 for direct M3 tap into PETG)
@@ -89,9 +92,26 @@ skid_x = 120;
 skid_thk = 6;
 
 /* [Bays] */
-batt_y = 380;  batt_w = 46; batt_l = 76; batt_h = 46; batt_z = 8;    // most-forward bay with >= 3 mm walls
-ballast_x = -5; ballast_y = 456; ballast_w = 12; ballast_l = 22; ballast_h = 14; ballast_z = 2;   // 3.7 cm3 = 42 g solid lead
-aspd_x = 8;   aspd_y = 440;  aspd_w = 14; aspd_l = 24; aspd_h = 10; aspd_z = 2;
+batt_y = 370;  batt_w = 46; batt_l = 82; batt_h = 44.5; batt_z = 7.25;   // v5.0: 4S1P 21700 2x2 pack 43.4 x 74 x 43.4 + 8 mm for leads
+vtx_y = 429.5; vtx_w = 35;  vtx_l = 37;  vtx_z0 = -6;  vtx_h = 16;      // v5.0: O4 Pro transmission module 33.5x33.5x13, slides in from the battery bay
+cam_c = [0, 454, 43];  cam_tilt = 15;  cam_dim = [20, 25.6, 23.3];   // v5.0: O4 Pro camera module (W, L along lens axis, H)
+lens_d = 17;  lens_half_angle = 40;  lens_len = 5;                                   // conical lens window
+pitot_d = 6.2;  pitot_y0 = 446;                                       // v5.0: 6 mm pitot tube on the centre line, z = 0
+/* [Landing gear] */
+gear_wire_d   = 3.0;     // music wire
+gear_y_main   = -46;     // main-leg plane (38 mm behind maiden CG)
+gear_x_in     = 48;      // inner end of the spanwise groove (tang turns forward here)
+gear_x_out    = 94;      // leg leaves the groove and turns down here
+gear_tang_y   = -30;     // forward end of the anti-rotation tang
+gear_groove_a = 2.0;     // groove band above the bottom surface (clamp seat 0..2)
+gear_groove_b = 5.2;
+gear_clamp_t  = 2.0;
+gear_clamp_screws = [[60, -52], [84, -52], [66, -39.5]];   // M3 heat-set inserts (x for the right side)
+nose_pivot    = [0, 245];  // castering nose leg in 4.0 x 0.45 mm brass tube
+nose_tube_d   = 4.2;
+main_wheel_d = 55; nose_wheel_d = 45; nose_trail = 15;
+static_attitude = 4;     // deg nose-up on the ground
+z_main_contact = -120;   // ground contact of the main wheels (body axes)
 eservo_x = 420; eservo_y = -228; eservo_w = 32; eservo_l = 34; eservo_h = 13; eservo_z = 1.5;   // v4.5: 9 g servo on its side, shaft outboard
 eservo_shaft_y = -233;   // horn slot centre in bottom cover
 rudder_tube_d = 3.2;      // Bowden outer tube OD
@@ -171,7 +191,7 @@ motor_face_y = prop_plane_y + motor_stack + firewall_t;   // v4.7: nacelle face;
 motor_y = motor_face_y + 12;                 // start of nacelle cylinder (tail cone from face to here)
 nacelle_len = nacelle_front_y - motor_y;
 nacelle_front_z = prop_hub_z - (nacelle_front_y - prop_plane_y) * tan(thrust_tilt);
-echo(str("v4.7 Thrust line tilt (motor nose-down) = ", thrust_tilt, " deg; nacelle front z = ", nacelle_front_z));
+echo(str("v5.0 Thrust line tilt (motor nose-down) = ", thrust_tilt, " deg; nacelle front z = ", nacelle_front_z));
 
 module nacelles() {
     for (s=[-1,1]) {
@@ -206,9 +226,6 @@ module skids() {
         polygon([[-110,-12], [-330,-12], [-320,-47], [-170,-47], [-152,-47]]);
 }
 
-module pitot() {
-    translate([22, 430, 2]) rotate([-90,0,0]) cylinder(h = 75, d = 6, $fn = 16);
-}
 
 // ---------------------------------------------------------------------------
 // Surface helpers (for hinge-axis placement)
@@ -222,15 +239,45 @@ ZC_OUT = hinge_zc(elevon_x_out);
 echo(str("Elevon hinge axis z: ", ZC_IN, " (x=", elevon_x_in, ") -> ", ZC_OUT, " (x=", elevon_x_out, ")"));
 
 // ---------------------------------------------------------------------------
-module outer() { union() { main_body(); nacelles(); fins(); skids(); pitot(); } }
+module cam_frame() { translate(cam_c) rotate([cam_tilt, 0, 0]) children(); }
+// v5.0: camera blister (2.5 mm shell = cover_t, becomes the front of the nose cover)
+module blister_hull(rr) {   // rr = 3: outer surface; rr = 3 - cover_t: inner surface (exact 2.5 mm offset)
+    e = cover_t + 0.4;
+    hull() {
+        cam_frame() for (i = [-1,1], j = [-1,1], k = [-1,1])
+            translate([i*(cam_dim[0]/2 + e - 3), j*(cam_dim[1]/2 + e - 3), k*(cam_dim[2]/2 + e - 3)]) sphere(r = rr, $fn = 16);
+        for (i = [-1,1]) translate([i*8, 352, 57.5 - (3 - rr)]) sphere(r = max(rr - 2, 0.05), $fn = 8);   // fairing runs back into the canopy line
+    }
+}
+module camera_blister() { blister_hull(3); }
+module blister_shell() { difference() { blister_hull(3 - 0.02); blister_hull(3 - cover_t); translate([0, 0, 0.07]) main_body(); } }
+// printable 15 deg camera seat (PETG), glued to the nose hatch floor (z = 25) ahead of the VTX pocket
+module camera_seat() {
+    intersection() {   // stays inside the blister cavity / below the nose cover band (0.4 mm clearance)
+      union() { blister_hull(3 - cover_t - 0.4); translate([0, 0, -(cover_t + 0.4)]) main_body(); }
+      difference() {
+        intersection() {
+            translate([-(cam_dim[0]/2 + 1.6), vtx_y + vtx_l/2 + 0.5, 25]) cube([cam_dim[0] + 3.2, cam_c[1] + cam_dim[1]/2*cos(cam_tilt) - (vtx_y + vtx_l/2 + 0.5), 30]);
+            cam_frame() translate([0, 0, -cam_dim[2]/2 - 2.5]) cube([cam_dim[0] + 3.2, 80, 5 + 6], center = true);
+            cam_frame() translate([0, 0, -50]) cube([cam_dim[0] + 3.2, 80, 100 - cam_dim[2] + 6], center = true);
+        }
+        cam_frame() cube([cam_dim[0] + 0.4, cam_dim[1] + 10, cam_dim[2] + 0.4], center = true);
+      }
+    }
+}
+module lens_window() {
+    cam_frame() translate([0, cam_dim[1]/2 + 0.2, 0]) rotate([-90, 0, 0])
+        cylinder(h = lens_len, d1 = lens_d, d2 = lens_d + 2*lens_len*tan(lens_half_angle), $fn = 40);
+}
+module outer() { union() { main_body(); nacelles(); fins(); skids(); camera_blister(); } }
 
 // vertical prism through everything (footprint centered at [x, y])
 module prism(x, y, w, l, z0 = -300, z1 = 300) { translate([x - w/2, y - l/2, z0]) cube([w, l, z1 - z0]); }
 
 // Hatch list: [x, y, w, l, z_floor, top(1)/bottom(-1), name]
 HATCHES = [   // [x, y, w, l, z_floor, side, name, ledge_x, ledge_y]  (v4.6: 7 mm ledge for 5x1.5 mm magnets)
-  [0,       406,   46, 128,  25,  1, "nose",            7, 3],   // canopy: battery + airspeed + ballast (y 342..470)
-  [0,       274.25, 42, 113.5, 20, 1, "avionics",       7, 3],   // Pi Zero 2W + GPS + VTX/UBEC
+  [0,       406,   46, 128,  25,  1, "nose",            7, 3],   // v5.0: battery + O4 Pro + camera blister (y 342..470)
+  [0,       271,   42, 102,  20,  1, "avionics",       7, 3],   // v5.0: GPS (rear) + Pi Zero 2 W + UBEC (front), y 220..322
   [0,       64,    40, 55,   16,  1, "fc",              7, 3],
   [ nacelle_x, 100, 30, 60,  26,  1, "esc_R",           7, 3],
   [-nacelle_x, 100, 30, 60,  26,  1, "esc_L",           7, 3],
@@ -262,10 +309,12 @@ module cover(name) {
     for (h = HATCHES) if (h[6] == name)
         union() {
             difference() {
-                intersection() { skin_band(h[5], h[4]);
+                intersection() {
+                    union() { skin_band(h[5], h[4]); if (name == "nose") blister_shell(); }
                     prism(h[0], h[1], h[2] + 2*h[7] - 2*cover_clear, h[3] + 2*h[8] - 2*cover_clear); }
                 // v4.6: 5 x 1.5 mm magnet pockets on cover underside (leave 0.9 mm outer skin)
                 intersection() { depth_band(h[5], cover_t - magnet_t, cover_t + 0.5); magnet_columns(h[5]); }
+                if (name == "nose") lens_window();
                 // ESC cover cooling slots (2 inlet, 2 outlet)
                 if (name == "esc_R" || name == "esc_L")
                     for (dy = [-24, -19, 19, 24]) translate([h[0], h[1] + dy, 0]) cube([18, 2.5, 600], center = true);
@@ -314,16 +363,60 @@ module magnet_pockets_airframe() {
     for (s = [1, -1]) intersection() { depth_band(s, cover_t, cover_t + magnet_t); magnet_columns(s); }
 }
 
+
+// ---------------------------------------------------------------------------
+// v5.0 landing gear helpers
+module below0() { translate([-700, -700, -300]) cube([1400, 1400, 300]); }
+module gear_groove_path(s, w) {
+    hull() { translate([s*gear_x_in, gear_y_main, -150]) cylinder(h = 150, d = w, $fn = 12);
+             translate([s*(gear_x_out + 2), gear_y_main, -150]) cylinder(h = 150, d = w, $fn = 12); }
+    hull() { translate([s*gear_x_in, gear_y_main, -150]) cylinder(h = 150, d = w, $fn = 12);
+             translate([s*gear_x_in, gear_tang_y, -150]) cylinder(h = 150, d = w, $fn = 12); }
+}
+module gear_clamp_footprint(s, shrink = 0) {
+    translate([s > 0 ? 44 + shrink : -90 + shrink, -57 + shrink, -150]) cube([46 - 2*shrink, 23 - 2*shrink, 150]);
+    translate([s > 0 ? 40 + shrink : -56 + shrink, -57 + shrink, -150]) cube([16 - 2*shrink, 32 - 2*shrink, 150]);
+}
+module main_gear_cuts(s) {
+    intersection() { depth_band(-1, gear_groove_a - 0.01, gear_groove_b); gear_groove_path(s, gear_wire_d + 0.2); below0(); }
+    intersection() { depth_band(-1, -1, gear_clamp_t); gear_clamp_footprint(s); below0(); }
+    // leg exit relief at the outer end of the groove
+    intersection() { translate([s*(gear_x_out + 1), gear_y_main, -100]) cube([8, gear_wire_d + 1, 200], center = true); depth_band(-1, -1, gear_groove_b); below0(); }
+    for (p = gear_clamp_screws) intersection() { depth_band(-1, gear_clamp_t - 0.5, gear_clamp_t + 8);
+        translate([s*p[0], p[1], -150]) cylinder(h = 150, d = 4.2, $fn = 20); below0(); }
+}
+module gear_clamp(s) {   // printable flush clamp (PETG), 2 mm
+    difference() {
+        intersection() { depth_band(-1, 0, gear_clamp_t - 0.1); gear_clamp_footprint(s, 0.2); below0(); }
+        for (p = gear_clamp_screws) translate([s*p[0], p[1], -150]) cylinder(h = 150, d = 3.4, $fn = 18);
+    }
+}
+
 module bays() {
     // nose: battery, ballast pocket, airspeed sensor (all open into the nose hatch)
     translate([0, batt_y, batt_z]) cube([batt_w, batt_l, batt_h], center = true);
-    translate([ballast_x, ballast_y, ballast_z]) cube([ballast_w, ballast_l, ballast_h], center = true);
-    translate([ballast_x, ballast_y, ballast_z + 20]) cube([ballast_w, ballast_l, 28], center = true);
-    translate([aspd_x, aspd_y, aspd_z]) cube([aspd_w, aspd_l, aspd_h], center = true);
-    translate([aspd_x, aspd_y, aspd_z + 18]) cube([aspd_w, aspd_l, 28], center = true);
+    // v5.0: O4 Pro transmission module pocket, opens into the battery bay below z = vtx_z0 + vtx_h (battery stops on the wall above),
+    // coax / pitot-tube channel up to the nose hatch floor, cooling inlet / outlet slots in the nose bottom
+    translate([0, vtx_y, vtx_z0 + vtx_h/2]) cube([vtx_w, vtx_l, vtx_h], center = true);
+    translate([0, vtx_y + vtx_l/2 - 6.5, (vtx_z0 + vtx_h + 25.5)/2 - 0.5]) cube([10, 8, 25.5 - vtx_z0 - vtx_h + 1], center = true);
+    for (yy = [vtx_y + vtx_l/2 - 4.5, vtx_y - vtx_l/2 + 3.5]) prism(0, yy, 16, 3, -80, vtx_z0 + 0.5);
+    difference() { camera_blister(); main_body(); }   // blister belongs to the nose cover
+    // camera module pocket (+3 mm behind for the coax) and conical lens window
+    cam_frame() translate([0, -3, 0]) cube([cam_dim[0] + 0.8, cam_dim[1] + 0.8 + 6, cam_dim[2] + 0.8], center = true);
+    lens_window();
+    // pitot tube bore through the nose tip into the VTX pocket
+    translate([0, pitot_y0, 0]) rotate([-90, 0, 0]) cylinder(h = 80, d = pitot_d, $fn = 24);
     // avionics
-    translate([0, 315, 28]) cube([30, 30, 12], center = true);       // GPS
-    translate([0, 255, 10]) cube([42, 75, 26], center = true);       // Pi Zero 2W
+    translate([0, 236, 26]) cube([32, 32, 12], center = true);       // v5.0: GPS (rear of avionics hatch)
+    translate([0, 288, 10]) cube([42, 68, 26], center = true);       // v5.0: Pi Zero 2 W + UBEC (front), y 254..322
+    // v5.0: battery power tunnel to the FC/PDB, kept 27 mm below the GPS (x = 14)
+    hull() { translate([14, 333, -10]) sphere(d = 10, $fn = 16); translate([14, 250, -13]) sphere(d = 10, $fn = 16); }
+    hull() { translate([14, 250, -13]) sphere(d = 10, $fn = 16); translate([14, 86, -2]) sphere(d = 10, $fn = 16); }
+    // v5.0: nose gear: brass-tube bore + collar pocket (open into the avionics hatch)
+    translate([nose_pivot[0], nose_pivot[1], -80]) cylinder(h = 67, d = nose_tube_d, $fn = 20);
+    translate([nose_pivot[0], nose_pivot[1], 3]) cube([10, 10, 34], center = true);
+    // v5.0: main gear grooves, flush clamp seats, insert pockets
+    for (s = [-1,1]) main_gear_cuts(s);
     translate([0, 64, 8])   cube([40, 55, 24], center = true);       // FC
     // ESCs
     for (s = [-1,1]) translate([s*nacelle_x, 100, 22]) cube([30, 60, 16], center = true);
@@ -434,7 +527,7 @@ module fin_skin_region(s) {   // fin material standing outside the wing, excludi
 }
 
 // ---------------------------------------------------------------------------
-module full_airframe_v4_7() {
+module full_airframe_v5_0() {
     difference() {
         outer();
         if (include_bays) { bays(); hatch_cuts(); magnet_pockets_airframe(); }
@@ -444,10 +537,34 @@ module full_airframe_v4_7() {
 }
 module body_core() {   // airframe minus control surfaces and fin skins
     difference() {
-        full_airframe_v4_7();
+        full_airframe_v5_0();
         for (s = [-1,1]) { elevon_region(s); rudder_region(s); fin_skin_region(s); }
     }
 }
+
+
+// v5.0 landing gear preview (wire centre lines + wheels; not printed). Static attitude: static_attitude deg nose-up.
+z_axle_main = z_main_contact + main_wheel_d/2;
+y_nose_contact = nose_pivot[1] - nose_trail;
+z_nose_contact = z_main_contact - (y_nose_contact - gear_y_main)*tan(static_attitude);
+z_axle_nose = z_nose_contact + nose_wheel_d/2;
+function gz(x, y) = surf_z(x, y, -1) + (gear_groove_a + gear_groove_b)/2;
+module wire(a, b) { hull() { translate(a) sphere(d = gear_wire_d, $fn = 10); translate(b) sphere(d = gear_wire_d, $fn = 10); } }
+module gear_preview() {
+    for (s = [-1,1]) {
+        p1 = [s*gear_x_in, gear_tang_y, gz(gear_x_in, gear_tang_y)];
+        p2 = [s*gear_x_in, gear_y_main, gz(gear_x_in, gear_y_main)];
+        p3 = [s*gear_x_out, gear_y_main, gz(gear_x_out, gear_y_main)];
+        p4 = [s*(gear_x_out + 1.5), gear_y_main, z_axle_main];
+        p5 = [s*(gear_x_out + 1.5 + 22), gear_y_main, z_axle_main];
+        wire(p1, p2); wire(p2, p3); wire(p3, p4); wire(p4, p5);
+        translate([s*(gear_x_out + 1.5 + 2 + 9), gear_y_main, z_axle_main]) rotate([0, 90, 0]) cylinder(h = 18, d = main_wheel_d, center = true, $fn = 40);
+    }
+    q0 = [0, nose_pivot[1], -10]; q1 = [0, nose_pivot[1], z_axle_nose + 17]; q2 = [0, y_nose_contact, z_axle_nose]; q3 = [20, y_nose_contact, z_axle_nose];
+    wire(q0, q1); wire(q1, q2); wire(q2, q3);
+    translate([11, y_nose_contact, z_axle_nose]) rotate([0, 90, 0]) cylinder(h = 16, d = nose_wheel_d, center = true, $fn = 40);
+}
+echo(str("v5.0 gear: main axle z = ", z_axle_main, ", nose contact (y, z) = ", y_nose_contact, ", ", z_nose_contact, ", main groove z at x_out = ", gz(gear_x_out, gear_y_main)));
 
 // ---------------------------------------------------------------------------
 // v4.4 print split (220 x 220 x 250 mm bed). Grid cells: [name, x0, x1, y0, y1]
@@ -461,12 +578,12 @@ CELLS = [
 ];
 module cell(c) { translate([c[1], c[3], -300]) cube([c[2] - c[1], c[4] - c[3], 600]); }
 
-if (part == "all") full_airframe_v4_7();
+if (part == "all") full_airframe_v5_0();
 else if (part == "outer") outer();
 else if (part == "main_body") main_body();
-else if (part == "elevon_R") intersection() { full_airframe_v4_7(); elevon_region(1); }
-else if (part == "rudder_R") intersection() { full_airframe_v4_7(); rudder_region(1); }
-else if (part == "fin_R")    intersection() { full_airframe_v4_7(); fin_skin_region(1); }
+else if (part == "elevon_R") intersection() { full_airframe_v5_0(); elevon_region(1); }
+else if (part == "rudder_R") intersection() { full_airframe_v5_0(); rudder_region(1); }
+else if (part == "fin_R")    intersection() { full_airframe_v5_0(); fin_skin_region(1); }
 else if (part == "cover_nose")           cover("nose");
 else if (part == "cover_avionics")       cover("avionics");
 else if (part == "cover_fc")             cover("fc");
@@ -474,4 +591,8 @@ else if (part == "cover_esc_R")          cover("esc_R");
 else if (part == "cover_servo")          cover("servo");
 else if (part == "cover_elevon_servo_R") cover("elevon_servo_R");
 else if (part == "motor_firewall")       motor_firewall_disc();
+else if (part == "gear_clamp_R")         gear_clamp(1);
+else if (part == "camera_seat")          camera_seat();
+else if (part == "gear_preview")         gear_preview();
+else if (part == "gear_clamp_L")         gear_clamp(-1);
 else for (c = CELLS) if (c[0] == part) intersection() { body_core(); cell(c); }

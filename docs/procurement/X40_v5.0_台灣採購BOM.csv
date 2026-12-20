@@ -1,0 +1,40 @@
+編號,類別,項目（v5.0 規格）,數量,台灣查核結果,台灣購買管道,網址,參考價 NT$（賣場標示）,替代／採購注意,設計影響
+1,列印材料,LW-PLA 發泡輕量 PLA（機身、蓋板）,機殼模型質量約 600 g,替代,momo「3D列印基地站」：Bambu PLA Aero（發泡）,https://www.momoshop.com.tw/TP/TP0007173/main,—,台灣網路賣場未查到 colorFabb LW-PLA／eSUN LW-PLA 線材；momo 有 Bambu PLA Aero 發泡 PLA（eSUN 只查到 TPU LW，不適用）,質量模型用面密度 0.045 g/cm²：先印 100×100 mm 單壁試片秤重，調溫度／流量到同一面密度再印整機
+2,列印材料,PETG（起落架夾片、相機座）,1 捲,可購,momo「3D列印基地站」：Bambu PETG Basic,https://www.momoshop.com.tw/TP/TP0007173/main,—,,無
+3,結構,碳管 主梁 Ø8 × 460 mm,1,可購,露天 MUKAS 碳纖維管 8×6／8×4 × 1000 mm,https://ruten.com.tw/item/show?21402185616310=,110–180,1 m 管自行裁切,無
+4,結構,碳管 後梁 Ø6 × 1100 mm（一體，跨 x=±500 翼尖接縫）,1,替代,蝦皮 3K 碳纖維管（6–40 mm，長度 1000 mm）；露天碳纖維管,https://shopee.tw/amp/3K碳纖維管(常用規格)-6mm-40mm之間-3K全碳管-3K管-碳纖管-i.105586455.6208768686,—,台灣查到的 Ø6 圓管都是 1000 mm 長，未查到 ≥1100 mm。改用 2 支 6×4 × 1000 mm：一支 1000 mm（x −550 → +450）＋ 一段 100 mm（x +450 → +550），接頭用 #5 Ø4 實心碳棒 60 mm 插入內孔膠合（各 30 mm）,機體幾何不變；接頭在 x=+450，位於 M 段內、x=500 接縫內側 50 mm，跨接縫仍為一體管。已含於重算（+1.2 g，CG x +0.38 mm）
+5,結構,Ø4 實心碳棒 60 mm（後梁接頭）,1,可購,露天 實心碳纖維棒 0.5–8 mm,https://www.ruten.com.tw/search/%E7%A2%B3%E6%A3%92/,41–422,須配 6×4（內徑 4 mm）碳管,見 #4
+6,五金,釹鐵硼磁鐵 Ø5 × 1.5 mm,48,可購,露天《釹鐵硼磁鐵工研所》強力磁鐵 圓形 直徑 1.5–10 mm,https://www.ruten.com.tw/find/?q=%E9%87%B9%E9%90%B5%E7%A1%BC%E7%A3%81%E9%90%B5,—,下單時選 5×1.5 規格,無
+7,五金,M3 熱熔銅螺母,14,可購,露天 [3DPW] M3 埋入式螺母 M3×3×4.5（10 顆）；【機工職人】SLB M3 熱壓螺母,https://www.ruten.com.tw/item/22208968596434/,35–38／10 顆,,無
+8,五金,M3 × 6 螺絲,14,可購,五金行／露天,,—,,無
+9,五金,CA 鉸鏈片或鉸鏈膠帶（升降副翼、方向舵）,依舵面,需確認,未查到台灣賣場,,—,向模型店（GT模型、搞啥飛機、天慕模型）詢問,無
+10,五金,瞬間膠＋AB 膠,各 1,可購,五金行、模型店,,—,,無
+11,操縱,Bowden 外管 OD 3.2 mm × 約 400 mm（方向舵 ×2）,2,替代,露天【3DPRT】台製 PTFE 鐵氟龍管 外徑×內徑 3×2 mm（每 10 cm 計價）,https://www.ruten.com.tw/item/show?21451037757697,12–20／10 cm,未查到 OD 3.2 mm 零售外管；機體 Bowden 孔徑 3.8 mm，可放 OD 3 mm PTFE 管,無（孔徑 3.8 mm 不變）
+12,操縱,Bowden 內線,2,可購,露天<搞啥飛機> Ø0.8 mm × 1.2 m 高碳鋼彈簧鋼線,https://goods.ruten.com.tw/item/show?21518214422046=,—,PTFE 內徑 2 mm,無
+13,操縱,升降副翼拉桿、舵角、夾頭,2 組,可購,露天<搞啥飛機> M2 雙頭鋼絲拉桿 20–50 mm；GT模型 拉桿調整器,https://ruten.com.tw/item/show?21924696457937=,11／支,,無
+14,起落架,Ø3 mm 鋼琴線 約 450 mm,1,需確認,露天 KLSCO 西德琴鋼線；★5GOLD★ 鋼琴線 0.3–3.2 mm,https://www.ruten.com.tw/item/show?21011086215995=,100,兩個賣場頁面未列出 3.0 mm 是否有貨，下單前問賣家,無
+15,起落架,海綿輪 主輪 Ø55 ×2、鼻輪 Ø45 ×1（3 mm 軸）,3,替代,露天【飛歐FlyO】飛機海綿輪 2–8 cm（整數公分）,https://ruten.com.tw/item/show?11090907482977=,30–90,台灣只查到整公分：主輪改 5 或 6 cm、鼻輪改 4 或 5 cm；輪孔若不是 3 mm，用 #17 黃銅管當軸套,SCAD 觸地點 z_main_contact 固定：改 main_wheel_d／nose_wheel_d 後重出 gear_preview 彎線樣板，觸地點與姿態角不變
+16,起落架,3 mm 輪擋（定位環）,6,可購,露天 T電子 軸套定位環 內徑 3–10 mm,https://ruten.com.tw/item/show?21730813234756=,—,,無
+17,起落架,黃銅管 Ø4 × 0.45（鼻輪轉向套管）,1,需確認,露天 金工王朝 黃銅毛細空心銅管 40／100 cm,https://ruten.com.tw/item/show?21402200230635=,—,頁面未列外徑，確認有 Ø4 mm（機體孔 Ø4.2）,無
+18,動力,SunnySky X2212 1250／1400KV,2,可購,露天【巨將】朗宇 X2212 980／1250／1400KV,https://www.ruten.com.tw/item/show?21917188104754,—,,無
+19,動力,35A 無 BEC 電調（BLHeli_32／AM32）,2,可購,露天 HAKRC BLHeli_32 35A 2–5S,https://www.ruten.com.tw/item/show?21936672620194,—,若附 BEC，紅線不接；質量模型用 11 g／顆，到貨秤重,無
+20,動力,7×4 折疊槳 CW／CCW＋槳夾,2,替代,露天《天慕模型》APC 7×4E 電動槳,https://ruten.com.tw/item/show?22238370939839=,120,台灣未查到 7 吋折疊槳。APC 7×4E 有貨；反轉（推進用）版本頁面未列出，下單前問賣家,motor_stack=44 mm 是依折疊槳夾設定：裝固定槳＋子彈頭後量「防火牆面→槳盤」距離；不同於 44 mm 時改參數重出機艙（槳盤 y=−445 不動）
+21,電力,Molicel P42A 21700 平頭,4,可購,PChome 24h：Molicel P42A 平頭 4 入,https://24h.pchome.com.tw/prod/DGCE13-A900G887U,"1,899",用平頭（70 mm）組包,無
+22,電力,4S1P 組包材料（鎳片、點焊）,1 組,需確認,未查到台灣 4S1P 21700 組包服務；露天有現成 21700 4S 航模電池（全極耳 12C 5000 mAh）,https://www.ruten.com.tw/search/4s%205000mah/,"1,260–2,700",現成包須確認是 2×2 排列且 ≤ 46×82×44.5 mm 電池艙,無（尺寸符合時）
+23,電力,XT60、12AWG 矽膠線、平衡頭,1 組,可購,露天 Amass XT60H；特軟航模矽膠線 8–16AWG,https://ruten.com.tw/item/show?22412096233969=,10／顆,,無
+24,電力,4S 鋰離子平衡充電器,1,可購,露天 ToolkitRC M4Q（1–4S）；ISDT PD60（1–4S）,https://www.ruten.com.tw/search/%E5%B9%B3%E8%A1%A1%E5%85%85%E9%9B%BB%E5%99%A8/,"1,018–1,179（PD60）",確認有 LiIon 模式（4.20 V／cell）,無
+25,航電,飛控 SpeedyBee F405 Wing Mini（37×26×14，19 g）,1,替代,露天 SpeedyBee F405 Wing（APP）,https://www.ruten.com.tw/search/ardupilot/?cateid=0006,"1,824–2,498",台灣未查到 Wing Mini。F405 Wing 52×32×19 mm、35 g，ArduPilot 同一個 SpeedyBeeF405WING 韌體,FC 艙 40×55×24：干涉 0 mm³，前後各餘 1.5 mm；+16 g → 見下方重算。BATT_VOLT_MULT／BATT_AMP_PERVLT 用電表校正
+26,航電,ELRS 接收機 RadioMaster RP3-H,1,可購,露天 RadioMaster RP3-H ELRS 2.4G 雙天線,https://www.ruten.com.tw/search/dsm2/,"1,015",,無
+27,航電,遙控器 RadioMaster Pocket ELRS,1,可購,露天【巨將】RadioMaster Pocket ELRS,https://ruten.com.tw/item/show?22332444113706=,"2,236–3,106",選 ELRS 版,無
+28,航電,DJI O4 Air Unit Pro,1,可購,PChome 24h：DJI O4 Air Unit Pro 公司貨,https://24h.pchome.com.tw/prod/DGCS26-A900I92EK,"6,850",,無
+29,航電,DJI 飛行眼鏡 N3,1,可購,PChome 24h／momo：DJI 飛行眼鏡 N3 公司貨,https://24h.pchome.com.tw/prod/DGCO20-A900I86GB,"6,990",,無
+30,航電,GPS Matek M10Q-5883,1,替代,露天 Foxeer M10Q-250（QMC5883 羅盤）,https://www.ruten.com.tw/item/22627013192218/,"1,550",台灣未查到 Matek M10Q-5883；Foxeer M10Q-250 25×25×8 mm、12 g，UART＋I²C 接法相同,GPS 艙 32×32×12：干涉 0 mm³；+3 g → 見下方重算
+31,航電,空速計 MS4525DO＋Ø6 空速管,1,可購,露天［史巴克］Matek ASPD-4525（含空速管）,https://www.ruten.com.tw/item/show?22124104114215,"1,135",賣場庫存 2；機鼻孔 Ø6.2，到貨確認空速管外徑 ≤ 6 mm,無
+32,航電,Raspberry Pi Zero 2 W＋microSD,1,可購,PlayRobot 樹莓派 Zero 2 W,https://shop.playrobot.com/products/rpi-mco0205,850,,無
+33,航電,5 V 3 A UBEC（Pi 供電）,1,替代,露天【獅子王模型】2 合 1 UBEC 5V／12V 3A,https://www.ruten.com.tw/item/21945798490424/,130,台灣未查到 Hobbywing 5V 3A UBEC,質量模型 12 g，到貨秤重
+34,航電,伺服機 EMAX ES08MA II,3,可購,機器人王國；露天 世代電子,https://robotkingdom.com.tw/product/emax-es08ma-ii-12g/,165（機器人王國）／329（露天）,,無
+35,航電,熱縮管、訊號線,1 組,可購,露天 GT模型 熱縮管；航模矽膠線 18–24AWG,https://www.ruten.com.tw/item/22009305846447/,—,,無
+
+,重算,替代件總影響（F405 Wing +16 g、Foxeer GPS +3 g、後梁接頭 +1.2 g），起落架版
+,重算,AUW 1410.2 → 1430.4 g；CG y −7.13 → −5.98 mm（電池已在艙最後端 y=366）；靜穩定裕度 8.28 → 8.49 %；失速 7.5 → 7.75 m/s（升降副翼 −19.4 → −18.8°）；阻力 14 m/s 2.59 → 2.60 N；荷蘭滾 ζ 0.091 → 0.088；螺旋模態倍增時間 34 → 31 s；不需配重
+,重算,無起落架版：AUW 1341.8 → 1362.0 g；CG y −8.3 → −8.2 mm（電池 y=366）；裕度 8.0 → 8.03 %
