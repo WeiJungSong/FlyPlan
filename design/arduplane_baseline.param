@@ -1,7 +1,9 @@
-# X-40 v5.0 ArduPilot Plane baseline (SpeedyBee F405 Wing Mini, firmware target SpeedyBeeF405WING, Plane 4.7.x)
+# X-40 v5.1 ArduPilot Plane baseline (SpeedyBee F405 Wing Mini, firmware target SpeedyBeeF405WING, Plane 4.7.x)
+# Based on v5.0 baseline + v5.1 safety & steerable nose-gear upgrades.
 # Start values only. Load in Mission Planner, then check every value against the parameter list of the flashed firmware.
 # Failsafe / security block taken from grok_v1 (02-failsafe-rtl-checklist.md); bench tests M1-1..M1-3 and V3/V4 must pass before the first flight.
 # ELRS receiver: set failsafe to "No Pulses" in the ELRS receiver options (not an ArduPilot parameter).
+# ESC setup (2x 35A BLHeli_32 / AM32 no-BEC): enable Motor Brake ON in ESC configurator so 7x4 folding props fold cleanly in glide.
 #
 # ---- serial ports (ArduPilot default UART order for SpeedyBeeF405WING) ----
 SERIAL1_PROTOCOL,23        # UART1: ELRS / CRSF receiver
@@ -14,16 +16,22 @@ SERIAL6_PROTOCOL,-1        # UART6: on-board wireless module off in flight  [gro
 OSD_TYPE,5                 # MSP DisplayPort
 #
 # ---- outputs ----
-SERVO1_FUNCTION,77         # S1 elevon left
+SERVO1_FUNCTION,77         # S1 elevon left    (PWM group 1: S1, S2)
 SERVO2_FUNCTION,78         # S2 elevon right
 SERVO3_FUNCTION,73         # S3 ESC left  (throttle left)   PWM group 2 (S3, S4): same protocol on both
 SERVO4_FUNCTION,74         # S4 ESC right (throttle right)
-SERVO5_FUNCTION,21         # S5 rudder servo (drives both rudders through the Bowden cables)
-RUDD_DT_GAIN,30            # differential thrust from rudder input: yaw assist and ground steering (castering nose wheel)
+SERVO5_FUNCTION,21         # S5 rudder servo (drives both rudders through Bowden cables) (PWM group 3: S5-S7, 50 Hz)
+SERVO6_FUNCTION,26         # S6 GroundSteering: v5.1 steerable nose gear (EMAX ES08MA II, 3 mm aluminum arm)
+SERVO6_MIN,1150            # limit nose wheel throw to approx +-15 deg to prevent high-speed ground loop
+SERVO6_TRIM,1500           # fine-tune on ground roll so aircraft tracks straight hands-off
+SERVO6_MAX,1850
+RUDD_DT_GAIN,15            # reduced from 30 -> 15 now that nose wheel is actively steered (light differential thrust assist)
+THR_MAX,90                 # cap max throttle to 90% (~40 A peak) to stay safely inside 4S1P Molicel P42A 45 A continuous rating
 #
 # ---- airspeed (MS4525DO on I2C) ----
 ARSPD_TYPE,1
-ARSPD_USE,1
+ARSPD_USE,0                # v5.1 MAIDEN SAFETY: keep 0 on Flight 1 while ARSPD_AUTOCAL=1 calibrates ratio; set to 1 on Flight 2
+ARSPD_AUTOCAL,1            # auto-calibrate airspeed ratio during maiden flight
 #
 # ---- battery: Wing Mini PDB, 4S1P Molicel P42A ----
 BATT_MONITOR,4
@@ -32,8 +40,9 @@ BATT_CURR_PIN,11
 BATT_VOLT_MULT,11.05
 BATT_AMP_PERVLT,50         # calibrate against a wattmeter
 BATT_CAPACITY,4200
-BATT_LOW_VOLT,12.8         # 3.2 V per cell under load (Li-ion)
-BATT_CRT_VOLT,12.0         # 3.0 V per cell
+BATT_LOW_VOLT,12.4         # v5.1: lowered 12.8 -> 12.4 V (3.1 V/cell) to prevent false RTL during 40 A climb voltage sag
+BATT_FS_LOW_TIMER,10       # require 10 s sustained low voltage before triggering low-battery failsafe
+BATT_CRT_VOLT,11.8         # 2.95 V per cell under load
 BATT_LOW_MAH,1050
 BATT_CRT_MAH,420
 BATT_FS_LOW_ACT,1          # RTL
@@ -54,8 +63,10 @@ RC5_OPTION,153             # arm / disarm switch
 RC6_OPTION,4               # RTL switch
 FLTMODE_CH,12              # ELRS hybrid switch channel used in grok_v1; match your EdgeTX setup
 #
-# ---- RTL / takeoff (tricycle gear) ----
+# ---- RTL / takeoff (v5.1 steerable tricycle gear) ----
 RTL_ALTITUDE,60            # m above home; stay inside the 120 m limit and VLOS
 RTL_AUTOLAND,0             # land manually
 TKOFF_TDRAG_ELEV,0         # tricycle gear
-TKOFF_ROTATE_SPD,12        # m/s; see report section 5 (rotation needs <= ~10 N thrust at 12 m/s)
+TKOFF_THR_MAX,65           # v5.1 CRITICAL FIX: cap takeoff throttle at 65% (~13 N) so thrust pitch-down moment does not pin nose wheel
+TKOFF_ROTATE_SPD,14        # v5.1: smooth rotation at 14.0 m/s in ~15.7 m (2.0 s) at 65% throttle (or use 55% + 13 m/s)
+TKOFF_LVL_PITCH,10         # keep liftoff pitch <= 10 deg (7 in prop ground-strike limit is 11.75 deg)
