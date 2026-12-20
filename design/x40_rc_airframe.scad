@@ -1,5 +1,5 @@
 // ============================================================================
-// X-40 RC Airframe - v5.10 (v5.9 review: pitot-tube passage, battery fixed at y 370 by spacers, warm-air path sealed)
+// X-40 RC Airframe - v5.11 (v5.10 review: rear battery spacer sized to the measured pack, tube path R 24 mm)
 // Parametric OpenSCAD source.  Coordinates: X = span (right +),
 // Y = forward (nose tip at +516.8), Z = up.  Units: mm.
 // ----------------------------------------------------------------------------
@@ -128,6 +128,11 @@
 //   AR. battery_spacer_front (y 407.2..411, plate z 22..29.5 + side legs) closes the front gap top and both side slots, so warm VTX-pocket air no
 //       longer rises directly under the MS4525DO. A 4 x 2.8 mm groove at x 12.5..16.5 passes the VTX cable (seal with foam).
 //   AS. ArduPilot: airspeed mismatch protection enabled (ARSPD_OPTIONS, ARSPD_WIND_MAX/WARN, AHRS_WIND_MAX).
+// v5.11 corrections to v5.10 (airframe, covers, mount, tray and front spacer unchanged):
+//   AT. battery_spacer_rear thickness = 77.8 - pack_len (0.4 mm total play): measure the finished pack and print the
+//       matching spacer (74.0 / 74.5 / 75.0 / 75.5 mm -> 3.8 / 3.3 / 2.8 / 2.3 mm). The rear gap that carries the
+//       battery leads and signal wires equals this thickness; pack_len > 75.5 mm leaves less than 2.3 mm.
+//   AU. Pitot tubes: path re-laid with R 24 mm arcs (v5.10: R 10) and checked clear of every part for 4.0 / 4.5 / 4.8 mm OD.
 //   5. Tricycle landing gear, removable: 3 mm music-wire mains in L-grooves
 //      under flush clamps (3 x M3 heat-set inserts each) at y = -46, wheel
 //      55 mm at x = +-106.5; steerable 3 mm Ti-6Al-4V/316L nose leg in 4 mm brass
@@ -210,6 +215,7 @@ vtx_y = 429.5; vtx_w = 35;  vtx_l = 37;  vtx_z0 = -6;  vtx_h = 16;      // v5.0:
 cam_c = [0, 454, 43];  cam_tilt = 15;  cam_dim = [20, 25.6, 23.3];   // v5.0: O4 Pro camera module (W, L along lens axis, H)
 lens_d = 17;  lens_half_angle = 40;  lens_len = 5;                                   // conical lens window
 pitot_d = 6.2;  pitot_y0 = 452;  // v5.1: 4 mm solid wall ahead of VTX pocket (y=411..448)                                       // v5.0: 6 mm pitot tube on the centre line, z = 0
+pack_len = 74.0;   // v5.11 AT: measured length (y) of the finished 2 x 2 21700 pack, mm
 /* [Landing gear] */
 gear_wire_d   = 3.0;     // music wire
 gear_y_main   = -46;     // main-leg plane (38 mm behind maiden CG)
@@ -440,7 +446,7 @@ module hatch_cuts() {
 
 
 // v5.6 AC: airframe skin around the nose cover front lip (v5.4 U swept trim: only the lip under the overhang is cut)
-module nose_overhang() { render() intersection() { full_airframe_v5_10(); translate([-8, 464, 24]) cube([16, 12, 16]); } }   // v5.8 AJ
+module nose_overhang() { render() intersection() { full_airframe_v5_11(); translate([-8, 464, 24]) cube([16, 12, 16]); } }   // v5.8 AJ
 
 module cover(name) {
     for (h = HATCHES) if (h[6] == name)
@@ -751,10 +757,11 @@ module battery_spacer_front() {
 }
 module battery_spacer_rear() {
     // v5.10 AQ: PETG pad glued to the battery-bay rear wall (y = 329), x -10..6, z 4..24: clear of the signal tunnel
-    //           mouth (x -24..-12, z 1..11) and the power tunnel mouth (x 14, z -10, d 10). Pack rear face at y 332.8.
-    translate([-10, 329, 4]) cube([16, 3.8, 20]);
+    //           mouth (x -24..-12, z 1..11) and the power tunnel mouth (x 14, z -10, d 10). Pack rear face at y 406.8 - pack_len.
+    assert(pack_len <= 75.5, "pack longer than 75.5 mm: rear wire gap would be < 2.3 mm");
+    translate([-10, 329, 4]) cube([16, 77.8 - pack_len, 20]);   // v5.11 AT
 }
-module full_airframe_v5_10() {
+module full_airframe_v5_11() {
     difference() {
         outer();
         if (include_bays) { bays(); hatch_cuts(); magnet_pockets_airframe(); }
@@ -764,7 +771,7 @@ module full_airframe_v5_10() {
 }
 module body_core() {   // airframe minus control surfaces and fin skins
     difference() {
-        full_airframe_v5_10();
+        full_airframe_v5_11();
         for (s = [-1,1]) { elevon_region(s); rudder_region(s); fin_skin_region(s); }
     }
 }
@@ -810,12 +817,12 @@ CELLS = [
 module cell(c) { translate([c[1], c[3], -300]) cube([c[2] - c[1], c[4] - c[3], 600]); }
 
 
-if (part == "all") full_airframe_v5_10();
+if (part == "all") full_airframe_v5_11();
 else if (part == "outer") outer();
 else if (part == "main_body") main_body();
-else if (part == "elevon_R") intersection() { full_airframe_v5_10(); elevon_region(1); }
-else if (part == "rudder_R") intersection() { full_airframe_v5_10(); rudder_region(1); }
-else if (part == "fin_R")    intersection() { full_airframe_v5_10(); fin_skin_region(1); }
+else if (part == "elevon_R") intersection() { full_airframe_v5_11(); elevon_region(1); }
+else if (part == "rudder_R") intersection() { full_airframe_v5_11(); rudder_region(1); }
+else if (part == "fin_R")    intersection() { full_airframe_v5_11(); fin_skin_region(1); }
 else if (part == "cover_nose")           difference() {   // v5.6 AC: lip trimmed where the skin overhangs it (v5.4 U)
     cover("nose");
     for (dz = [0 : 0.2 : 6]) translate([0, 0, -dz]) nose_overhang();

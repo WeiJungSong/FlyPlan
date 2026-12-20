@@ -1,4 +1,5 @@
-# X-40 v5.10 ArduPilot Plane baseline (SpeedyBee F405 Wing or Wing Mini, firmware target SpeedyBeeF405WING, Plane 4.7.x)
+# X-40 v5.11 ArduPilot Plane baseline (SpeedyBee F405 Wing or Wing Mini, firmware target SpeedyBeeF405WING, Plane 4.7.x)
+# v5.11: no parameter value changes over v5.10.
 # v5.10 changes over v5.9: airspeed mismatch protection (ArduPilot: these protections are off by default).
 #   ARSPD_OPTIONS bit 0 SpeedMismatchDisable + bit 1 AllowSpeedMismatchRecovery + bit 3 UseEkf3Consistency = 11.
 #   ARSPD_WIND_MAX / AHRS_WIND_MAX = 10 m/s, ARSPD_WIND_WARN = 7 m/s: set them to the highest wind you fly in.
