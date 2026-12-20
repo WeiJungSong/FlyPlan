@@ -1,0 +1,37 @@
+# CHANGELOG
+
+FlyPlan 版本演進摘要（每版詳細變更見對應 commit message；以 tag 取回任一版本）。
+
+| 順序 | 版本 / Tag | 日期 | 摘要 |
+|---|---|---|---|
+| 1 | grok_v1 | 2026-09（2026-12-18 打包上傳） | grok_v1: Archive 2026-09 open-source VR FPV 3D-printed aircraft project |
+| 2 | v1 | 2026-12-18 | v1: X-40 baseline blended-wing airframe and first aero assessment |
+| 3 | v2 | 2026-12-18 | v2: Enlarge and move back twin fins, add motor up-thrust, align spar, widen tips |
+| 4 | v3 | 2026-12-18 | v3: Add ventral skids, rudder slots, anhedral and pitot hole (archive only) |
+| 5 | v4 | 2026-12-18 | v4: Rebuild airfoil, twist, prop position, thrust line, fins and CG layout |
+| 6 | v4.1 | 2026-12-18 | v4.1: Retune reflex and washout, move first-flight CG, add CG dimples |
+| 7 | v4.2 | 2026-12-18 | v4.2: Separate elevons, open closed bays, add nose ballast pocket |
+| 8 | v4.3 | 2026-12-18 | v4.3: Option C twin fins, fix nose breakout, open all bays, 220 mm part split |
+| 9 | v4.4 | 2026-12-18 | v4.4: Fix CG, spars, hatches and covers, elevon hinge, and print split |
+| 10 | v4.5 | 2026-12-18 | v4.5: Add elevon servo bays, rudder Bowden tubes, cover magnets and motor mounts |
+| 11 | v4.6 | 2026-12-18 | v4.6: Smooth Bowden path, heat-set motor nuts, stronger cover magnets, longer aft spar |
+| 12 | v4.7 | 2026-12-18 | v4.7: Fix part selector, remove cover tongue, reroute Bowden, fix firewall recess |
+| 13 | v5.0 | 2026-12-18 | v5.0: Integrate Plan C electronics, O4 Pro nose camera, pitot and tricycle landing gear |
+| 14 | v5.1 | 2026-12-18 | v5.1: Add steerable nose gear and fix six structural, EMI, cooling and takeoff issues |
+| 15 | v5.2 | 2026-12-18 | v5.2: Restore VTX install path and battery fit, redo VTX cooling, fix params |
+| 16 | v5.3 | 2026-12-19 | v5.3: Enlarge FC bay, restore skin bridges, side VTX exhaust, nose cover pin |
+| 17 | v5.4 | 2026-12-19 | v5.4: Remove nose pin, restore steering pocket, widen VTX bay, free nose cover |
+| 18 | v5.5 | 2026-12-19 | v5.5: Redirect side exhaust upward, recover wall thickness, move nose pivot, limit servo throw |
+| 19 | v5.6 | 2026-12-19 | v5.6: Remove side ducts, vent VTX through nose cover louvers, set airspeed limits from CFD |
+| 20 | v5.7 | 2026-12-19 | v5.7: Single-pass VTX duct with exhaust chimney, sliding airspeed tray, slanted louvers |
+| 21 | v5.8 | 2026-12-19 | v5.8: Restore bottom rear intake, replace chimney with airspeed mount, widen tray |
+| 22 | v5.9 | 2026-12-19 | v5.9: Make the airspeed tray captive with U-shaped mount feet and cover stop post |
+| 23 | v5.10 | 2026-12-19 | v5.10: Open silicone tube path under camera seat, add battery spacers, isolate hot air |
+| 24 | v5.11 | 2026-12-19 | v5.11: Size rear battery spacer by measured battery length, ease tube bend radius |
+| 25 | v5.12 | 2026-12-19 | v5.12: Route O4 Pro antennas out the side walls with quick-release clips |
+| 26 | v5.13 | 2026-12-19 | v5.13: Move ELRS receiver to right fin root, embed fin and wing antennas |
+| 27 | v5.14 | 2026-12-20 | v5.14: Move receiver outboard in pocket, open coax groove, widen CRSF channel, add RSSI_TYPE |
+| 28 | docs-law-2026-12-19 | 2026-12-19 | docs: Add official Taiwan regulation sources downloaded 2026-12-19 |
+| 29 | docs-2026-12-20 | 2026-12-20 | docs: Add regulation report, flight-controller requirements, 3D-print comparison and purchase sheet |
+
+備註：v5.15 依 MW 指示暫不納入本倉庫。
