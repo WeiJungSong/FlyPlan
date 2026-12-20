@@ -17,6 +17,7 @@ X-40 Nightmare 1,000 mm 級遙控固定翼的設計、模擬、列印、採購�
 | `v1` ～ `v4`、`v4.1` ～ `v4.7`、`v5.0` ～ `v5.14` | X-40 各版本 |
 | `docs-law-2026-12-19` | 法規核實用的官方資料 |
 | `docs-2026-12-20` | 最外層專案文件（法規核實報告、飛控需求清單、3D 列印比較、台灣採購表） |
+| `simulator-v5.14` | v5.14 全 3D 組裝與 CFD 擬真飛行模擬器 |
 
 目前最新的 X-40 版本是 **v5.14**。v5.15 仍在開發中，依指示暫不納入本倉庫。
 
@@ -45,8 +46,10 @@ FlyPlan/
 │   ├── requirements/  飛控系統需求清單
 │   ├── manufacturing/ 機體 3D 列印規格與台灣列印服務比較
 │   └── procurement/   v5.0 採購 BOM、v5.14 台灣採購表（每分頁一個 CSV）
-└── archive/
-    └── grok_v1/       2026-09 開源 VR FPV 專案，原結構保存
+├── archive/
+│   └── grok_v1/       2026-09 開源 VR FPV 專案，原結構保存
+└── simulator/         3D 模擬器，依機體版本分子資料夾（對應 Drive「3D模擬器/vX.XX」）
+    └── v5.14/         x40_v5_14_3d_simulator.html（單檔，用瀏覽器開啟）＋使用與驗證說明 .md
 ```
 
 ## 整理規則
@@ -58,3 +61,4 @@ FlyPlan/
 - v5.1 的 SCAD 與 param 在 Drive 只存成 Google 文件，已匯出為純文字原始碼（移除檔頭 BOM，換行改為 LF）。
 - 不納入的重複檔：grok_v1 `limespy_stl/x/` 底下 84 個 3MF 解壓檔（可由同層 .3mf 還原），以及 v1、v2、v4.3 的 SCAD 與 v5.14 的 SCAD、param 共 5 份同名 Google 文件副本。
 - 大檔直接存入倉庫，不使用 Git LFS。
+- `simulator/` 依版本分子資料夾保存，各版模擬器並存、只新增不覆蓋，方便跨版本比對。模擬器 HTML 開啟時需連網載入 Three.js 與 Tailwind CSS（CDN）。
