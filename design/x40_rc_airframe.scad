@@ -1,5 +1,5 @@
 // ============================================================================
-// X-40 RC Airframe - v5.11 (v5.10 review: rear battery spacer sized to the measured pack, tube path R 24 mm)
+// X-40 RC Airframe - v5.12 (external O4 Pro antennas: side ports + removable clips, VTX cable groove moved left)
 // Parametric OpenSCAD source.  Coordinates: X = span (right +),
 // Y = forward (nose tip at +516.8), Z = up.  Units: mm.
 // ----------------------------------------------------------------------------
@@ -133,6 +133,13 @@
 //       matching spacer (74.0 / 74.5 / 75.0 / 75.5 mm -> 3.8 / 3.3 / 2.8 / 2.3 mm). The rear gap that carries the
 //       battery leads and signal wires equals this thickness; pack_len > 75.5 mm leaves less than 2.3 mm.
 //   AU. Pitot tubes: path re-laid with R 24 mm arcs (v5.10: R 10) and checked clear of every part for 4.0 / 4.5 / 4.8 mm OD.
+// v5.12 changes over v5.11:
+//   AV. O4 Pro antenna side ports (both sides): stepped rectangular port through the VTX pocket side wall at y 416..426,
+//       inner part 10 x 7 mm (z 0..7) from the pocket (x 18.5) to x 27.0, counterbore 12 x 9 mm from x 27.0 to the skin.
+//   AW. antenna_clip_R / _L (PETG): flush plug for the port (0.15 mm clearance, seats on the counterbore step), with a
+//       side-entry cable slot (ant_coax_d - 0.1 wide, ant_coax_d + 0.1 bore) so an antenna is changed without threading
+//       its connector through a hole, 4 crush ribs (0.15 mm press fit) and a 3 x 1 mm pry notch at the bottom edge.
+//   AX. battery_spacer_front cable groove moved to x -16.5..-12.5 (left), in line with the signal tunnel (x -24..-12).
 //   5. Tricycle landing gear, removable: 3 mm music-wire mains in L-grooves
 //      under flush clamps (3 x M3 heat-set inserts each) at y = -46, wheel
 //      55 mm at x = +-106.5; steerable 3 mm Ti-6Al-4V/316L nose leg in 4 mm brass
@@ -215,6 +222,7 @@ vtx_y = 429.5; vtx_w = 35;  vtx_l = 37;  vtx_z0 = -6;  vtx_h = 16;      // v5.0:
 cam_c = [0, 454, 43];  cam_tilt = 15;  cam_dim = [20, 25.6, 23.3];   // v5.0: O4 Pro camera module (W, L along lens axis, H)
 lens_d = 17;  lens_half_angle = 40;  lens_len = 5;                                   // conical lens window
 pitot_d = 6.2;  pitot_y0 = 452;  // v5.1: 4 mm solid wall ahead of VTX pocket (y=411..448)                                       // v5.0: 6 mm pitot tube on the centre line, z = 0
+ant_coax_d = 1.13;   // v5.12 AW: antenna coax outer diameter (measure the antenna; slot = d - 0.1, bore = d + 0.1)
 pack_len = 74.0;   // v5.11 AT: measured length (y) of the finished 2 x 2 21700 pack, mm
 /* [Landing gear] */
 gear_wire_d   = 3.0;     // music wire
@@ -446,7 +454,7 @@ module hatch_cuts() {
 
 
 // v5.6 AC: airframe skin around the nose cover front lip (v5.4 U swept trim: only the lip under the overhang is cut)
-module nose_overhang() { render() intersection() { full_airframe_v5_11(); translate([-8, 464, 24]) cube([16, 12, 16]); } }   // v5.8 AJ
+module nose_overhang() { render() intersection() { full_airframe_v5_12(); translate([-8, 464, 24]) cube([16, 12, 16]); } }   // v5.8 AJ
 
 module cover(name) {
     for (h = HATCHES) if (h[6] == name)
@@ -562,6 +570,7 @@ module bays() {
     // v5.5 W: pocket widened to 37 mm over y=411..440 (z -2..10) -> 1.75 mm side gaps, front corner wall restored 1.87 -> 4.27 mm
     translate([0, 425.5, (-2 + vtx_z0 + vtx_h)/2]) cube([vtx_w + 2, 29, vtx_z0 + vtx_h + 2], center = true);
     // v5.1: dedicated vertical pitot silicone-tube channel at y=451..459 (3 mm solid wall ahead of VTX pocket)
+    for (s = [-1, 1]) mirror([s < 0 ? 1 : 0, 0, 0]) ant_port();                  // v5.12 AV
     translate([0, 455, 11]) cube([11, 8, 29], center = true);                      // v5.10 AP: widened 8 -> 11 mm (two 4.5 mm tubes)
     translate([-6.5, 437.5, 13]) cube([13, 21.5, 12.6]);                          // v5.10 AP: slot + coax riser joined under the camera seat (x +-6.5, y 437.5..459, z 13..25.6)
     difference() { camera_blister(); main_body(); }   // blister belongs to the nose cover
@@ -739,6 +748,25 @@ module nose_tray_stop() {
     // v5.9 AN: post on the cover_nose underside, 0.4 mm behind the tray rear edge (y 391.0), fused to the spine wall and roof
     translate([6.0, 387.6, 32.5]) cube([4.2, 3.0, 24.5]);   // z 32.5..57.0 (cover shell here z 56.0..59.1; spine wall at x 10.2 z 49.5..57.8)
 }
+module ant_port() {   // v5.12 AV: right-hand port (mirrored for the left)
+    translate([18.0, 416, 0]) cube([9.0, 10, 7]);                                  // x 18.0..27.0 (opens into the pocket at x 18.5)
+    translate([27.0, 415, -1]) cube([20, 12, 9]);                                  // counterbore x 27.0 .. outside
+}
+module antenna_clip(s = 1) {   // v5.12 AW: print 2 (s = 1 right, s = -1 left)
+    mirror([s < 0 ? 1 : 0, 0, 0]) difference() {
+        intersection() {
+            union() {
+                translate([18.7, 416.15, 0.15]) cube([8.45, 9.7, 6.7]);           // inner plug (inner face 0.2 mm outside the pocket wall)
+                translate([27.15, 415.15, -0.85]) cube([20, 11.7, 8.7]);          // counterbore part, seats on the x 27.0 step
+                for (ry = [417.5, 424.5], rz = [-0.15, 6.85]) translate([19.2, ry - 0.3, rz]) cube([7.6, 0.6, 0.3]);   // 4 crush ribs: 0.15 mm press fit in the 10 x 7 port
+            }
+            outer();                                                               // flush with the skin
+        }
+        translate([17, 421 - (ant_coax_d - 0.1)/2, 3.5]) cube([40, ant_coax_d - 0.1, 10]);   // side-entry cable slot (from the top face)
+        translate([17, 421, 3.5]) rotate([0, 90, 0]) cylinder(h = 40, d = ant_coax_d + 0.1, $fn = 16);   // cable bore
+        translate([25, 419.5, -1.5]) cube([30, 3, 1.65]);                          // pry notch at the bottom edge (flush side)
+    }
+}
 module battery_spacer_front() {
     // v5.10 AQ/AR: PETG, glued to the battery-bay front wall (y = 411). Pack front face at y 407.2 (pack 74 mm, 0.2 mm play).
     //              Top seal plate z 22..29.5 over the full bay width; side legs x +-20.5..23 down to the floor (z -15)
@@ -749,7 +777,7 @@ module battery_spacer_front() {
             translate([-23, 407.2, 22]) cube([46, 3.8, 7.5]);
             for (s = [-1, 1]) translate([s > 0 ? 20.5 : -23, 407.2, -15]) cube([2.5, 3.8, 37]);
         }
-        translate([12.5, 407.0, 21]) cube([4, 3.0, 10]);                          // VTX cable groove 4 x 2.8 mm, open to the pack, 1.0 mm web at the wall
+        translate([-16.5, 407.0, 21]) cube([4, 3.0, 10]);                          // VTX cable groove 4 x 2.8 mm, open to the pack, 1.0 mm web at the wall
         for (m = [0, 1]) mirror([m, 0, 0]) hull() {                               // outer top corners follow the cover side slope (>= 0.4 mm clearance)
             translate([20.6, 406, 29.5]) cube([0.01, 6, 0.01]); translate([24, 406, 24.74]) cube([0.01, 6, 0.01]); translate([24, 406, 31]) cube([0.01, 6, 0.01]);
         }
@@ -761,7 +789,7 @@ module battery_spacer_rear() {
     assert(pack_len <= 75.5, "pack longer than 75.5 mm: rear wire gap would be < 2.3 mm");
     translate([-10, 329, 4]) cube([16, 77.8 - pack_len, 20]);   // v5.11 AT
 }
-module full_airframe_v5_11() {
+module full_airframe_v5_12() {
     difference() {
         outer();
         if (include_bays) { bays(); hatch_cuts(); magnet_pockets_airframe(); }
@@ -771,7 +799,7 @@ module full_airframe_v5_11() {
 }
 module body_core() {   // airframe minus control surfaces and fin skins
     difference() {
-        full_airframe_v5_11();
+        full_airframe_v5_12();
         for (s = [-1,1]) { elevon_region(s); rudder_region(s); fin_skin_region(s); }
     }
 }
@@ -817,12 +845,12 @@ CELLS = [
 module cell(c) { translate([c[1], c[3], -300]) cube([c[2] - c[1], c[4] - c[3], 600]); }
 
 
-if (part == "all") full_airframe_v5_11();
+if (part == "all") full_airframe_v5_12();
 else if (part == "outer") outer();
 else if (part == "main_body") main_body();
-else if (part == "elevon_R") intersection() { full_airframe_v5_11(); elevon_region(1); }
-else if (part == "rudder_R") intersection() { full_airframe_v5_11(); rudder_region(1); }
-else if (part == "fin_R")    intersection() { full_airframe_v5_11(); fin_skin_region(1); }
+else if (part == "elevon_R") intersection() { full_airframe_v5_12(); elevon_region(1); }
+else if (part == "rudder_R") intersection() { full_airframe_v5_12(); rudder_region(1); }
+else if (part == "fin_R")    intersection() { full_airframe_v5_12(); fin_skin_region(1); }
 else if (part == "cover_nose")           difference() {   // v5.6 AC: lip trimmed where the skin overhangs it (v5.4 U)
     cover("nose");
     for (dz = [0 : 0.2 : 6]) translate([0, 0, -dz]) nose_overhang();
@@ -838,6 +866,8 @@ else if (part == "airspeed_mount")       airspeed_mount();
 else if (part == "airspeed_tray")        airspeed_tray();
 else if (part == "battery_spacer_front") battery_spacer_front();
 else if (part == "battery_spacer_rear")  battery_spacer_rear();
+else if (part == "antenna_clip_R")       antenna_clip(1);
+else if (part == "antenna_clip_L")       antenna_clip(-1);
 else if (part == "motor_firewall")       motor_firewall_disc();
 else if (part == "gear_clamp_R")         gear_clamp(1);
 else if (part == "camera_seat")          camera_seat();
