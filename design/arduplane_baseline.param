@@ -1,4 +1,8 @@
-# X-40 v5.5 ArduPilot Plane baseline (SpeedyBee F405 Wing or Wing Mini, firmware target SpeedyBeeF405WING, Plane 4.7.x)
+# X-40 v5.6 ArduPilot Plane baseline (SpeedyBee F405 Wing or Wing Mini, firmware target SpeedyBeeF405WING, Plane 4.7.x)
+# v5.6 additions over v5.5:
+#   - AIRSPEED_MIN / AIRSPEED_CRUISE / AIRSPEED_MAX set explicitly. OpenFOAM RANS (clean airframe) combined with the VLM
+#     elevon derivatives gives a minimum trimmed speed of about 10.5 m/s (trimmed CL ~0.41 at elevon about -19 deg);
+#     ArduPilot asks for AIRSPEED_MIN at least 25 % above stall, so 13.5 m/s. Approach and landing at or above 13.5 m/s.
 # v5.5 additions over v5.4:
 #   - Conservative SERVO6_MIN/MAX = 1300/1700 (+-200 us ~ +-18..24 deg initial throw on EMAX ES08MA II) to prevent
 #     stalling against the +-38.7 deg steering pocket wall (pocket shifted 3 mm aft to y=192..212 for hub wrench access)
@@ -45,6 +49,9 @@ STEER2SRV_DRTMIN,300       # v5.3: lower limit 300 cdeg of the 4500 full-scale s
 THR_MAX,90                 # cap max throttle to 90% (~40 A peak) inside 4S1P Molicel P42A 45 A continuous rating
 #
 # ---- airspeed (MS4525DO on I2C) ----
+AIRSPEED_MIN,13.5          # v5.6: >= 1.25 x 10.6 m/s minimum trimmed speed (CFD + VLM elevon); also the lower end of FBWB/speed scaling
+AIRSPEED_CRUISE,16         # v5.6: cruise target (CFD: 0.81 g/s VTX cooling flow at 16 m/s)
+AIRSPEED_MAX,26            # v5.6: highest CFD-checked speed (nose cover held down by louvre suction)
 ARSPD_TYPE,1
 ARSPD_USE,0                # MAIDEN SAFETY: keep 0 on Flight 1 while ARSPD_AUTOCAL=1 calibrates ratio; set to 1 on Flight 2
 ARSPD_AUTOCAL,1            # auto-calibrate airspeed ratio during maiden flight
