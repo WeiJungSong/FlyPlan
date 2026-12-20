@@ -1,4 +1,5 @@
-# X-40 v5.8 ArduPilot Plane baseline (SpeedyBee F405 Wing or Wing Mini, firmware target SpeedyBeeF405WING, Plane 4.7.x)
+# X-40 v5.9 ArduPilot Plane baseline (SpeedyBee F405 Wing or Wing Mini, firmware target SpeedyBeeF405WING, Plane 4.7.x)
+# v5.9: no parameter value changes over v5.8 (airframe change is the captive airspeed tray only).
 # v5.8 changes over v5.7:
 #   - TRIM_THROTTLE 35 kept as a start value only: the v5.7 note "~42 W at 16 m/s" is airframe drag power (41.7 W), not
 #     electrical power. Set TRIM_THROTTLE to the mean throttle of a level FBWA leg at 16 m/s from the Flight 1 log.

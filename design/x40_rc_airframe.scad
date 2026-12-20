@@ -1,5 +1,5 @@
 // ============================================================================
-// X-40 RC Airframe - v5.8 (v5.7 review: 22x5 inlet + rear intake, chimney replaced by light airspeed mount, full-airframe cover trim)
+// X-40 RC Airframe - v5.9 (v5.8 review: captive airspeed tray - U-foot mount, 1.5 mm rail engagement, cover stop post)
 // Parametric OpenSCAD source.  Coordinates: X = span (right +),
 // Y = forward (nose tip at +516.8), Z = up.  Units: mm.
 // ----------------------------------------------------------------------------
@@ -15,7 +15,7 @@
 //      battery (y 411..448, slides in from the battery bay) with bottom inlet /
 //      outlet cooling slots; camera module tilted up 15 deg under a 2.5 mm camera
 //      blister that is part of the nose hatch cover, conical lens window, printable
-//      camera seat; MS4525DO on removable PETG airspeed_tray held by airspeed_mount (y 390..411.5, z 32..40); 6 mm pitot tube
+//      camera seat; MS4525DO on captive PETG airspeed_tray in airspeed_mount (y 391..413.4, z 32..45), cover stop post; 6 mm pitot tube
 //      on the centre line through the nose tip (printed side boom removed).
 //   3. Avionics hatch y 220..322: GPS at the rear (114 mm from the VTX), Pi Zero
 //      2 W + UBEC at the front. Battery power tunnel to the FC/PDB moved to x = 14,
@@ -106,6 +106,18 @@
 //       114.5 mm3 off the cover front and opened 70 mm2 of nose skin.
 //   AK. airspeed_tray lips 20.5 mm apart (v5.7: 19.0 mm, narrower than the 20 mm MS4525DO board). The tongue sits in a
 //       closed rail slot: remove the tray by sliding it 2.5 mm aft, then lifting.
+// v5.9 corrections to v5.8 (rendered mesh checks; the airframe, vent, louvres and outer mold are unchanged):
+//   AL. airspeed_mount: glue footprint 44.8 -> 155 mm2 (U-foot: front strip y 411.2..413.6 + wings x +-10.5..13.5 beside the vent),
+//       rails widened to x +-8.3..12.2 and filled down to the floor so a 2.2 mm outer rail wall remains with the deeper slot.
+//   AM. tray retention: v5.8 rail ledges were 0.40 mm (0.10 mm with the 0.3 mm side play) and the tray pivoted freely
+//       -5..+10 deg in the slot. Now: 1.5 mm ledges (>= 1.3 mm with side play), 0.2 mm clearance top/bottom/side,
+//       tongue 2.4 mm long over the full rail depth; a 3 mm EVA pad under the tray rear rests on the pack.
+//   AN. nose_tray_stop: a post on the cover_nose underside sits 0.4 mm behind the tray (x 6..10.2, y 387.6..390.6, down to z 32.5).
+//       With the cover on, the tray cannot slide the 2.2 mm it needs to leave the rails. Cover off: slide 2.5 mm aft, lift.
+//   AO. 13 mm wide notch in the mount back plate above z 33.8 for forward-facing pressure ports and tubes.
+//   Option checked and rejected: MS4525DO in the avionics bay. No tube path from the pitot slot (y 451..459) to y 319 keeps
+//       >= 2.2 mm walls: the nose is 22..27 mm half-width at y 430..445 beside the 18.5 mm VTX pocket, and a path over the
+//       pack crosses the battery drop opening.
 //   5. Tricycle landing gear, removable: 3 mm music-wire mains in L-grooves
 //      under flush clamps (3 x M3 heat-set inserts each) at y = -46, wheel
 //      55 mm at x = +-106.5; steerable 3 mm Ti-6Al-4V/316L nose leg in 4 mm brass
@@ -418,7 +430,7 @@ module hatch_cuts() {
 
 
 // v5.6 AC: airframe skin around the nose cover front lip (v5.4 U swept trim: only the lip under the overhang is cut)
-module nose_overhang() { render() intersection() { full_airframe_v5_8(); translate([-8, 464, 24]) cube([16, 12, 16]); } }   // v5.8 AJ
+module nose_overhang() { render() intersection() { full_airframe_v5_9(); translate([-8, 464, 24]) cube([16, 12, 16]); } }   // v5.8 AJ
 
 module cover(name) {
     for (h = HATCHES) if (h[6] == name)
@@ -439,6 +451,7 @@ module cover(name) {
                 if (name == "elevon_servo_R" || name == "elevon_servo_L")
                     translate([h[0] + sign(h[0])*13, eservo_shaft_y, 0]) cube([4, 20, 600], center = true);
             }
+            if (name == "nose") nose_tray_stop();   // v5.9 AN
         }
 }
 
@@ -678,35 +691,38 @@ module vtx_heat_shield_tray() {
     }
 }
 module airspeed_mount() {
-    // v5.8 AI: 0.7 g PETG mount glued on the nose-hatch floor strip y 413.6..415.6 (between battery bay y 411 and VTX vent y 416),
-    //          carrying the slide-in rails (y 411.2..413.6, z 30.8..36.2) for airspeed_tray; leaves the vent and louvres open
-    translate([0, 1.6, 0]) difference() {   // v5.8: whole mount 1.6 mm forward so the rails clear the battery drop opening (y <= 411)
+    // v5.9 AL/AO: PETG mount glued on the nose-hatch floor (z = 25) between the battery drop opening (y <= 411) and the VTX vent
+    //             (x +-10, y 416..430). Glue footprint 155 mm2. Tray slot x +-10.0, y 411.0..413.6, z 31.8..34.0.
+    difference() {
         union() {
-            translate([0, 413.0, 30.6]) cube([22.4, 2.0, 11.2], center = true);          // back plate y 413.6..415.6, z 25..36.2
-            for (s = [-1, 1]) translate([s * 9.5, 410.8, 33.5]) cube([2.4, 2.4, 5.4], center = true);   // rails (as v5.7)
+            translate([-12.2, 413.6, 25]) cube([24.4, 2.0, 11.2]);                  // back plate x +-12.2, y 413.6..415.6, z 25..36.2
+            for (s = [-1, 1]) translate([s > 0 ? 8.3 : -12.2, 411.2, 25]) cube([3.9, 2.4, 11.2]);   // rails x +-8.3..12.2, floor to z 36.2
+            translate([-12.2, 411.2, 25]) cube([24.4, 2.4, 2.0]);                   // U-foot front strip y 411.2..413.6
+            for (s = [-1, 1]) translate([s > 0 ? 10.5 : -13.5, 415.6, 25]) cube([3.0, 8.4, 2.0]);   // U-foot wings beside the vent
         }
-        translate([0, 410.45, 33.0]) cube([18.0, 2.1, 2.4], center = true);              // tongue slot (as v5.7)
+        translate([-10.0, 411.0, 31.8]) cube([20.0, 2.6, 2.2]);                     // tongue slot (1.5 mm ledges at x +-8.3..10.0)
+        translate([-6.5, 413.4, 33.8]) cube([13.0, 2.4, 3.0]);                      // AO: port / tube notch
     }
 }
 module airspeed_tray() {
-    // v5.7 AE: removable slide-in PETG tray for Matek ASPD-4525 / Holybro MS4525DO (20x20 mm, 15 mm M2.5 holes)
-    //          Mounts at y=389.4..411.0, z=32.0..33.8 (>=2.5 mm above 21700 pack, >=4.5 mm below cover_nose).
-    //          Lift straight up to drop battery vertically into y=329..411 bay.
-    translate([0, 1.6, 0]) difference() {   // v5.8: follows the airspeed_mount 1.6 mm forward
+    // v5.9 AM: slide-in PETG tray for Matek ASPD-4525 / Holybro MS4525DO (20 x 20 mm board, 15 mm M2.5 holes; a flat
+    //          platform, so foam tape also works). Platform y 391.0..411.0, z 32.0..33.8; tongue x +-9.8, y 411.0..413.4.
+    //          Put a 3 mm EVA pad under the platform rear (y 391..399): it rests on the pack top (z 28.4).
+    difference() {
         union() {
-            // main sensor platform (21 x 20 mm at y=389.4..409.4, z=32.0..33.8)
-            translate([0, 399.4, 32.9]) cube([22.5, 20.0, 1.8], center = true);   // v5.8: 22.5 wide so the lips clear a 20 mm board
-            // front engagement tongue that slides into the airspeed_mount rails (y=409.4..411.2, 0.3 mm clearance all around)
-            translate([0, 410.3, 32.9]) cube([17.4, 1.8, 1.8], center = true);
-            // side retention lips (1.4 mm tall)
-            for (s = [-1, 1]) translate([s * 10.75, 399.4, 34.4]) cube([1.0, 20.0, 1.4], center = true);   // v5.8: 20.5 mm between lips (v5.7: 19.0 mm, a 20 mm board did not fit)
+            translate([-11.25, 391.0, 32.0]) cube([22.5, 20.0, 1.8]);              // platform
+            translate([-9.8, 411.0, 32.0]) cube([19.6, 2.4, 1.8]);                 // tongue: 0.2 mm side / top / bottom / front clearance
+            for (s = [-1, 1]) translate([s > 0 ? 10.25 : -11.25, 391.0, 33.8]) cube([1.0, 20.0, 1.4]);   // lips, 20.5 mm apart
         }
-        // 4 x M2.5 mounting holes at 15 x 15 mm spacing (Matek ASPD-4525 standard)
         for (sx = [-1, 1], sy = [-1, 1])
-            translate([sx * 7.5, 399.4 + sy * 7.5, 32.9]) cylinder(h = 6, d = 2.6, center = true, $fn = 16);
+            translate([sx * 7.5, 401.0 + sy * 7.5, 32.9]) cylinder(h = 6, d = 2.6, center = true, $fn = 16);
     }
 }
-module full_airframe_v5_8() {
+module nose_tray_stop() {
+    // v5.9 AN: post on the cover_nose underside, 0.4 mm behind the tray rear edge (y 391.0), fused to the spine wall and roof
+    translate([6.0, 387.6, 32.5]) cube([4.2, 3.0, 24.5]);   // z 32.5..57.0 (cover shell here z 56.0..59.1; spine wall at x 10.2 z 49.5..57.8)
+}
+module full_airframe_v5_9() {
     difference() {
         outer();
         if (include_bays) { bays(); hatch_cuts(); magnet_pockets_airframe(); }
@@ -716,7 +732,7 @@ module full_airframe_v5_8() {
 }
 module body_core() {   // airframe minus control surfaces and fin skins
     difference() {
-        full_airframe_v5_8();
+        full_airframe_v5_9();
         for (s = [-1,1]) { elevon_region(s); rudder_region(s); fin_skin_region(s); }
     }
 }
@@ -762,12 +778,12 @@ CELLS = [
 module cell(c) { translate([c[1], c[3], -300]) cube([c[2] - c[1], c[4] - c[3], 600]); }
 
 
-if (part == "all") full_airframe_v5_8();
+if (part == "all") full_airframe_v5_9();
 else if (part == "outer") outer();
 else if (part == "main_body") main_body();
-else if (part == "elevon_R") intersection() { full_airframe_v5_8(); elevon_region(1); }
-else if (part == "rudder_R") intersection() { full_airframe_v5_8(); rudder_region(1); }
-else if (part == "fin_R")    intersection() { full_airframe_v5_8(); fin_skin_region(1); }
+else if (part == "elevon_R") intersection() { full_airframe_v5_9(); elevon_region(1); }
+else if (part == "rudder_R") intersection() { full_airframe_v5_9(); rudder_region(1); }
+else if (part == "fin_R")    intersection() { full_airframe_v5_9(); fin_skin_region(1); }
 else if (part == "cover_nose")           difference() {   // v5.6 AC: lip trimmed where the skin overhangs it (v5.4 U)
     cover("nose");
     for (dz = [0 : 0.2 : 6]) translate([0, 0, -dz]) nose_overhang();
