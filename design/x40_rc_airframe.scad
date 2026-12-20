@@ -1,32 +1,28 @@
 // ============================================================================
-// X-40 RC Airframe - v4.4 (CG recovery, closed hatches, verified print split)
+// X-40 RC Airframe - v4.5 (servo/linkage/motor-mount/cover retention)
 // Parametric OpenSCAD source.  Coordinates: X = span (right +),
 // Y = forward (nose tip at +516.8), Z = up.  Units: mm.
 // ----------------------------------------------------------------------------
-// Based on x40_rc_airframe_v4_3_parametric.scad. Outer mold (airfoil, twist,
-// planform, nacelles, Option C fins, skids) is unchanged from v4.3.
-// v4.4 changes vs v4.3 (checked with VLM + NeuralFoil + 6-DOF modes, wall-
-// thickness audit of every internal feature, control-surface swing tests and
-// a part-split volume audit; see the v4.4 report):
-//   1. Battery bay y 368 -> 380, z 10 -> 8: most-forward position keeping
-//      >= 3 mm wall below the canopy floor. Natural CG y -24.6 -> -21.4;
-//      maiden-CG (y = -8.3) ballast 47 g -> 36 g.
-//   2. Ballast pocket (-5, 456): 12 x 22 x 14 mm = 3.7 cm3 (42 g solid lead).
-//   3. Airspeed sensor bay moved to (8, 440): the v4.3 sensor bay sat inside
-//      the battery bay volume.
-//   4. Main spar 560 -> 460 mm: the v4.3 spar left the wing leading edge at
-//      |x| > 255 mm. Aft spar z -2 -> +1 mm (bottom wall 0.6 -> 3.6 mm).
-//   5. Separate hatches (min skin bridge 11 mm) replace the continuous
-//      y = 37..442 top slot; 8 cover parts sit on 3 mm ledges. Internal wiring
-//      tunnels replace the open wiring hatch.
-//   6. Elevon servo bays (+-420, -232) with bottom covers and wire tunnels;
-//      motor-wire bores from the ESC bays through both nacelles.
-//   7. Elevon leading-edge bevel on a straight hinge axis: clear to 30 deg up /
-//      20 deg down (v4.3 square cut touches at 12 deg up / 14 deg down).
-//      Rudder (1.5 mm gap) swing-tested clear to +-30 deg.
-//   8. Print split rebuilt: 22 part files (35 pieces with mirrored *_R parts),
-//      all within 220 x 220 x 250 mm, part volumes sum to the airframe volume
-//      (v4.3 split missed 420 cm3, duplicated 254 cm3, 5 of 9 parts too big).
+// Based on x40_rc_airframe_v4_4_parametric.scad. Wing, fins, skids and all
+// v4.4 bays are unchanged. v4.5 closes the open items listed in the v4.4 notes
+// (every change checked with: geometry diff against v4.4, wall-thickness audit,
+// cover/airframe interference, magnet-pocket audit, control-surface swing
+// tests, part-split volume audit, and a re-run of the aerodynamic analysis):
+//   1. Elevon servo bays resized for a 9 g servo lying on its side
+//      (32 x 34 x 13 mm at y = -228), horn slot in each bottom cover.
+//   2. Rudder linkage: two 3.2 mm Bowden-tube channels from the rudder servo
+//      bay to exits on the top skin just inboard of each fin root.
+//   3. Cover retention: 3 x 1 mm magnet pockets (18 per airframe, 18 in covers)
+//      on 5 mm ledges (0.9 mm wall each side); other ledges stay 3 mm.
+//   4. ESC covers: 2 inlet + 2 outlet cooling slots each.
+//   5. Elevon-servo wire tunnels re-routed over the aft spar (the v4.4 tunnel
+//      crossed the 6 mm spar channel at x = +-274, so the spar blocked it).
+//   6. Motor mount: nacelles end at a mount face 32 mm ahead of the prop plane
+//      (y = -413) with M3 holes on a 16 x 19 mm cross pattern + 8 mm centre
+//      hole; prop plane stays at y = -445. In v4.4 the mount face was at
+//      y = -437, which put the prop near y = -469 instead of -445.
+// v4.4 history: battery bay y 380, ballast pocket (-5, 456), spar fixes,
+// separate hatches, elevon LE bevel, 220 x 220 x 250 print split.
 // ============================================================================
 
 /* [Build Selection] */
@@ -68,6 +64,11 @@ nacelle_front_y = 15;
 nacelle_r_front = 34;
 nacelle_r_rear  = 29;
 motor_wire_d    = 8;
+motor_stack     = 32;     // v4.5: mount face -> prop plane (2212 can + prop adapter)
+motor_bolt_a    = 16;     // v4.5: cross-mount hole spacing (check against your motor)
+motor_bolt_b    = 19;
+motor_bolt_d    = 3.2;    // M3 clearance
+motor_center_d  = 8;
 
 /* [Fins - Option C] */
 fin_x       = 315;
@@ -89,14 +90,18 @@ skid_thk = 6;
 batt_y = 380;  batt_w = 46; batt_l = 76; batt_h = 46; batt_z = 8;    // most-forward bay with >= 3 mm walls
 ballast_x = -5; ballast_y = 456; ballast_w = 12; ballast_l = 22; ballast_h = 14; ballast_z = 2;   // 3.7 cm3 = 42 g solid lead
 aspd_x = 8;   aspd_y = 440;  aspd_w = 14; aspd_l = 24; aspd_h = 10; aspd_z = 2;
-eservo_x = 420; eservo_y = -232; eservo_w = 32; eservo_l = 26; eservo_h = 14; eservo_z = 2;
+eservo_x = 420; eservo_y = -228; eservo_w = 32; eservo_l = 34; eservo_h = 13; eservo_z = 1.5;   // v4.5: 9 g servo on its side, shaft outboard
+eservo_shaft_y = -233;   // horn slot centre in bottom cover
+rudder_tube_d = 3.2;      // v4.5: Bowden tube channels to both rudders
 main_spar_d = 8.2;  aft_spar_d = 6.2;
 main_spar_len = 460;  aft_spar_z = 1;   // v4.4: spar was 560 long (broke out of LE at x>255), aft spar z -2 -> 1 (0.6 -> 3.6 mm wall)
 cg_dimple_x = 95;   cg_dimple_z = -27.2;  cg_dimple_r = 3.5;
 
 /* [Hatch covers] */
 cover_t     = 2.0;   // cover thickness (vertical)
-ledge_w     = 3.0;   // ledge width around each opening
+// ledge widths are set per hatch in HATCHES (3 mm; 5 mm on the sides that carry magnets)
+magnet_d    = 3.2;   // v4.5: 3 x 1 mm disc magnets, pocket diameter
+magnet_t    = 1.1;   // pocket depth (airframe ledge and cover underside)
 cover_clear = 0.3;   // clearance per side
 
 // ---------------------------------------------------------------------------
@@ -158,10 +163,11 @@ module main_body() {
 
 // ---------------------------------------------------------------------------
 thrust_tilt = atan((prop_hub_z - cg_z) / (cg_y - prop_plane_y));
-motor_y = prop_plane_y + 20;
+motor_face_y = prop_plane_y + motor_stack;   // v4.5: motor mount face; prop plane stays at prop_plane_y
+motor_y = motor_face_y + 12;                 // start of nacelle cylinder (tail cone from face to here)
 nacelle_len = nacelle_front_y - motor_y;
 nacelle_front_z = prop_hub_z - (nacelle_front_y - prop_plane_y) * tan(thrust_tilt);
-echo(str("v4.4 Thrust line tilt (motor nose-down) = ", thrust_tilt, " deg; nacelle front z = ", nacelle_front_z));
+echo(str("v4.5 Thrust line tilt (motor nose-down) = ", thrust_tilt, " deg; nacelle front z = ", nacelle_front_z));
 
 module nacelles() {
     for (s=[-1,1]) {
@@ -218,15 +224,15 @@ module outer() { union() { main_body(); nacelles(); fins(); skids(); pitot(); } 
 module prism(x, y, w, l, z0 = -300, z1 = 300) { translate([x - w/2, y - l/2, z0]) cube([w, l, z1 - z0]); }
 
 // Hatch list: [x, y, w, l, z_floor, top(1)/bottom(-1), name]
-HATCHES = [
-  [0,       406,   46, 128,  25,  1, "nose"],       // canopy: battery + airspeed + ballast (y 342..470)
-  [0,       274.25, 42, 113.5, 20, 1, "avionics"],  // Pi Zero 2W + GPS
-  [0,       64,    40, 55,   16,  1, "fc"],
-  [ nacelle_x, 100, 30, 60,  26,  1, "esc_R"],
-  [-nacelle_x, 100, 30, 60,  26,  1, "esc_L"],
-  [0,      -125,   13, 24,   12,  1, "servo"],
-  [ eservo_x, eservo_y, eservo_w, eservo_l, eservo_z, -1, "elevon_servo_R"],
-  [-eservo_x, eservo_y, eservo_w, eservo_l, eservo_z, -1, "elevon_servo_L"]
+HATCHES = [   // [x, y, w, l, z_floor, side, name, ledge_x, ledge_y]  (v4.5: 5 mm ledge where magnets sit)
+  [0,       406,   46, 128,  25,  1, "nose",            5, 3],   // canopy: battery + airspeed + ballast (y 342..470)
+  [0,       274.25, 42, 113.5, 20, 1, "avionics",       5, 3],   // Pi Zero 2W + GPS
+  [0,       64,    40, 55,   16,  1, "fc",              5, 3],
+  [ nacelle_x, 100, 30, 60,  26,  1, "esc_R",           5, 3],
+  [-nacelle_x, 100, 30, 60,  26,  1, "esc_L",           5, 3],
+  [0,      -125,   13, 24,   12,  1, "servo",           3, 5],
+  [ eservo_x, eservo_y, eservo_w, eservo_l, eservo_z, -1, "elevon_servo_R", 5, 3],
+  [-eservo_x, eservo_y, eservo_w, eservo_l, eservo_z, -1, "elevon_servo_L", 5, 3]
 ];
 
 // 2 mm skin band just inside the top (s=1) or bottom (s=-1) surface, limited to
@@ -244,14 +250,51 @@ module hatch_cuts() {
         if (h[5] > 0) prism(h[0], h[1], h[2], h[3], h[4], 300);
         else          prism(h[0], h[1], h[2], h[3], -300, h[4]);
         // ledge recess (cover seat)
-        intersection() { skin_band(h[5], h[4]); prism(h[0], h[1], h[2] + 2*ledge_w, h[3] + 2*ledge_w); }
+        intersection() { skin_band(h[5], h[4]); prism(h[0], h[1], h[2] + 2*h[7], h[3] + 2*h[8]); }
     }
 }
 
 module cover(name) {
     for (h = HATCHES) if (h[6] == name)
-        intersection() { skin_band(h[5], h[4]);
-            prism(h[0], h[1], h[2] + 2*ledge_w - 2*cover_clear, h[3] + 2*ledge_w - 2*cover_clear); }
+        difference() {
+            intersection() { skin_band(h[5], h[4]);
+                prism(h[0], h[1], h[2] + 2*h[7] - 2*cover_clear, h[3] + 2*h[8] - 2*cover_clear); }
+            // v4.5: magnet pockets on the cover underside (leave 0.9 mm outer skin)
+            intersection() { depth_band(h[5], cover_t - magnet_t, cover_t + 0.5); magnet_columns(h[5]); }
+            // v4.5: ESC cover cooling slots (2 inlet, 2 outlet)
+            if (name == "esc_R" || name == "esc_L")
+                for (dy = [-24, -19, 19, 24]) translate([h[0], h[1] + dy, 0]) cube([18, 2.5, 600], center = true);
+            // v4.5: elevon servo horn slot (servo shaft outboard)
+            if (name == "elevon_servo_R" || name == "elevon_servo_L")
+                translate([h[0] + sign(h[0])*13, eservo_shaft_y, 0]) cube([4, 20, 600], center = true);
+        }
+}
+
+function axis_z(y) = prop_hub_z - (y - prop_plane_y)*tan(thrust_tilt);
+module motor_mount_holes(s) {
+    translate([s*nacelle_x, motor_y, axis_z(motor_y)]) rotate([-90 - thrust_tilt, 0, 0]) translate([0, 0, -13]) {
+        for (p = [[motor_bolt_a/2, 0], [-motor_bolt_a/2, 0], [0, motor_bolt_b/2], [0, -motor_bolt_b/2]])
+            translate([p[0], p[1], 0]) cylinder(h = 11, d = motor_bolt_d, $fn = 16);
+        cylinder(h = 7, d = motor_center_d, $fn = 20);
+    }
+}
+
+// v4.5: magnet spots [x, y, side(1 top / -1 bottom)] on the 4 mm ledges
+MAGNETS = [   // centred on 5 mm ledges -> 0.9 mm wall each side of a 3.2 mm pocket
+  [ 25.5, 360, 1], [-25.5, 360, 1], [ 25.5, 400, 1], [-25.5, 400, 1],      // nose canopy
+  [ 23.5, 274.25, 1], [-23.5, 274.25, 1],                                   // avionics
+  [ 22.5, 64, 1], [-22.5, 64, 1],                                           // FC
+  [ 102.5, 100, 1], [ 137.5, 100, 1], [-102.5, 100, 1], [-137.5, 100, 1],   // ESC covers
+  [0, -139.5, 1], [0, -110.5, 1],                                           // rudder servo
+  [ 401.5, eservo_y, -1], [ 438.5, eservo_y, -1], [-401.5, eservo_y, -1], [-438.5, eservo_y, -1]  // elevon servo (bottom)
+];
+// band between depth a and b below the top (s=1) or above the bottom (s=-1) surface
+module depth_band(s, a, b) { difference() { translate([0, 0, -s*a]) outer(); translate([0, 0, -s*b]) outer(); } }
+module magnet_columns(s, shift = [0,0,0]) {
+    for (m = MAGNETS) if (m[2] == s) translate([m[0], m[1], -300] + shift) cylinder(h = 600, d = magnet_d, $fn = 20);
+}
+module magnet_pockets_airframe() {
+    for (s = [1, -1]) intersection() { depth_band(s, cover_t, cover_t + magnet_t); magnet_columns(s); }
 }
 
 module bays() {
@@ -276,15 +319,27 @@ module bays() {
     translate([0, 221, 6]) cube([16, 262, 10], center = true);            // FC -> avionics -> nose
     translate([0, -36, 4]) cube([12, 168, 10], center = true);            // rudder servo -> FC
     for (s = [-1,1]) {
-        hull() { translate([s*eservo_x, eservo_y, eservo_z]) sphere(d = 7, $fn = 12);
-                 translate([0, -125, 0]) sphere(d = 7, $fn = 12); }        // elevon servo -> rudder servo bay
+        // elevon servo -> rudder servo bay, routed over the aft spar (v4.4 tunnel ran through it)
+        hull() { translate([s*eservo_x, eservo_y, eservo_z + 1.5]) sphere(d = 7, $fn = 12);
+                 translate([s*286, -195, 11]) sphere(d = 7, $fn = 12); }
+        hull() { translate([s*286, -195, 11]) sphere(d = 7, $fn = 12);
+                 translate([0, -125, 2]) sphere(d = 7, $fn = 12); }
         hull() { translate([s*nacelle_x, 64, 10]) sphere(d = 8, $fn = 12);
                  translate([s*20, 64, 10]) sphere(d = 8, $fn = 12); }      // ESC -> FC
         // motor wires: ESC bay -> nacelle front -> along thrust axis to motor
         hull() { translate([s*nacelle_x, 85, 20]) sphere(d = motor_wire_d, $fn = 12);
                  translate([s*nacelle_x, nacelle_front_y, nacelle_front_z]) sphere(d = motor_wire_d, $fn = 12); }
         hull() { translate([s*nacelle_x, nacelle_front_y, nacelle_front_z]) sphere(d = motor_wire_d, $fn = 12);
-                 translate([s*nacelle_x, motor_y + 2, prop_hub_z - (motor_y + 2 - prop_plane_y)*tan(thrust_tilt)]) sphere(d = motor_wire_d, $fn = 12); }
+                 translate([s*nacelle_x, motor_face_y - 1, axis_z(motor_face_y - 1)]) sphere(d = motor_wire_d, $fn = 12); }
+    }
+    // v4.5: motor mount face holes (cross pattern) + centre hole
+    for (s = [-1,1]) motor_mount_holes(s);
+    // v4.5: Bowden tube channels, rudder servo bay -> fin roots (exit on top skin inboard of each fin)
+    for (s = [-1,1]) {
+        hull() { translate([s*6.5, -125, 11]) sphere(d = rudder_tube_d, $fn = 12);
+                 translate([s*290, -310, 5]) sphere(d = rudder_tube_d, $fn = 12); }
+        hull() { translate([s*290, -310, 5]) sphere(d = rudder_tube_d, $fn = 12);
+                 translate([s*296, -318, 20]) sphere(d = rudder_tube_d, $fn = 12); }
     }
     // carbon spars, CG dimples
     translate([0, 45, -2])   rotate([0,90,0]) cylinder(h = main_spar_len, d = main_spar_d, center = true, $fn = 24);
@@ -345,7 +400,7 @@ module fin_skin_region(s) {   // fin material standing outside the wing, excludi
 module full_airframe_v4_4() {
     difference() {
         outer();
-        if (include_bays) { bays(); hatch_cuts(); }
+        if (include_bays) { bays(); hatch_cuts(); magnet_pockets_airframe(); }
         if (show_elevon_gap) elevon_cuts();
         if (show_rudder_gap) rudder_cuts();
     }
