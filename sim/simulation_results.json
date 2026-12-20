@@ -1,67 +1,132 @@
 {
-  "version": "v1",
-  "concept_origin": "Ace Combat 8 X-40 Nightmare inspired 1,000 mm BWB twin-pusher RC fighter with Raspberry Pi Zero 2 W companion computer",
+  "version": "v2",
+  "upgrades_from_v1": [
+    "Twin fins shifted aft 115 mm (y_le=-155 mm), raised to 165 mm, cant reduced 20->15 deg (V_v doubled 0.0131->0.0260, Cn_beta 4.1x to 0.0416/rad).",
+    "Motor mounts tilted +2.5 deg up-thrust, cutting hand-launch pitch-down moment -0.612->-0.358 N*m and trim elevon -21.16->-10.42 deg.",
+    "Main 8mm carbon spar shifted forward to y=+45 mm aligned near 10% SM CG (y=+54.2 mm, 465.8 mm aft of nose) with embossed balance dimples.",
+    "Outer wingtip chord widened 130->165 mm + 3.5 deg target washout + 18% larger elevons (V_stall 7.49->7.15 m/s, L/D_max 6.95->7.44)."
+  ],
   "stl_audit": {
-    "triangles": 936,
+    "triangles": 1040,
     "bbox_min_mm": [
       -610.0,
       -430.0,
-      -40.2
+      -40.3
     ],
     "bbox_max_mm": [
       610.0,
       520.0,
-      146.3
+      167.4
     ],
     "size_xyz_mm": [
       1220.0,
       950.0,
-      186.5
+      207.7
     ],
     "wingspan_mm": 1220.0,
     "length_mm": 950.0,
-    "height_mm": 186.5
+    "height_mm": 207.7
   },
   "geometry": {
-    "S_m2": 0.5113,
+    "S_m2": 0.5274,
     "b_m": 1.22,
-    "AR": 2.91,
-    "MAC_m": 0.529,
-    "y_NP_mm": 8.4,
-    "y_CG_mm": 61.3,
+    "AR": 2.82,
+    "MAC_m": 0.528,
+    "y_NP_mm": 1.4,
+    "y_CG_mm": 54.2,
     "sweep_c4_deg": 42.2,
-    "wing_loading_g_dm2": 32.3,
-    "fin_l_v_mm": 209.8,
-    "V_v": 0.0131,
-    "fin_height_mm": 110,
-    "fin_cant_deg": 20,
-    "tip_chord_mm": 130
+    "wing_loading_g_dm2": 31.3,
+    "fin_l_v_mm": 324.7,
+    "V_v": 0.026,
+    "fin_height_mm": 165,
+    "fin_cant_deg": 15,
+    "tip_chord_mm": 165
   },
   "aero_performance": {
-    "V_stall_ms": 7.49,
-    "LD_cruise": 4.02,
-    "LD_max": 6.95,
-    "V_best_LD_ms": 10.16,
-    "CL_alpha": 2.79,
-    "Cm_alpha": -0.279,
-    "Cm_de": -0.127,
-    "Cn_beta": 0.0102,
-    "alpha_cruise_deg": 3.15,
-    "de_trim_cruise_deg": 1.67,
-    "alpha_launch_12ms_deg": 8.93,
-    "de_trim_launch_12ms_deg": -21.16,
-    "M_T_launch_Nm": -0.612,
-    "wn_sp_rads": 20.68,
-    "zeta_sp": 0.638,
-    "wn_dr_rads": 3.81,
-    "zeta_dr": 0.336,
-    "pitch_overshoot_cl_deg": 0.63,
-    "beta_after_2s_deg": 0.7
+    "V_stall_ms": 7.15,
+    "LD_cruise": 4.37,
+    "LD_max": 7.44,
+    "V_best_LD_ms": 10.26,
+    "CL_alpha": 2.75,
+    "Cm_alpha": -0.275,
+    "Cm_de": -0.151,
+    "Cn_beta": 0.0416,
+    "alpha_cruise_deg": 2.86,
+    "de_trim_cruise_deg": 4.15,
+    "alpha_launch_12ms_deg": 8.15,
+    "de_trim_launch_12ms_deg": -10.42,
+    "M_T_launch_Nm": -0.358,
+    "wn_sp_rads": 21.16,
+    "zeta_sp": 0.658,
+    "wn_dr_rads": 7.6,
+    "zeta_dr": 0.251,
+    "pitch_overshoot_cl_deg": 0.58,
+    "beta_after_2s_deg": 0.5
   },
-  "identified_limitations": [
-    "Directional stability Cn_beta=0.0102/rad and fin volume V_v=0.0131 are dangerously low (fins too small and too far forward).",
-    "Dorsal nacelles create -0.612 N*m nose-down pitching moment at 12 m/s hand-launch, requiring -21.16 deg up-elevon (near saturation).",
-    "Main 8mm carbon spar sits aft of CG (y=+61.3 mm) and lacks physical CG alignment dimples.",
-    "Narrow 130 mm wingtip chord without washout elevates tip-stall risk during low-speed hand-launch and turns."
+  "stress_test": {
+    "lateral_modes_11ms_slow": {
+      "CL": 0.414,
+      "Cl_beta": -0.0369,
+      "Cl_b_over_Cn_b": 0.89,
+      "wn_dr": 5.0,
+      "zeta_dr": 0.249,
+      "roll_tau_s": 0.048,
+      "spiral_eig": 0.1148
+    },
+    "lateral_modes_16ms_cruise": {
+      "CL": 0.196,
+      "Cl_beta": -0.0213,
+      "Cl_b_over_Cn_b": 0.51,
+      "wn_dr": 6.9,
+      "zeta_dr": 0.249,
+      "roll_tau_s": 0.033,
+      "spiral_eig": 0.0349
+    },
+    "crosswind_6ms_at_10.5ms": {
+      "beta_gust_deg": 29.7,
+      "aileron_req_deg": 6.9
+    },
+    "steep_turns_14ms": {
+      "bank_45deg": {
+        "load_G": 1.41,
+        "V_stall_ms": 8.5,
+        "CL": 0.36,
+        "stall_margin_pct": 63.1,
+        "de_pull_deg": -3.5
+      },
+      "bank_60deg": {
+        "load_G": 2.0,
+        "V_stall_ms": 10.11,
+        "CL": 0.51,
+        "stall_margin_pct": 47.8,
+        "de_pull_deg": -9.2
+      }
+    },
+    "vertical_gust_3ms_at_11ms": {
+      "alpha_base_deg": 8.6,
+      "alpha_peak_deg": 23.9,
+      "alpha_stall_deg": 20.4,
+      "stalled": true
+    },
+    "OEI_single_motor_failure_13ms": {
+      "Cn_oei": 0.0123,
+      "beta_steady_deg": 16.8,
+      "aileron_hold_deg": 2.8,
+      "recoverable": false
+    },
+    "power_off_flare_9.5ms": {
+      "alpha_deg": 12.69,
+      "de_deg": -12.86
+    },
+    "high_speed_dive_28ms": {
+      "alpha_deg": 0.52,
+      "de_deg": 9.29
+    }
+  },
+  "findings_leading_to_v3": [
+    "No rudders on v2 twin fins -> single-motor failure (OEI) at 13 m/s creates unrecoverable 16.8 deg steady sideslip.",
+    "High sweep + 15 deg canted fins yield Cl_beta/Cn_beta = 0.89 at 11 m/s -> strong roll response to 6 m/s crosswind gust (6.9 deg aileron).",
+    "3 m/s vertical gust at 11 m/s spikes AoA from 8.6 to 23.9 deg (>20.4 deg stall) -> requires nose pitot tube for INAV airspeed protection.",
+    "Belly landing without ventral skids exposes wing underside and lacks lower-keel yaw damping -> motivated 35 mm ventral skids & -1 deg outer anhedral in v3."
   ]
 }
