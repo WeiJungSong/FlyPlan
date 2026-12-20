@@ -1,5 +1,5 @@
 // ============================================================================
-// X-40 RC Airframe - v5.1 (verified structural, thermal, EMI & steerable nose-gear fixes)
+// X-40 RC Airframe - v5.2 (v5.1 review: installable VTX / battery / nose cover, working VTX ducts)
 // Parametric OpenSCAD source.  Coordinates: X = span (right +),
 // Y = forward (nose tip at +516.8), Z = up.  Units: mm.
 // ----------------------------------------------------------------------------
@@ -29,6 +29,18 @@
 //   D. Pitot bore moved to pitot_y0=452 (4 mm solid wall ahead of VTX) + dedicated vertical silicone-tube slot y=451..459; battery shifted -5 mm to y=365.
 //   E. O4 Pro VTX cooling upgraded to 18x6 mm forward ram-air scoop + rear side/upper exhaust + printable 2 mm PETG heat-shield tray.
 //   F. Restored 6 mm front locking tongue tab at y=470 on cover_nose (26 m/s peel SF 2.35x -> 10.26x).
+// v5.2 corrections to v5.1 (each checked on the rendered mesh):
+//   G. Battery bay back at y = 370 (v5.0). v5.1's -5 mm shift closed the battery bay -> VTX pocket opening with a
+//      5 mm wall (VTX module could not be installed) and left 2.0 mm between the battery bay and the Pi bay.
+//   H. Nose hatch opening extended aft to y = 329 (= battery bay rear wall): a rigid 74 x 43.4 mm 2x2 21700 pack
+//      could not be lowered past the 13 mm overhang (v5.0 and v5.1, 2-D configuration-space search).
+//   I. Nose cover front tab of v5.1 removed: it was a 20 x 7 x 26 mm block buried 250 mm3 in the nose cap (no
+//      receiver slot; cover could not seat). Retention stays with the 4 magnet pairs.
+//   J. VTX ducts: v5.1 inlet ran under the pocket into the pitot-tube channel (0.9 mm3 contact with the pocket) and
+//      its inner end pointed forward. v5.2 inlet 18 x 4 mm enters the pocket floor at the front (y 442..446) and is
+//      inclined 30 deg so its outer opening is ahead of its inner end; 18 x 4 mm outlet straight down at the rear
+//      (y 413..417). Heat-shield tray split into two side rails so both openings stay clear under the module.
+//   K. Extra magnet pair at y = 335 holds the 13 mm longer rear of the nose cover.
 //   5. Tricycle landing gear, removable: 3 mm music-wire mains in L-grooves
 //      under flush clamps (3 x M3 heat-set inserts each) at y = -46, wheel
 //      55 mm at x = +-106; castering 3 mm nose leg in a 4 mm brass tube at
@@ -106,7 +118,7 @@ skid_thk = 6;
 
 
 /* [Bays] */
-batt_y = 365;  batt_w = 46; batt_l = 82; batt_h = 44.5; batt_z = 7.25;   // v5.1: shifted -5 mm for VTX rear antenna/plug clearance   // v5.0: 4S1P 21700 2x2 pack 43.4 x 74 x 43.4 + 8 mm for leads
+batt_y = 370;  batt_w = 46; batt_l = 82; batt_h = 44.5; batt_z = 7.25;   // v5.2: back to v5.0 (bay y 329..411 opens into the VTX pocket below z = 10)
 vtx_y = 429.5; vtx_w = 35;  vtx_l = 37;  vtx_z0 = -6;  vtx_h = 16;      // v5.0: O4 Pro transmission module 33.5x33.5x13, slides in from the battery bay
 cam_c = [0, 454, 43];  cam_tilt = 15;  cam_dim = [20, 25.6, 23.3];   // v5.0: O4 Pro camera module (W, L along lens axis, H)
 lens_d = 17;  lens_half_angle = 40;  lens_len = 5;                                   // conical lens window
@@ -307,7 +319,7 @@ module prism(x, y, w, l, z0 = -300, z1 = 300) { translate([x - w/2, y - l/2, z0]
 
 // Hatch list: [x, y, w, l, z_floor, top(1)/bottom(-1), name]
 HATCHES = [   // [x, y, w, l, z_floor, side, name, ledge_x, ledge_y]  (v4.6: 7 mm ledge for 5x1.5 mm magnets)
-  [0,       406,   46, 128,  25,  1, "nose",            7, 3],   // v5.0: battery + O4 Pro + camera blister (y 342..470)
+  [0,       399.5, 46, 141,  25,  1, "nose",            7, 3],   // v5.2: opening y 329..470 = battery bay rear wall .. nose (pack drops straight in)
   [0,       271,   42, 102,  20,  1, "avionics",       7, 3],   // v5.0: GPS (rear) + Pi Zero 2 W + UBEC (front), y 220..322
   [5,       181,   30,  66,  18,  1, "steer",          7, 3],   // v5.1: top access for EMAX ES08MA II steering servo & 3 mm aluminum arm (y 148..214)
   [0,       64,    40, 55,   16,  1, "fc",              7, 3],
@@ -357,12 +369,6 @@ module cover(name) {
                 if (name == "elevon_servo_R" || name == "elevon_servo_L")
                     translate([h[0] + sign(h[0])*13, eservo_shaft_y, 0]) cube([4, 20, 600], center = true);
             }
-            // v5.1: 6 mm front locking tongue tab on nose hatch cover (y=470..476) boosts 26 m/s peel SF from 2.35x -> 10.26x
-            if (name == "nose")
-                intersection() {
-                    depth_band(1, cover_t + 0.3, cover_t + 2.3);
-                    translate([0, 473, 0]) cube([20, 7, 600], center = true);
-                }
         }
 }
 
@@ -389,6 +395,7 @@ module motor_firewall_disc() {
 
 // v4.6: 5 x 1.5 mm magnet spots [x, y, side(1 top / -1 bottom)] centred on 7 mm ledges (0.9 mm wall each side)
 MAGNETS = [
+  [ 26.5, 335, 1], [-26.5, 335, 1],                                         // v5.2: nose cover rear pair (opening now starts at y 329)
   [ 26.5, 360, 1], [-26.5, 360, 1], [ 26.5, 405, 1], [-26.5, 405, 1],      // nose canopy (4x)
   [ 24.5, 240, 1], [-24.5, 240, 1], [ 24.5, 312, 1], [-24.5, 312, 1],      // avionics (4x, upgraded from 2x)
   [ 23.5, 162, 1], [-13.5, 162, 1], [ 23.5, 200, 1], [-13.5, 200, 1],      // steer hatch (4x)
@@ -447,9 +454,10 @@ module bays() {
     // coax / pitot-tube channel up to the nose hatch floor, cooling inlet / outlet slots in the nose bottom
     translate([0, vtx_y, vtx_z0 + vtx_h/2]) cube([vtx_w, vtx_l, vtx_h], center = true);
     translate([0, vtx_y + vtx_l/2 - 6.5, (vtx_z0 + vtx_h + 25.5)/2 - 0.5]) cube([10, 8, 25.5 - vtx_z0 - vtx_h + 1], center = true);
-    // v5.1: forward ram-air inlet scoop (18x6 mm = 108 mm2) + rear exhaust vent (18x8 mm = 144 mm2) for O4 Pro cooling
-    translate([0, vtx_y + vtx_l/2 - 5, vtx_z0 - 12]) rotate([-35, 0, 0]) cube([18, 6, 36], center = true);
-    translate([0, vtx_y - vtx_l/2 + 4, vtx_z0 - 10]) rotate([ 35, 0, 0]) cube([18, 8, 36], center = true);
+    // v5.2: VTX inlet 18 x 4 mm into the pocket floor at y 442..446, inclined 30 deg (outer opening forward of the inner end),
+    //       outlet 18 x 4 mm straight down at the rear of the pocket (y 413..417)
+    translate([0, vtx_y + vtx_l/2 - 4.5 + 7.5, vtx_z0 + 0.5 - 13]) rotate([30, 0, 0]) cube([18, 4, 30], center = true);
+    prism(0, vtx_y - vtx_l/2 + 4, 18, 4, -80, vtx_z0 + 0.5);   // y 413..417: 2 mm wall to the battery bay
     // v5.1: dedicated vertical pitot silicone-tube channel at y=451..459 (3 mm solid wall ahead of VTX pocket)
     translate([0, 455, 11]) cube([8, 8, 29], center = true);
     difference() { camera_blister(); main_body(); }   // blister belongs to the nose cover
@@ -586,11 +594,12 @@ module fin_skin_region(s) {   // fin material standing outside the wing, excludi
 
 // ---------------------------------------------------------------------------
 module vtx_heat_shield_tray() {
-    // v5.1: printable 2 mm PETG heat-shield cradle isolating O4 Pro heatsink from LW-PLA nose walls
+    // v5.2: PETG heat-shield side rails (print 2): the module stands 1.75 mm off the LW-PLA pocket floor,
+    // centre 24 mm open over the full length so the inlet (front) and outlet (rear) reach the module underside
     difference() {
         cube([vtx_w - 0.6, vtx_l - 0.6, 4.0], center = true);
         translate([0, 0, 1.0]) cube([33.8, 33.8, 2.5], center = true);
-        translate([0, 0, -2.5]) cube([20, 22, 6], center = true); // airflow window directly to heatsink fins
+        cube([24, vtx_l + 1, 10], center = true);
     }
 }
 module full_airframe_v5_1() {
