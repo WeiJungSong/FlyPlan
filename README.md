@@ -3,6 +3,25 @@
 X-40 Nightmare 1,000 mm 級遙控固定翼的設計、模擬、列印、採購與法規資料，依版本演進整理成 Git 歷史。
 資料來源：Google Drive《飛行計劃》。本倉庫為私人倉庫。
 
+## 最新版本一覽：X-40 v5.18 rev3
+
+### 最新 3D 外觀圖（v5.18 rev3）
+
+![X-40 v5.18 rev3 最新 3D 外觀圖](docs/images/x40_v5_18_rev3_3d.png)
+
+- 內容：主視角（右前上方斜視）、後上方斜視、俯視、前視、側視，以及 v5.18 rev3 關鍵規格。
+- 模型來源：`design/x40_rc_airframe.scad`（v5.18 rev3）以 OpenSCAD 匯出的整機網格（`part="all"`）與起落架預覽幾何（`part="gear_preview"`），並組上 `models/print_parts.zip` 內的艙蓋、天線夾與起落架夾（左右對稱件以鏡射補上）。
+- 注意：CAD 沒有建立螺旋槳、馬達與電子元件的實體；兩具推進槳裝在兩側槳艙尾端（槳面 y = −445 mm）。
+- 規格來源：`docs/versions/v5.18_rev3/X40 v5.18 rev3 改進說明.md`、rev3 質量模型（AUW 1,493.1 g）、`docs/versions/v5.17/X40 v5.17 改進與驗證說明.md`（展長 1.216 m）；全長約 986 mm 為模型外形尺寸。
+
+### 電路與航電架構圖（v5.18 rev3）
+
+![X-40 v5.18 rev3 電路與航電架構圖](docs/images/x40_v5_18_rev3_electrical_architecture.png)
+
+- 內容：電池與主電源、降壓供電（Pi 專用 UBEC 5 V、舵機 BEC 6.0 V）、飛控各 UART／I2C／PWM／DShot 連接、電調與馬達、舵機、ELRS 與 DJI O4 無線鏈路，以及遙控器、地面站與飛行眼鏡。
+- 資料來源：`design/arduplane_baseline.param`、`design/x40_rc_airframe.scad`、`docs/versions/v5.18_rev3/`，並參考 v5.0、v5.16、v5.17、v5.18 的接線與電源說明。只畫文件有記載的連接。
+- 待確認：圖傳供電方式（v5.0 規則為電池直供；v5.17 列 9 V BEC 溫升桌測），以及電調 TLM 遙測輸出是否具備（v5.16 列為未核實）。
+
 ## 版本怎麼看
 
 - 採用「覆蓋演進式」：設計原始檔放在固定路徑、檔名不含版本號，每一版一個 commit，並以 tag 標記。
@@ -44,6 +63,7 @@ FlyPlan/
 │   └── print_parts.zip（v5.5 為 verified_stls.zip、v5.7 為 changed_parts_stls.zip）
 ├── docs/
 │   ├── versions/      每版改進說明、報告、圖表
+│   ├── images/        README 用圖：v5.18 rev3 3D 外觀圖、電路與航電架構圖
 │   ├── law/           法規核實報告、官方資料 sources_2026-12-19/、更新前備份 backup/
 │   ├── requirements/  飛控系統需求清單
 │   ├── manufacturing/ 機體 3D 列印規格與台灣列印服務比較
