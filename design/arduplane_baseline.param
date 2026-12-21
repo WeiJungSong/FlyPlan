@@ -1,3 +1,35 @@
+# X-40 v5.18 rev3 ArduPlane baseline (SpeedyBee F405 Wing, Plane 4.7.x) - rev3 of v5.18
+# rev3 changes (simulated in SIM v1.4.1 and the v5.18 propulsion model, see "X40 v5.18 rev3 改進說明"):
+#   FA. Counter-rotating props: left APC 7x5E (CCW seen from the front), right APC 7x5EP (CW seen from the front), both
+#       mounted lettering-forward as in v5.18 DI. Both ESCs wired identically; the right motor is reversed by DShot command:
+#       SERVO_DSHOT_ESC 1 (BLHeli32 / AM32 / Kiss; ArduPilot sends DSHOT_REVERSE only for these ESC types) and
+#       SERVO_BLH_RVMASK 8 (S4 = right ESC). The command is re-sent every second while disarmed. If the ESC firmware is
+#       BLHeli_S / Bluejay set SERVO_DSHOT_ESC 2; if it accepts no DShot commands, set RVMASK 0 and swap two motor
+#       wires on the right motor instead. Check both directions before every first flight of a build (checklist).
+#       Prop torque and rotor gyro now cancel: radio aileron trim 0 (rev2 needed 0.25 deg at cruise).
+#   FB. Battery 4S1P Molicel P50B 21700 (60 A continuous, 80 C cut-off; 5000 mAh typ / 4850 mAh min; 71 g max):
+#       BATT_CAPACITY 4800, BATT_LOW_MAH 1260 (26 %), BATT_CRT_MAH 500 (10 %); resting-voltage thresholds unchanged.
+#   FC. Throttle limits keep thrust >= rev2 (APC 7x4E + P42A) at every speed 0-30 m/s and charge 100-10 %:
+#       THR_MAX 90 -> 83, TKOFF_THR_MAX 65 -> 62 (rev2-equivalent needs 82.7 % / 61.0 %).
+#   FD. TRIM_THROTTLE 50 -> 45: model needs 41-49 % for level 16 m/s (100-25 % charge). Confirm with CTUN.ThO.
+#   FE. MANUAL has no THR_MAX: RC3_MAX 2113 with RC3_MIN 988 maps full stick (ELRS 2012 us) to 91 % (rev2-equivalent
+#       needs 90.7 %). Motor 23.8 A / 335 W (X2212 KV1400: 28 A 15 s, 365 W), battery 44.3 A. Re-enter RC3_MAX after
+#       every radio calibration and check SERVO3/4 = 1910 us at full stick in MANUAL (bench, props off).
+#   FF. Overspeed: FBWA at THR_MAX reaches 34.0 m/s (rev2 30.8), MANUAL full stick 35.5 m/s; ArduPlane limits airspeed
+#       only in auto-throttle modes. Radio script x40st3.lua (FAST >= 24 m/s tone, OVERSPEED >= 26 m/s haptic) and Pi
+#       logger rev3 (FC-log annotation). Hold <= 26 m/s (AIRSPEED_MAX, verified envelope); use CRUISE for cruise.
+#   FG. Vertical fence: best steady climb at the MANUAL limit is 16.5 m/s (rev2 at 100 %: 14.8 m/s; the v5.18 DD case
+#       used 12.3 m/s although THR_MAX does not limit MANUAL). Overshoot 16.5 m -> FENCE_ALT_MAX 45 -> 41
+#       (41 + 16.5 + 1.5 m baro = 59.0 m < 60 m), margin warning at 36 m, RTL_ALTITUDE / FENCE_RET_ALT 35 -> 31.
+#   FH. One motor out: at 13.5 m/s (AIRSPEED_MIN) the live motor at the MANUAL limit needs 25.4 deg rudder (limit 30);
+#       30 deg is reached at 12.6 m/s. Below 13.5 m/s with one motor out, reduce throttle first.
+#   FI. Prop nuts: on this pusher layout the left prop turns clockwise seen from the nut (right-hand thread loosens):
+#       nylon-insert lock nut or left-hand-thread adapter on the left motor, witness marks on both (rev3 SCAD notes).
+#   FJ. Mass: AUW 1493.1 g, CG y -3.60 mm (SM 7.5 %), lateral 0.00 mm with the unchanged 7.63 g ballast.
+#   TAKEOFF mode crosswind limit 6 m/s (SIM v1.4.1: 0/24 ground-roll wingtip strikes at 6 m/s, 9/24 at 8 m/s; rev2 8/24);
+#   above 6 m/s take off in MANUAL.
+#
+# ---- rev2 header (unchanged items) ----
 # X-40 v5.18 rev2 ArduPlane baseline (SpeedyBee F405 Wing, Plane 4.7.x) - rev2 of v5.18
 # rev2 changes (simulated in SIM v1.4.0, see "X-40 v5.18 rev2 改進與模擬報告"):
 #   EE. Conventional control: MANUAL is the boot mode and the normal flying mode (stick -> elevons / rudder / nose wheel,
@@ -8,7 +40,7 @@
 #       FBWA neutral stick (pitch target 0 deg) the elevons push the nose down and the nose wheel carries up to 100 %.
 #       TKOFF_ALT 30 (default 50 is above FENCE_ALT_MAX 45), TKOFF_DIST 150 (loiter circle 50 m stays < FENCE_RADIUS 235),
 #       TKOFF_LVL_ALT 5, LEVEL_ROLL_LIMIT 5 (explicit default).
-#   Procedure: arm in MANUAL with throttle at zero, line up, switch to TAKEOFF: throttle goes to TKOFF_THR_MAX (65 %)
+#   Procedure: arm in MANUAL with throttle at zero, line up, switch to TAKEOFF: throttle goes to TKOFF_THR_MAX (rev3: 62 %)
 #   at once, the nose wheel holds the runway heading (GROUND_STEER_ALT 5, STEER2SRV_*), rotation starts at
 #   TKOFF_ROTATE_SPD 14 m/s, climb at TKOFF_LVL_PITCH 8 deg to TKOFF_ALT, then loiter; switch to MANUAL to fly.
 #   TAKEOFF needs a GPS fix and a home position.
@@ -73,7 +105,7 @@ STEER2SRV_TCONST,0.5
 STEER2SRV_DRTSPD,5
 STEER2SRV_DRTFCT,2.0
 STEER2SRV_DRTMIN,300
-THR_MAX,90                 # model: 34 A battery (full pack) / 27 A (50 %); P42A 45 A continuous
+THR_MAX,83                 # rev3 FC: thrust >= rev2 THR_MAX 90 at all speeds; model 36.7 A battery (full pack), P50B 60 A continuous
 #
 # ---- airspeed (MS4525DO on I2C) ----
 AIRSPEED_STALL,11.0
@@ -82,7 +114,7 @@ AIRSPEED_MIN,13.5
 AIRSPEED_CRUISE,16
 AIRSPEED_MAX,26
 SCALING_SPEED,16
-TRIM_THROTTLE,50          # v5.18 DE: model 47-56 % for level 16 m/s; confirm with CTUN.ThO
+TRIM_THROTTLE,45          # rev3 FD: model 41-49 % for level 16 m/s (APC 7x5E); confirm with CTUN.ThO
 ARSPD_TYPE,1
 ARSPD_USE,0                # MAIDEN SAFETY: keep 0 on Flight 1 while ARSPD_AUTOCAL=1 calibrates ratio; set to 1 on Flight 2
 ARSPD_AUTOCAL,1
@@ -91,20 +123,20 @@ ARSPD_WIND_MAX,10
 ARSPD_WIND_WARN,7
 AHRS_WIND_MAX,10
 #
-# ---- battery: SpeedyBee F405 Wing / Wing Mini PDB, 4S1P Molicel P42A ----
+# ---- battery: SpeedyBee F405 Wing / Wing Mini PDB, 4S1P Molicel P50B (rev3 FB) ----
 BATT_MONITOR,4
 BATT_VOLT_PIN,10
 BATT_CURR_PIN,11
 BATT_VOLT_MULT,11.05       # value from the ArduPilot SpeedyBee F405 Wing page; bench-calibrate with a multimeter
 BATT_AMP_PERVLT,50         # calibrate against wattmeter on bench
-BATT_CAPACITY,4000          # v5.18 DF: P42A usable at 10-30 A to 3.0 V/cell (4200 is the 0.2C rating); LOW 1050 -> ~26 %, CRT 420 -> ~10 %
+BATT_CAPACITY,4800          # rev3 FB: P50B 4850 mAh minimum rating; LOW 1260 -> 26 %, CRT 500 -> 10 %
 BATT_FS_VOLTSRC,1          # v5.18 DF: sag-compensated resting voltage
 BATT_LOW_VOLT,13.8         # v5.18 DF: 3.45 V/cell resting (~20 %)
 BATT_LOW_TIMER,10
 BATT_CRT_VOLT,13.2         # v5.18 DF: 3.30 V/cell resting (~9 %)
 BATT_ARM_VOLT,15.2         # v5.18 DF: refuse to arm below 3.80 V/cell (~60 %)
-BATT_LOW_MAH,1050
-BATT_CRT_MAH,420
+BATT_LOW_MAH,1260
+BATT_CRT_MAH,500
 BATT_FS_LOW_ACT,1          # RTL
 BATT_FS_CRT_ACT,1          # RTL
 #
@@ -119,6 +151,8 @@ FS_GCS_ENABL,0             # loss of video / MAVLink link must not change flight
 RC_OPTIONS,8994           # v5.18 DB: bits 1 ignore MAVLink overrides, 5 throttle-zero arming check (default), 8 CRSF passthrough, 9 suppress CRSF rate msg, 13 ELRS 420k
 RSSI_TYPE,3                # ReceiverProtocol (CRSF/ELRS RSSI & LQ)
 RC_OVERRIDE_TIME,0
+RC3_MIN,988                # rev3 FE: ELRS / CRSF throttle low (EdgeTX -100 %)
+RC3_MAX,2113               # rev3 FE: full stick 2012 us -> (2012-988)/(2113-988) = 91 % in MANUAL; re-enter after RC calibration
 RC5_OPTION,153             # arm / disarm switch
 RC6_OPTION,4               # RTL switch
 RC7_OPTION,11              # v5.17 CQ: Fence Enable/Disable override switch (safety escape hatch for FENCE_OPTIONS bit 0)
@@ -134,16 +168,16 @@ INITIAL_MODE,0             # rev2 EE: boot in MANUAL
 #
 # ---- RTL / loiter / takeoff (steerable tricycle gear) ----
 COMPASS_MOTCT,2
-RTL_ALTITUDE,35            # v5.18 DD: 5 m below the 40 m vertical-margin warning
+RTL_ALTITUDE,31            # rev3 FG: 5 m below the 36 m vertical-margin warning
 RTL_RADIUS,50              # v5.17 CQ: compact 50 m RTL loiter (~27.6 deg bank at 16 m/s) to avoid clipping tight fences
 WP_LOITER_RAD,50           # v5.17 CQ: match RTL_RADIUS (Plane default 90 m is too wide for tight urban fields)
 RTL_AUTOLAND,0             # land manually
 TKOFF_TDRAG_ELEV,0
-TKOFF_THR_MAX,65
+TKOFF_THR_MAX,62           # rev3 FC: thrust >= rev2 65 % at all speeds
 TKOFF_ROTATE_SPD,14
 TKOFF_LVL_PITCH,8          # v5.17 rev3: VLM liftoff AoA=5.7 deg @ 14 m/s; 8 deg gives 36.8 mm prop clearance (vs 12.5 mm @ 10 deg old gear)
 TKOFF_GND_PITCH,6          # rev2 EF: static 4 deg + 2 deg (sim: nose load <= 19.5 %, lift-off 15.6 m/s after 22.7 m)
-TKOFF_ALT,30               # rev2 EF: below FENCE_ALT_MAX 45 and RTL_ALTITUDE 35
+TKOFF_ALT,30               # rev2 EF: below FENCE_ALT_MAX 41 - 2 x FENCE_MARGIN and RTL_ALTITUDE 31 (rev3)
 TKOFF_DIST,150             # rev2 EF: takeoff loiter point; 150 + WP_LOITER_RAD 50 = 200 m < FENCE_RADIUS 235
 TKOFF_LVL_ALT,5            # rev2 EF: wings held within LEVEL_ROLL_LIMIT below 5 m
 LEVEL_ROLL_LIMIT,5         # rev2 EF: explicit (ArduPlane default)
@@ -152,14 +186,14 @@ LEVEL_ROLL_LIMIT,5         # rev2 EF: explicit (ArduPlane default)
 FENCE_ENABLE,1
 FENCE_TYPE,7               # max altitude + circle + inclusion/exclusion polygons
 FENCE_ACTION,1             # RTL
-FENCE_ALT_MAX,45           # v5.18 DD: worst simulated overshoot 12.4 m + 1.5 m baro -> 58.9 m < 60 m
+FENCE_ALT_MAX,41           # rev3 FG: worst overshoot 16.5 m (MANUAL-limit climb 16.5 m/s) + 1.5 m baro -> 59.0 m < 60 m
 FENCE_ALT_MAX_TP,1         # v5.17 CQ: explicit Above Home reference frame
-FENCE_MARGIN,5             # vertical margin warning at 40 m (2*5 < 45 pre-arm rule)
+FENCE_MARGIN,5             # vertical margin warning at 36 m (2*5 < 41 pre-arm rule)
 FENCE_MARGIN_XY,40         # v5.18 DC: warning only (range 0..50); action happens at the fence line
 FENCE_OPTIONS,5            # bit 0 no mode change until breach cleared (RC7 override), bit 2 margin-breach notify
 FENCE_AUTOENABLE,3         # auto-enable on arming
 FENCE_RADIUS,235           # v5.18 DC: 300 m VLOS ring minus 65 m turn-back overshoot
-FENCE_RET_ALT,35           # v5.18 DD: matches RTL_ALTITUDE
+FENCE_RET_ALT,31           # rev3 FG: matches RTL_ALTITUDE
 BRD_SD_FENCE,2             # kB of microSD for fence storage
 #
 # ---- logging and ESC telemetry (LOG-01, LOG-05) ----
@@ -169,6 +203,8 @@ SERVO_BLH_MASK,12          # S3 + S4
 SERVO_BLH_OTYPE,5          # DShot300 on S3/S4
 SERVO_BLH_TRATE,10         # Hz
 SERVO_BLH_POLES,14         # X2212 12N14P: verify magnet count
+SERVO_BLH_RVMASK,8         # rev3 FA: S4 (right ESC, APC 7x5EP) reversed by DShot command -> CW seen from the front
+SERVO_DSHOT_ESC,1          # rev3 FA: BLHeli32 / AM32 / Kiss (needed for DSHOT_REVERSE); 2 for BLHeli_S / Bluejay
 #
 # ---- OSD (DJI O4 via MSP DisplayPort) and CRSF passthrough ----
 FRSKY_OPTIONS,1            # airspeed flag in passthrough DID 0x5005 (bit 28)

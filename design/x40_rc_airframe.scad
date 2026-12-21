@@ -1,5 +1,7 @@
 // ============================================================================
-// X-40 RC Airframe - v5.18 rev2 (lateral CG balance: mirrored left rx-pocket ballast bay + cover_rx_L; see EA..EC)
+// X-40 RC Airframe - v5.18 rev3 (counter-rotating APC 7x5E / 7x5EP props, 4S1P Molicel P50B; see FA..FJ)
+// rev3 is rev2 geometry unchanged (all print parts identical to x40_v5_18_rev2_print_parts.zip); only these notes change.
+// based on v5.18 rev2 (lateral CG balance: mirrored left rx-pocket ballast bay + cover_rx_L; see EA..EC)
 // based on v5.18 (review of v5.17 rev3.1: battery-lead riser groove in C1; build notes for nose leg, servo BEC, props)
 // Parametric OpenSCAD source.  Coordinates: X = span (right +),
 // Y = forward (nose tip at +516.8), Z = up.  Units: mm.
@@ -8,6 +10,7 @@
 // Electronics baseline: integration report rank 1 (Plan C): DJI O4 Air Unit Pro,
 // SpeedyBee F405 Wing Mini (ArduPilot target SpeedyBeeF405WING), 2 x 35A no-BEC
 // ESC, 4S1P Molicel P42A 21700, SunnySky X2212 + 7x4 folding props, EMAX ES08MA II.
+// rev3: 4S1P Molicel P50B 21700 (same 21.55 x 70.15 mm cell, pack_len unchanged), APC 7x5E (left) / 7x5EP (right).
 // grok_v1 items: Pi Zero 2 W as companion computer only, on its own 5 V 3 A UBEC
 // fed from the battery (not the FC 5 V rail); control / video / RC links separate.
 // v5.0 changes:
@@ -179,6 +182,7 @@
 //   DI. Props: prop plane must sit at y = -445 +/- 2 mm (21.6 mm behind the trailing edge at x = +-80). Measure the
 //       motor + prop adapter + hub stack and set motor_stack before printing I4 (44 = folding hub; ~36 = APC 7x4E).
 //       Only APC 7x4E (tractor) is sold in Taiwan: mount both lettering-forward and run both motors CCW seen from the front.
+//       rev3 replaces this with FA (counter-rotating APC 7x5E / 7x5EP).
 //   EA. (rev2) Lateral CG: the v5.18 mass model has CG x = +2.37 mm (right). Unmirrored items: ELRS RP3-H 5 g at x 345.5,
 //       rx pocket walls/ledge/cover/magnets (right only), aft-spar splice 1.2 g at x +450, CRSF cable 2.5 g, steering servo
 //       12 g at x 12, steering arm and cover_steer. rev2 mirrors the rx pocket, hatch ledge, 4 magnet pairs and cover
@@ -186,6 +190,20 @@
 //   EB. (rev2) Ballast: 7.6 g steel/lead adhesive weight in the left bay, centred at x -361 (mirror of the RP3-H centre),
 //       z 4..10. Trim the exact amount on the finished airframe with the lateral balance check in the rev2 notes.
 //   EC. (rev2) Parts changed: M2_L (ballast bay + hatch ledge + magnet pockets), new cover_rx_L. All other parts unchanged.
+//   FA. (rev3) Props: left APC 7x5E (CCW seen from the front), right APC 7x5EP (CW seen from the front); both mounted
+//       lettering-forward (toward the nose) like v5.18 DI. Same diameter, hub (0.50 x 0.33 in) and mass (7.93 g) as the
+//       7x4E: prop_plane_y, motor_stack (~36 mm fixed-prop adapter) and all clearances unchanged. Right motor reversed by
+//       DShot (SERVO_BLH_RVMASK 8, SERVO_DSHOT_ESC 1); both ESC / motor harnesses wired identically. Top blades move
+//       inboard, descending blades inboard: at high AoA the thrust centre shifts inboard on both sides.
+//   FB. (rev3) Battery: 4S1P Molicel P50B (60 A continuous, 71 g max per cell, 308 g pack in the mass model); battery bay,
+//       spacers and pack_len unchanged. Spot-welded nickel strip only (no soldering on cells).
+//   FJ. (rev3) Mass: AUW 1493.1 g (+8.0 g), CG y -3.60 mm (rev2 -5.62), x 0.00 with the same 7.63 g ballast; SM 7.5 %.
+//   FI. (rev3) Prop nuts on this pusher layout: the nut is on the aft end. Left prop turns clockwise seen from the nut,
+//       so a right-hand-thread nut is driven toward loosening (start-up and drag torque); the right prop turns
+//       counter-clockwise seen from the nut (tightening). Left motor: nylon-insert lock nut or left-hand-thread adapter,
+//       paint witness mark on both nuts, checked before every flight. (v5.18 with both props CCW had both nuts loosening.)
+//   FC..FH. (rev3) Throttle limits, TRIM_THROTTLE, MANUAL limit (RC3_MAX), overspeed alert, altitude fence, one motor out: see
+//       x40_v5_18_rev3_arduplane_baseline.param and the rev3 notes.
 //   DJ. Servo BEC jumper 6.0 V (ES08MA II 2.0 kg cm): VLM inviscid hinge moment at 26 m/s, -25 deg elevon = 1.82 kg cm;
 //       use a servo arm no longer than the control-horn arm.
 //   5. Tricycle landing gear, removable: 3 mm music-wire mains in L-grooves
