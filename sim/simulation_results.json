@@ -1,1157 +1,942 @@
 {
-  "version": "v5.14",
-  "date": "2026-12-20",
-  "base": "v5.13",
-  "changes": [
-    "BD: rx_pocket layout reversed — RP3-H placed outboard (x 347..375, y -251..-227), inboard x 330..346 reserved as wiring/plug bay; ANT1 (x 338, y -252), ANT2 (x 343, y -252), CRSF (x 338, y -226) all enter wiring bay with zero RX case collision",
-    "BE: ANT1 closed curved Ø3.2 mm hole (53.5 deg elbow) replaced by open wing-top coax groove (1.8 mm wide) from fin root (319.1, -279.4) to (338, -251) diving 4.0 mm under cover_rx rear ledge — zero IPEX1 connector threading, zero glue-clogging risk",
-    "BF: CRSF channel enlarged from Ø5.0 mm to Ø6.8 mm at x 338 so 6.0 mm JST-GH 4-pin plug passes without de-pinning (8.53 mm wall to aft spar, 6.40-10.88 mm skin wall)",
-    "BG: rudder_cuts root relief shifted aft -4 mm and extended to +12 mm — eliminates 0.0055 mm3 trailing-edge sliver on fin_R and fin_L (both now single-body comps=1) with zero forward fin loss",
-    "BH: ArduPlane baseline param adds RSSI_TYPE,3 (ReceiverProtocol) plus thermal (25-50 mW ELRS Dynamic Telemetry cap), TX vertical polarization, twisted-pair/shielded 551 mm CRSF cable, and Pi USB-OTG maintenance notes"
-  ],
-  "grooves": {
-    "ant1_axis_offset": 1.1939758968233876,
-    "ant1_el_wall_min": 2.4569130368503376,
-    "ant1_junc": {
-      "face": [
-        328.3181690461602,
-        -335.5,
-        76.81618348184836
-      ],
-      "n": [
-        0.9902680687415704,
-        0.0,
-        -0.13917310096006544
-      ],
-      "e1": [
-        0.13917310096006544,
-        0,
-        0.9902680687415704
-      ],
-      "e2": [
-        0,
-        1,
-        0
-      ]
-    },
-    "ant1_junc_wall": 2.630470672658028,
-    "ant1_coax_wall_min": 5.117163398927976,
-    "ant1_hole": [
-      [
-        319.0735539103438,
-        -279.43237250554324,
-        16.607749992495265
-      ],
-      [
-        319.6,
-        -279.0,
-        11.2
-      ],
-      [
-        321.4,
-        -276.0,
-        9.2
-      ],
-      [
-        324.5,
-        -270.0,
-        8.3
-      ],
-      [
-        333.0,
-        -251.0,
-        8.0
-      ]
+ "version": "v5.15",
+ "date": "2026-12-20",
+ "base": "v5.14",
+ "review_v514": {
+  "BD": "reasonable+necessary: v5.13 receiver overlapped ANT1 coax exit 4.39 mm3 and CRSF exit 41.46 mm3",
+  "BE": "reasonable; RF equal to v5.13 by NEC2",
+  "BF": "rationale wrong: JST-GH 4P GHR-04V-S 6.25x4.15 mm (diag 7.50) does not pass 6.8 / 7.0 mm; plug stays at RX; 6.8 kept (harmless)",
+  "BG": "correct; zip rudder_R was stale by 0.53 mm3 (re-exported in v5.15)",
+  "BH": "RSSI_TYPE 3 correct; 25-50 mW telemetry cap unsupported",
+  "deliverables": "v5.14 folder lacked report PDF, notes doc, print/outer/gear STL, path JSONs; results audit section reused v5.13 numbers",
+  "zip_vs_scad": {
+   "M2_R": {
+    "render_vol": 524194.02059960813,
+    "zip_vol": 524194.02059960825,
+    "xor": [
+     0.0,
+     0.0
     ],
-    "ant2_axis_z": 13.238684573351748,
-    "ant2_el_wall_min": 13.104343037022124,
-    "ant2_junc": {
-      "face": [
-        370.0,
-        -275.0,
-        15.40242168994024
-      ]
-    },
-    "ant1_coax_len_groove": 83.70107941416987,
-    "ant1_coax_len_hole": 37.11042183350138,
-    "ant2_coax_len": 21.01940447023781
+    "bodies": 1,
+    "watertight": true
+   },
+   "fin_R": {
+    "render_vol": 101407.33755784006,
+    "zip_vol": 101407.33755784004,
+    "xor": [
+     0.0,
+     0.0
+    ],
+    "bodies": 1,
+    "watertight": true
+   },
+   "fin_L": {
+    "render_vol": 102818.6816398159,
+    "zip_vol": 102818.6816398159,
+    "xor": [
+     0.0,
+     0.0
+    ],
+    "bodies": 1,
+    "watertight": true
+   },
+   "rudder_R": {
+    "render_vol": 26501.399918561245,
+    "zip_vol": 26501.391373238712,
+    "xor": [
+     0.5261533834879325,
+     0.5371073371158369
+    ],
+    "bodies": 1,
+    "watertight": true
+   },
+   "cover_rx": {
+    "render_vol": 4529.226860718844,
+    "zip_vol": 4529.226860718844,
+    "xor": [
+     0.0,
+     0.0
+    ],
+    "bodies": 1,
+    "watertight": true
+   }
   },
-  "audit": {
-    "airframe": {
-      "watertight": true,
-      "bodies": 6,
-      "volume": 20701993.72764687,
-      "v512_volume": 20724947.47608338,
-      "removed": 22953.748436510563
-    },
-    "removed_region": {
-      "volume": 22955.807064425855,
-      "bounds": [
-        [
-          285.2879943847656,
-          -410.2659912109375,
-          1.4064699411392212
-        ],
-        [
-          404.8630065917969,
-          -197.2729949951172,
-          159.26400756835938
-        ]
-      ],
-      "left_side_volume": 0.0
-    },
-    "added_volume": 2.0667810535160243,
-    "removed_outside_features": 5.529067469121841,
-    "walls_to_v512_cavities": {
-      "pocket": {
-        "min_wall": 5.336538377689701,
-        "nearest_cavity": [
-          959800.1,
-          [
-            -443.0,
-            -331.7,
-            -33.4
-          ],
-          [
-            443.0,
-            516.8,
-            66.3
-          ]
-        ]
-      },
-      "ant1_el": {
-        "min_wall": 2.6548597879339955,
-        "nearest_cavity": [
-          2114.3,
-          [
-            311.4,
-            -470.0,
-            7.9
-          ],
-          [
-            345.1,
-            -289.4,
-            211.1
-          ]
-        ]
-      },
-      "ant1_coax": {
-        "min_wall": 5.644667824015647,
-        "nearest_cavity": [
-          2114.3,
-          [
-            311.4,
-            -470.0,
-            7.9
-          ],
-          [
-            345.1,
-            -289.4,
-            211.1
-          ]
-        ]
-      },
-      "ant1_junc": {
-        "min_wall": 2.4890863226854454,
-        "nearest_cavity": [
-          2114.3,
-          [
-            311.4,
-            -470.0,
-            7.9
-          ],
-          [
-            345.1,
-            -289.4,
-            211.1
-          ]
-        ]
-      },
-      "ant1_hole": {
-        "min_wall": 11.174204203280311,
-        "nearest_cavity": [
-          2114.3,
-          [
-            311.4,
-            -470.0,
-            7.9
-          ],
-          [
-            345.1,
-            -289.4,
-            211.1
-          ]
-        ]
-      },
-      "ant2_el": {
-        "min_wall": 17.350006103515625,
-        "nearest_cavity": [
-          11796.5,
-          [
-            320.0,
-            -364.9,
-            -1.7
-          ],
-          [
-            600.0,
-            -294.2,
-            13.7
-          ]
-        ]
-      },
-      "ant2_coax": {
-        "min_wall": 22.404297881478787,
-        "nearest_cavity": [
-          11796.5,
-          [
-            320.0,
-            -364.9,
-            -1.7
-          ],
-          [
-            600.0,
-            -294.2,
-            13.7
-          ]
-        ]
-      },
-      "ant2_junc": {
-        "min_wall": 15.75,
-        "nearest_cavity": [
-          11796.5,
-          [
-            320.0,
-            -364.9,
-            -1.7
-          ],
-          [
-            600.0,
-            -294.2,
-            13.7
-          ]
-        ]
-      },
-      "crsf": {
-        "min_wall": 9.366000165308044,
-        "nearest_cavity": [
-          32831.1,
-          [
-            -550.0,
-            -198.1,
-            -2.1
-          ],
-          [
-            550.0,
-            -191.9,
-            4.1
-          ]
-        ]
-      }
-    },
-    "skin_wall": {
-      "pocket_bottom_and_sides": 4.049335723000038,
-      "ant1_hole_excluding_entry": 1.7001298832738936,
-      "crsf": 9.666494972300182
-    },
-    "groove_walls_inboard": {
-      "ant1_element": 2.4569130368503376,
-      "ant1_junction": 2.630470672658028,
-      "ant1_coax": 5.117163398927976,
-      "ant2_element": 13.104343037022124
-    },
-    "insert_fit": {
-      "receiver": {
-        "interf": 0.0,
-        "outside_mold": 0.0
-      },
-      "ant1_element": {
-        "interf": 0.0,
-        "outside_mold": 0.0
-      },
-      "ant1_T": {
-        "interf": 0.0,
-        "outside_mold": 0.0
-      },
-      "ant2_element": {
-        "interf": 0.0,
-        "outside_mold": 0.0
-      },
-      "ant2_T": {
-        "interf": 0.0,
-        "outside_mold": 0.0
-      },
-      "ant1_coax": {
-        "interf": 0.0,
-        "outside_mold": 0.0
-      },
-      "ant2_coax": {
-        "interf": 0.0,
-        "outside_mold": 0.0
-      },
-      "crsf_cable": {
-        "interf": 0.0,
-        "outside_mold": 0.0
-      }
-    },
-    "parts": {
-      "cover_rx": {
-        "watertight": true,
-        "bodies": 1,
-        "volume": 4529.226860718844,
-        "bounds": [
-          [
-            323.3,
-            -254.7,
-            14.73
-          ],
-          [
-            382.7,
-            -223.3,
-            20.85
-          ]
-        ]
-      },
-      "fin_R": {
-        "watertight": true,
-        "bodies": 2,
-        "volume": 101404.79327200266,
-        "bounds": [
-          [
-            311.4,
-            -437.13,
-            7.95
-          ],
-          [
-            346.33,
-            -215.7,
-            211.06
-          ]
-        ]
-      },
-      "fin_L": {
-        "watertight": true,
-        "bodies": 2,
-        "volume": 102818.68710219674,
-        "bounds": [
-          [
-            -346.33,
-            -437.13,
-            7.95
-          ],
-          [
-            -311.4,
-            -215.7,
-            211.06
-          ]
-        ]
-      },
-      "M2_R": {
-        "watertight": true,
-        "bodies": 1,
-        "volume": 524438.7328003063,
-        "bounds": [
-          [
-            290.0,
-            -375.94,
-            -9.88
-          ],
-          [
-            500.0,
-            -180.0,
-            25.4
-          ]
-        ]
-      },
-      "M2_L": {
-        "watertight": true,
-        "bodies": 1,
-        "volume": 545978.613466074,
-        "bounds": [
-          [
-            -500.0,
-            -375.94,
-            -9.88
-          ],
-          [
-            -290.0,
-            -180.0,
-            25.4
-          ]
-        ]
-      }
-    },
-    "cover_rx": {
-      "interf_airframe": 0.0025450910262536652,
-      "interf_receiver": 0.0,
-      "interf_coax": 0.0,
-      "lift_path": [
-        0.0,
-        0.0,
-        0.0,
-        0.0,
-        0.0,
-        0.0
-      ],
-      "fin_interf": 0.0
-    },
-    "left_vs_right_note": "checked below",
-    "v5_14_openscad_real_mesh": {
-      "M2_R": {
-        "watertight": true,
-        "bodies": 1,
-        "volume_mm3": 524194.02,
-        "delta_vs_v513_mm3": -244.71
-      },
-      "M2_L": {
-        "watertight": true,
-        "bodies": 1,
-        "volume_mm3": 545978.61,
-        "delta_vs_v513_mm3": 0.0
-      },
-      "fin_R": {
-        "watertight": true,
-        "bodies": 1,
-        "volume_mm3": 101407.34,
-        "delta_vs_v513_mm3": 2.5443
-      },
-      "fin_L": {
-        "watertight": true,
-        "bodies": 1,
-        "volume_mm3": 102818.68,
-        "delta_vs_v513_mm3": -0.0055
-      },
-      "cover_rx": {
-        "watertight": true,
-        "bodies": 1,
-        "volume_mm3": 4529.23,
-        "delta_vs_v513_mm3": 0.0
-      },
-      "boolean_interference_mm3": {
-        "cover_rx_vs_M2_R": 0.00234,
-        "cover_rx_vs_fin_R": 0.0,
-        "RP3H_outboard_vs_M2_R": 0.0,
-        "RP3H_outboard_vs_cover_rx": 0.0,
-        "inboard_plug_bay_vs_M2_R": 0.0,
-        "inboard_plug_bay_vs_cover_rx": 0.0,
-        "JST_GH_6mm_sweep_CRSF_vs_M2_R": 0.0,
-        "ANT1_coax_1_37mm_vs_M2_R_cover_fin": 0.0,
-        "ANT2_coax_1_37mm_vs_M2_R_cover": 0.0
-      },
-      "wall_thickness_mm": {
-        "CRSF_6_8mm_to_aft_spar": 8.53,
-        "CRSF_6_8mm_to_bottom_skin_min": 10.39,
-        "CRSF_6_8mm_to_top_skin_min": 6.4,
-        "ANT1_open_groove_bottom_wing_min": 16.71,
-        "ANT2_open_groove_bottom_wing_min": 16.39,
-        "ANT1_ANT2_coax_clearance_under_cover_rx_ledge_min": 0.82
-      }
-    }
-  },
-  "clearances": {
-    "ant1_to_pushrod": 34.19252452277086,
-    "ant1_to_bowden_end": 39.81314734554032,
-    "ant1_to_aft_spar": 143.9721582764789,
-    "ant1_to_ant2": 69.86682315951867,
-    "ant2_to_receiver": 24.022465852674635,
-    "ant1_to_receiver": 91.0232825928619,
-    "ant2_to_elevon_servo": 30.470376040657484,
-    "ant2_to_aft_spar": 77.83074450644432,
-    "ant2_to_elevon_hinge_gap": 21.05000000000001,
-    "ant1_to_rudder_hinge_min": 33.213414634146375,
-    "ant_to_VTX_antenna_R": 743.7438013033918,
-    "ant_to_Pi": 615.3373058737785,
-    "v512_rx_to_Pi": 189.0,
-    "elements": {
-      "ant1": [
-        [
-          321.33,
-          -335.5,
-          44.47
-        ],
-        [
-          330.52,
-          -335.5,
-          109.83
-        ]
-      ],
-      "ant2": [
-        [
-          337.0,
-          -275.0,
-          13.24
-        ],
-        [
-          403.0,
-          -275.0,
-          13.24
-        ]
-      ]
-    },
-    "coax": {
-      "ant1": {
-        "groove_incl_junction_fin": 88.7,
-        "open_wing_top_groove": 35.81,
-        "in_pocket_to_inboard_bay": 5.4,
-        "total": 129.91,
-        "slack_150": 20.09,
-        "closed_hole_removed": true
-      },
-      "ant2": {
-        "open_wing_top_groove_to_inboard_bay": 39.07,
-        "in_pocket_to_inboard_bay": 5.4,
-        "total": 44.47,
-        "slack_150": 105.53,
-        "note": "Shifted entry to x 343 inboard wiring bay (+18.1 mm routed on wing surface vs v5.13); 80-100 mm short IPEX1 T-antenna recommended to minimize in-pocket coiling"
-      }
-    }
-  },
-  "rf_model": {
-    "method": "dipole pattern x polarisation (TX vertical/horizontal) x blockage -10 dB, 15 attitudes, best of two antennas; no dielectric detuning or multipath",
-    "v513": {
-      "v5.13 定案: 右垂尾垂直 + 右翼上表面展向": {
-        "tx_vertical": {
-          "all": {
-            "below10": 1.6944444444444446,
-            "below15": 0.0,
-            "below20": 0.0,
-            "p10_dB": -3.318382122396855,
-            "median_dB": -1.3551516985041148
-          },
-          "away": {
-            "below10": 0.0,
-            "below15": 0.0,
-            "below20": 0.0,
-            "p10_dB": -2.4346683690557778,
-            "median_dB": -1.3261959559341756
-          }
-        },
-        "tx_horizontal": {
-          "all": {
-            "below10": 24.555555555555557,
-            "below15": 8.25,
-            "below20": 2.9814814814814814,
-            "p10_dB": -14.484790297854165,
-            "median_dB": -4.649662340902745
-          },
-          "away": {
-            "below10": 0.0,
-            "below15": 0.0,
-            "below20": 0.0,
-            "p10_dB": -2.5154216009962,
-            "median_dB": -1.4412934339185337
-          }
-        }
-      },
-      "只有垂尾天線": {
-        "tx_vertical": {
-          "all": {
-            "below10": 14.129629629629632,
-            "below15": 5.9907407407407405,
-            "below20": 3.111111111111111,
-            "p10_dB": -11.576580275219142,
-            "median_dB": -2.639725278769198
-          },
-          "away": {
-            "below10": 4.242424242424243,
-            "below15": 0.08658008658008658,
-            "below20": 0.0,
-            "p10_dB": -8.692458085811378,
-            "median_dB": -2.266330441295072
-          }
-        },
-        "tx_horizontal": {
-          "all": {
-            "below10": 49.861111111111114,
-            "below15": 30.76851851851852,
-            "below20": 16.574074074074076,
-            "p10_dB": -24.419793040338096,
-            "median_dB": -9.959783747172594
-          },
-          "away": {
-            "below10": 23.636363636363637,
-            "below15": 16.363636363636363,
-            "below20": 3.6363636363636362,
-            "p10_dB": -17.320571696400396,
-            "median_dB": -4.413877744995366
-          }
-        }
-      },
-      "只有翼面天線": {
-        "tx_vertical": {
-          "all": {
-            "below10": 27.39814814814815,
-            "below15": 17.98148148148148,
-            "below20": 12.12037037037037,
-            "p10_dB": -22.201036120934457,
-            "median_dB": -5.14978775459192
-          },
-          "away": {
-            "below10": 20.432900432900432,
-            "below15": 20.0,
-            "below20": 16.883116883116884,
-            "p10_dB": -28.027686281885483,
-            "median_dB": -5.651296402160412
-          }
-        },
-        "tx_horizontal": {
-          "all": {
-            "below10": 37.22222222222222,
-            "below15": 18.287037037037038,
-            "below20": 9.712962962962964,
-            "p10_dB": -19.662619855473025,
-            "median_dB": -7.269964117052023
-          },
-          "away": {
-            "below10": 0.08658008658008658,
-            "below15": 0.08658008658008658,
-            "below20": 0.0,
-            "p10_dB": -6.805975847180994,
-            "median_dB": -2.0100173208092205
-          }
-        }
-      },
-      "對照: 兩根都在翼面(展向+弦向)": {
-        "tx_vertical": {
-          "all": {
-            "below10": 20.27777777777778,
-            "below15": 10.472222222222221,
-            "below20": 5.0092592592592595,
-            "p10_dB": -15.29923698771881,
-            "median_dB": -4.875873646630539
-          },
-          "away": {
-            "below10": 15.584415584415584,
-            "below15": 9.87012987012987,
-            "below20": 5.541125541125541,
-            "p10_dB": -14.724532658926444,
-            "median_dB": -5.651296402160412
-          }
-        },
-        "tx_horizontal": {
-          "all": {
-            "below10": 5.268518518518518,
-            "below15": 1.1759259259259258,
-            "below20": 0.0,
-            "p10_dB": -6.347305634609244,
-            "median_dB": -1.6554716061640367
-          },
-          "away": {
-            "below10": 0.0,
-            "below15": 0.0,
-            "below20": 0.0,
-            "p10_dB": -6.45645419665502,
-            "median_dB": -2.0100173208092205
-          }
-        }
-      },
-      "final_by_attitude": [
-        {
-          "roll": -60,
-          "pitch": -10,
-          "below10": 0.28,
-          "below15": 0.0,
-          "below20": 0.0,
-          "p10_dB": -2.82,
-          "median_dB": -1.45
-        },
-        {
-          "roll": -60,
-          "pitch": 0,
-          "below10": 0.83,
-          "below15": 0.0,
-          "below20": 0.0,
-          "p10_dB": -2.58,
-          "median_dB": -1.32
-        },
-        {
-          "roll": -60,
-          "pitch": 10,
-          "below10": 0.42,
-          "below15": 0.0,
-          "below20": 0.0,
-          "p10_dB": -2.79,
-          "median_dB": -1.41
-        },
-        {
-          "roll": -30,
-          "pitch": -10,
-          "below10": 2.08,
-          "below15": 0.0,
-          "below20": 0.0,
-          "p10_dB": -2.85,
-          "median_dB": -1.08
-        },
-        {
-          "roll": -30,
-          "pitch": 0,
-          "below10": 2.22,
-          "below15": 0.0,
-          "below20": 0.0,
-          "p10_dB": -2.65,
-          "median_dB": -0.96
-        },
-        {
-          "roll": -30,
-          "pitch": 10,
-          "below10": 2.5,
-          "below15": 0.0,
-          "below20": 0.0,
-          "p10_dB": -2.92,
-          "median_dB": -1.08
-        },
-        {
-          "roll": 0,
-          "pitch": -10,
-          "below10": 3.06,
-          "below15": 0.0,
-          "below20": 0.0,
-          "p10_dB": -2.51,
-          "median_dB": -0.62
-        },
-        {
-          "roll": 0,
-          "pitch": 0,
-          "below10": 6.25,
-          "below15": 0.0,
-          "below20": 0.0,
-          "p10_dB": -2.3,
-          "median_dB": -0.58
-        },
-        {
-          "roll": 0,
-          "pitch": 10,
-          "below10": 6.11,
-          "below15": 0.0,
-          "below20": 0.0,
-          "p10_dB": -2.76,
-          "median_dB": -0.63
-        },
-        {
-          "roll": 30,
-          "pitch": -10,
-          "below10": 0.28,
-          "below15": 0.0,
-          "below20": 0.0,
-          "p10_dB": -3.73,
-          "median_dB": -2.18
-        },
-        {
-          "roll": 30,
-          "pitch": 0,
-          "below10": 0.0,
-          "below15": 0.0,
-          "below20": 0.0,
-          "p10_dB": -3.59,
-          "median_dB": -2.06
-        },
-        {
-          "roll": 30,
-          "pitch": 10,
-          "below10": 1.25,
-          "below15": 0.0,
-          "below20": 0.0,
-          "p10_dB": -3.82,
-          "median_dB": -2.18
-        },
-        {
-          "roll": 60,
-          "pitch": -10,
-          "below10": 0.14,
-          "below15": 0.0,
-          "below20": 0.0,
-          "p10_dB": -3.59,
-          "median_dB": -1.62
-        },
-        {
-          "roll": 60,
-          "pitch": 0,
-          "below10": 0.0,
-          "below15": 0.0,
-          "below20": 0.0,
-          "p10_dB": -3.49,
-          "median_dB": -1.48
-        },
-        {
-          "roll": 60,
-          "pitch": 10,
-          "below10": 0.0,
-          "below15": 0.0,
-          "below20": 0.0,
-          "p10_dB": -3.57,
-          "median_dB": -1.58
-        }
-      ],
-      "positions": {
-        "A1": [
-          325.92447327267587,
-          -335.5,
-          77.15259548387745
-        ],
-        "A1_axis": [
-          0.13917310096006544,
-          0,
-          0.9902680687415704
-        ],
-        "A2": [
-          370.0,
-          -275.0,
-          13.238684573351748
-        ],
-        "A2_axis": [
-          1,
-          0,
-          0
-        ]
-      }
-    },
-    "candidates": {
-      "A_兩根展向水平(左右對稱)": {
-        "all": {
-          "below10": 25.574074074074076,
-          "below15": 15.88888888888889,
-          "below20": 10.148148148148147,
-          "p10_dB": -20.207163085960133,
-          "median_dB": -5.043132967276485
-        },
-        "away": {
-          "below10": 20.346320346320347,
-          "below15": 20.0,
-          "below20": 16.883116883116884,
-          "p10_dB": -28.027686281885483,
-          "median_dB": -5.637542133347793
-        }
-      },
-      "B_展向+弦向水平": {
-        "all": {
-          "below10": 19.35185185185185,
-          "below15": 7.8240740740740735,
-          "below20": 3.1203703703703702,
-          "p10_dB": -13.767348858958057,
-          "median_dB": -4.927053550754387
-        },
-        "away": {
-          "below10": 16.536796536796537,
-          "below15": 10.043290043290042,
-          "below20": 5.541125541125541,
-          "p10_dB": -15.030079369216502,
-          "median_dB": -5.676692231648957
-        }
-      },
-      "C_右垂尾垂直+翼內展向": {
-        "all": {
-          "below10": 1.6018518518518519,
-          "below15": 0.0,
-          "below20": 0.0,
-          "p10_dB": -3.293737454083914,
-          "median_dB": -1.3620743018531942
-        },
-        "away": {
-          "below10": 0.0,
-          "below15": 0.0,
-          "below20": 0.0,
-          "p10_dB": -2.4365898038793152,
-          "median_dB": -1.3272096706719645
-        }
-      },
-      "C2_右垂尾垂直+翼內弦向": {
-        "all": {
-          "below10": 9.37962962962963,
-          "below15": 2.2685185185185186,
-          "below20": 0.6203703703703703,
-          "p10_dB": -9.720961642951629,
-          "median_dB": -2.6594940329669865
-        },
-        "away": {
-          "below10": 2.4242424242424243,
-          "below15": 0.0,
-          "below20": 0.0,
-          "p10_dB": -8.445715809214455,
-          "median_dB": -2.256754565218673
-        }
-      },
-      "D_中央外露垂直+展向": {
-        "all": {
-          "below10": 2.5277777777777777,
-          "below15": 0.0,
-          "below20": 0.0,
-          "p10_dB": -3.2876632163763997,
-          "median_dB": -1.3874808285252718
-        },
-        "away": {
-          "below10": 0.0,
-          "below15": 0.0,
-          "below20": 0.0,
-          "p10_dB": -2.2493022213422718,
-          "median_dB": -1.3531111511105713
-        }
-      },
-      "E_v512前提FC艙內兩根": {
-        "all": {
-          "below10": 67.85185185185185,
-          "below15": 25.712962962962965,
-          "below20": 7.138888888888889,
-          "p10_dB": -18.300736298246683,
-          "median_dB": -11.254014092132572
-        },
-        "away": {
-          "below10": 62.077922077922075,
-          "below15": 37.922077922077925,
-          "below20": 13.073593073593074,
-          "p10_dB": -21.146780873700905,
-          "median_dB": -11.309457608603722
-        }
-      },
-      "F_單根展向(參考)": {
-        "all": {
-          "below10": 27.101851851851848,
-          "below15": 16.444444444444446,
-          "below20": 10.36111111111111,
-          "p10_dB": -20.466948904419322,
-          "median_dB": -5.224091082946193
-        },
-        "away": {
-          "below10": 21.298701298701296,
-          "below15": 20.173160173160174,
-          "below20": 16.883116883116884,
-          "p10_dB": -28.027686281885483,
-          "median_dB": -5.676692231648957
-        }
-      }
-    }
-  },
-  "fin_section": {
-    "20": {
-      "A512": 753.8,
-      "A513": 750.2,
-      "I512": 2826.1,
-      "I513": 2795.4,
-      "I_ratio": 0.989
-    },
-    "35": {
-      "A512": 706.1,
-      "A513": 702.6,
-      "I512": 2503.1,
-      "I513": 2474.6,
-      "I_ratio": 0.989
-    },
-    "45": {
-      "A512": 675.0,
-      "A513": 657.8,
-      "I512": 2303.6,
-      "I513": 2226.3,
-      "I_ratio": 0.966
-    },
-    "55": {
-      "A512": 644.3,
-      "A513": 626.8,
-      "I512": 2116.0,
-      "I513": 2036.3,
-      "I_ratio": 0.962
-    },
-    "70": {
-      "A512": 599.2,
-      "A513": 550.8,
-      "I512": 1856.1,
-      "I513": 1587.3,
-      "I_ratio": 0.855
-    },
-    "85": {
-      "A512": 555.3,
-      "A513": 540.3,
-      "I512": 1620.2,
-      "I513": 1554.3,
-      "I_ratio": 0.959
-    },
-    "100": {
-      "A512": 512.4,
-      "A513": 499.0,
-      "I512": 1406.6,
-      "I513": 1360.7,
-      "I_ratio": 0.967
-    },
-    "110": {
-      "A512": 484.4,
-      "A513": 484.4,
-      "I512": 1275.9,
-      "I513": 1275.9,
-      "I_ratio": 1.0
-    }
-  },
-  "fin_stress_rel_v512_root": {
-    "20.0": [
-      1.0,
-      1.011
+  "v514_vs_v513": {
+   "watertight": true,
+   "bodies": 6,
+   "removed": 631.8064655007121,
+   "added": 389.736609145007,
+   "removed_bounds": [
+    [
+     -343.6,
+     -470.0,
+     0.5
     ],
-    "35.0": [
-      0.905,
-      0.916
-    ],
-    "45.0": [
-      0.841,
-      0.871
-    ],
-    "55.0": [
-      0.777,
-      0.807
-    ],
-    "70.0": [
-      0.679,
-      0.794
-    ],
-    "85.0": [
-      0.581,
-      0.605
-    ],
-    "100.0": [
-      0.483,
-      0.499
-    ],
-    "110.0": [
-      0.419,
-      0.419
+    [
+     404.0,
+     -195.8,
+     211.1
     ]
+   ],
+   "added_bounds": [
+    [
+     -343.6,
+     -470.0,
+     0.5
+    ],
+    [
+     404.0,
+     -195.8,
+     211.1
+    ]
+   ],
+   "left_removed": 0.5306623927807621,
+   "removed_pieces_gt0.5": [
+    [
+     0.53,
+     [
+      [
+       -343.6,
+       -470.0,
+       19.3
+      ],
+      [
+       -316.5,
+       -410.9,
+       211.1
+      ]
+     ]
+    ],
+    [
+     0.53,
+     [
+      [
+       316.5,
+       -470.0,
+       19.3
+      ],
+      [
+       343.6,
+       -410.9,
+       211.1
+      ]
+     ]
+    ],
+    [
+     150.06,
+     [
+      [
+       318.2,
+       -284.0,
+       12.5
+      ],
+      [
+       345.0,
+       -252.0,
+       25.8
+      ]
+     ]
+    ],
+    [
+     153.48,
+     [
+      [
+       342.1,
+       -271.5,
+       12.4
+      ],
+      [
+       370.9,
+       -252.0,
+       17.5
+      ]
+     ]
+    ],
+    [
+     327.19,
+     [
+      [
+       285.3,
+       -226.3,
+       0.5
+      ],
+      [
+       404.0,
+       -195.8,
+       13.5
+      ]
+     ]
+    ]
+   ]
   },
-  "trim_cfd": {
-    "v5.12 gear": {
-      "rows": [
-        [
-          "c26",
-          1.7,
-          -0.11,
-          25.42
-        ],
-        [
-          "c16",
-          3.93,
-          -2.94,
-          16.82
-        ],
-        [
-          "c12",
-          7.14,
-          -7.08,
-          12.55
-        ],
-        [
-          "c10",
-          10.36,
-          -12.83,
-          10.74
-        ],
-        [
-          "c09",
-          12.84,
-          -19.63,
-          10.67
-        ]
-      ],
-      "min_trim_V": 10.67,
-      "de_at_min": -19.63,
-      "de_at_13_5": -6.16
-    },
-    "v5.13 gear": {
-      "rows": [
-        [
-          "c26",
-          1.7,
-          -0.05,
-          25.36
-        ],
-        [
-          "c16",
-          3.93,
-          -2.79,
-          16.77
-        ],
-        [
-          "c12",
-          7.14,
-          -6.78,
-          12.51
-        ],
-        [
-          "c10",
-          10.36,
-          -12.4,
-          10.71
-        ],
-        [
-          "c09",
-          12.84,
-          -19.14,
-          10.62
-        ]
-      ],
-      "min_trim_V": 10.62,
-      "de_at_min": -19.14,
-      "de_at_13_5": -5.85
-    },
-    "v5.13 nogear": {
-      "rows": [
-        [
-          "c26",
-          1.7,
-          -0.02,
-          24.75
-        ],
-        [
-          "c16",
-          3.93,
-          -2.7,
-          16.36
-        ],
-        [
-          "c12",
-          7.14,
-          -6.63,
-          12.2
-        ],
-        [
-          "c10",
-          10.36,
-          -12.18,
-          10.44
-        ],
-        [
-          "c09",
-          12.84,
-          -18.89,
-          10.36
-        ]
-      ],
-      "min_trim_V": 10.36,
-      "de_at_min": -18.89,
-      "de_at_13_5": -5.4
-    }
+  "insert_fit_v514": {
+   "receiver": {
+    "vs_airframe": 0.0,
+    "outside_mold": 0.0,
+    "vs_cover": 0.0
+   },
+   "ant1_element": {
+    "vs_airframe": 0.0,
+    "outside_mold": 0.0,
+    "vs_cover": 0.0
+   },
+   "ant1_T": {
+    "vs_airframe": 0.0,
+    "outside_mold": 0.0,
+    "vs_cover": 0.0
+   },
+   "ant2_element": {
+    "vs_airframe": 0.0,
+    "outside_mold": 0.0,
+    "vs_cover": 0.0
+   },
+   "ant2_T": {
+    "vs_airframe": 0.0,
+    "outside_mold": 0.0,
+    "vs_cover": 0.0
+   },
+   "ant1_coax_1p13": {
+    "vs_airframe": 0.0,
+    "outside_mold": 0.0,
+    "vs_cover": 0.0
+   },
+   "ant2_coax_1p13": {
+    "vs_airframe": 0.0,
+    "outside_mold": 0.0,
+    "vs_cover": 0.0
+   },
+   "ant1_coax_1p37": {
+    "vs_airframe": 3.340736113683041,
+    "outside_mold": 0.0,
+    "vs_cover": 0.0
+   },
+   "ant2_coax_1p37": {
+    "vs_airframe": 0.8079206923598518,
+    "outside_mold": 0.0,
+    "vs_cover": 0.0
+   },
+   "crsf_cable": {
+    "vs_airframe": 0.0,
+    "outside_mold": 0.0,
+    "vs_cover": 0.0
+   }
   },
-  "mass_aero": {
-    "gear": {
-      "AUW_g": 1465.27,
-      "cg": [
-        2.34,
-        -2.389,
-        12.358
-      ],
-      "SM": 0.09163439044847199
-    },
-    "nogear": {
-      "AUW_g": 1400.9042892073094,
-      "cg": [
-        2.481481967511049,
-        -3.2330182218951293,
-        16.99328383620645
-      ],
-      "SM": 0.08968043822461694
-    },
-    "v5_14_delta_mass_g": -0.138
+  "jst_gh": {
+   "width": 6.25,
+   "height": 4.15,
+   "diagonal": 7.502332970483248,
+   "crsf_channel_d": 6.8,
+   "elevon_tunnel_d": 7.0,
+   "passes_crsf": false,
+   "passes_tunnel": false
+  }
+ },
+ "changes": {
+  "CA": "rx_pocket 330..382 (52x26x10), hatch rx 52x26 centre x356, outboard magnets x385.5",
+  "CB": "SCAD notes: GH plug stays at receiver",
+  "CC": "RC_OPTIONS 8706 (bit 9 added); corrected telemetry-power and CRSF-cable notes",
+  "rudder_R": "re-exported"
+ },
+ "audit_v515": {
+  "all": {
+   "watertight": true,
+   "bodies": 6,
+   "removed_vs_v514": 2378.9789318212947,
+   "added_vs_v514": 0.20340478053209843,
+   "removed_bounds": [
+    [
+     376.0,
+     -255.0,
+     4.0
+    ],
+    [
+     400.0,
+     -221.5,
+     20.0
+    ]
+   ],
+   "left_removed": 0.0
   },
-  "to_measure": [
-    "T antenna element dia/length and junction size (designed for <=3.2x66, junction <=10x7x4.4)",
-    "ant_coax_d",
-    "RSSI1/RSSI2 bench comparison after install"
-  ],
-  "open_items_from_v512": [
-    "camera coax ~100 mm stowage",
-    "3-in-1 extension ~390 mm"
+  "parts": {
+   "M2_R": {
+    "watertight": true,
+    "bodies": 1,
+    "volume": 521815.2477116816,
+    "bounds": [
+     [
+      290.0,
+      -375.94,
+      -9.88
+     ],
+     [
+      500.0,
+      -180.0,
+      25.4
+     ]
+    ]
+   },
+   "cover_rx": {
+    "watertight": true,
+    "bodies": 1,
+    "volume": 5000.223832825527,
+    "bounds": [
+     [
+      323.3,
+      -254.7,
+      14.69
+     ],
+     [
+      388.7,
+      -223.3,
+      20.85
+     ]
+    ]
+   },
+   "rudder_R": {
+    "watertight": true,
+    "bodies": 1,
+    "volume": 26501.399918561245,
+    "bounds": [
+     [
+      314.24,
+      -470.05,
+      20.75
+     ],
+     [
+      345.05,
+      -355.86,
+      211.06
+     ]
+    ]
+   }
+  },
+  "insert_fit": {
+   "receiver": {
+    "vs_airframe": 0.0,
+    "outside_mold": 0.0,
+    "vs_cover": 0.0
+   },
+   "ant1_element": {
+    "vs_airframe": 0.0,
+    "outside_mold": 0.0,
+    "vs_cover": 0.0
+   },
+   "ant1_T": {
+    "vs_airframe": 0.0,
+    "outside_mold": 0.0,
+    "vs_cover": 0.0
+   },
+   "ant2_element": {
+    "vs_airframe": 0.0,
+    "outside_mold": 0.0,
+    "vs_cover": 0.0
+   },
+   "ant2_T": {
+    "vs_airframe": 0.0,
+    "outside_mold": 0.0,
+    "vs_cover": 0.0
+   },
+   "ant1_coax": {
+    "vs_airframe": 0.0,
+    "outside_mold": 0.0,
+    "vs_cover": 0.0
+   },
+   "ant2_coax": {
+    "vs_airframe": 0.0,
+    "outside_mold": 0.0,
+    "vs_cover": 0.0
+   },
+   "crsf_cable": {
+    "vs_airframe": 0.0,
+    "outside_mold": 0.0,
+    "vs_cover": 0.0
+   },
+   "gh_plug_in_bay": {
+    "vs_airframe": 0.0,
+    "outside_mold": 0.0,
+    "vs_cover": 0.0
+   },
+   "outboard_exit_coax": {
+    "vs_airframe": 0.0,
+    "outside_mold": 0.0,
+    "vs_cover": 0.0
+   }
+  },
+  "insert_pairs": {
+   "receiver|ant1_coax": 0.0,
+   "receiver|ant2_coax": 0.0,
+   "receiver|crsf_cable": 0.0,
+   "receiver|gh_plug_in_bay": 0.0,
+   "receiver|outboard_exit_coax": 0.17727018040484852,
+   "gh_plug_in_bay|ant1_coax": 0.0,
+   "gh_plug_in_bay|ant2_coax": 0.0
+  },
+  "cover_rx": {
+   "vs_airframe": 0.002864915190647762,
+   "lift_path": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "vs_fin": 0.0
+  },
+  "pocket_to_elevon_tunnel": 3.6879277076660375,
+  "pocket_to_skin_below_z13.5": 4.013948468373994,
+  "rudder_R_vs_v514_render_xor": [
+   0.0,
+   0.0
   ]
+ },
+ "nec2": {
+  "method": "PyNEC 2.4.1, 2440 MHz; two T dipoles (2x27 mm arms, 2 mm feed), coax shields along groove paths (tied to either feed side), RX ground grid 28x24, 551 mm CRSF wire; other antenna 50 ohm; same blockage/attitudes/TX polarisation as v5.13 model",
+  "results": {
+   "iso|shield+0|TXV": {
+    "both": {
+     "all": {
+      "below10": 5.981481481481481,
+      "below15": 1.3518518518518519,
+      "p10_dB": -8.239601488103766,
+      "median_dB": -2.6981069800075814
+     },
+     "away": {
+      "below10": 5.454545454545454,
+      "below15": 0.5194805194805194,
+      "p10_dB": -8.360213967737689,
+      "median_dB": -3.073139247372999
+     }
+    },
+    "ant2_only": {
+     "all": {
+      "below10": 40.01851851851852,
+      "below15": 22.63888888888889,
+      "p10_dB": -20.95601461283689,
+      "median_dB": -7.6065020215377475
+     },
+     "away": {
+      "below10": 57.57575757575758,
+      "below15": 35.064935064935064,
+      "p10_dB": -23.6650003904469,
+      "median_dB": -11.56123732863435
+     }
+    },
+    "Z1": [
+     62.5486637151309,
+     -7.009461572930423
+    ],
+    "Z2": [
+     62.55007778489481,
+     -7.01705846454543
+    ]
+   },
+   "iso|shield+0|TXH": {
+    "both": {
+     "all": {
+      "below10": 17.75,
+      "below15": 8.537037037037038,
+      "p10_dB": -13.723461363751635,
+      "median_dB": -3.9316400044832283
+     },
+     "away": {
+      "below10": 14.112554112554113,
+      "below15": 6.147186147186147,
+      "p10_dB": -11.540113394592987,
+      "median_dB": -5.007406602578875
+     }
+    },
+    "ant2_only": {
+     "all": {
+      "below10": 32.898148148148145,
+      "below15": 19.88888888888889,
+      "p10_dB": -20.97457933415746,
+      "median_dB": -5.803127530361603
+     },
+     "away": {
+      "below10": 56.36363636363636,
+      "below15": 34.54545454545455,
+      "p10_dB": -23.49417971021372,
+      "median_dB": -11.341395637904162
+     }
+    },
+    "Z1": [
+     62.5486637151309,
+     -7.009461572930423
+    ],
+    "Z2": [
+     62.55007778489481,
+     -7.01705846454543
+    ]
+   },
+   "v5.13|shield-1|TXV": {
+    "both": {
+     "all": {
+      "below10": 6.657407407407407,
+      "below15": 1.0,
+      "p10_dB": -8.699112355944331,
+      "median_dB": -3.751572299450573
+     },
+     "away": {
+      "below10": 6.8398268398268405,
+      "below15": 1.0389610389610389,
+      "p10_dB": -8.795955322238347,
+      "median_dB": -3.752302597083978
+     }
+    },
+    "ant2_only": {
+     "all": {
+      "below10": 31.185185185185183,
+      "below15": 11.833333333333334,
+      "p10_dB": -15.732902712367963,
+      "median_dB": -6.916232249698643
+     },
+     "away": {
+      "below10": 32.20779220779221,
+      "below15": 10.38961038961039,
+      "p10_dB": -15.100935668272593,
+      "median_dB": -7.648546544637302
+     }
+    },
+    "Z1": [
+     58.59083013421563,
+     -5.509221521008288
+    ],
+    "Z2": [
+     59.72358640981704,
+     -25.137205308663095
+    ]
+   },
+   "v5.13|shield-1|TXH": {
+    "both": {
+     "all": {
+      "below10": 14.546296296296296,
+      "below15": 3.7592592592592595,
+      "p10_dB": -11.515348270229657,
+      "median_dB": -4.678713612678372
+     },
+     "away": {
+      "below10": 14.025974025974024,
+      "below15": 2.7705627705627704,
+      "p10_dB": -11.038084751390882,
+      "median_dB": -5.05382431721157
+     }
+    },
+    "ant2_only": {
+     "all": {
+      "below10": 25.694444444444443,
+      "below15": 11.574074074074074,
+      "p10_dB": -15.833389671700806,
+      "median_dB": -5.943046563806089
+     },
+     "away": {
+      "below10": 35.93073593073593,
+      "below15": 14.025974025974024,
+      "p10_dB": -16.372248916926715,
+      "median_dB": -8.105450122988623
+     }
+    },
+    "Z1": [
+     58.59083013421563,
+     -5.509221521008288
+    ],
+    "Z2": [
+     59.72358640981704,
+     -25.137205308663095
+    ]
+   },
+   "v5.13|shield+1|TXV": {
+    "both": {
+     "all": {
+      "below10": 7.092592592592592,
+      "below15": 1.2407407407407407,
+      "p10_dB": -8.93844785401148,
+      "median_dB": -4.239727576252805
+     },
+     "away": {
+      "below10": 6.406926406926407,
+      "below15": 0.7792207792207793,
+      "p10_dB": -8.960820026909913,
+      "median_dB": -4.728713841165208
+     }
+    },
+    "ant2_only": {
+     "all": {
+      "below10": 45.13888888888889,
+      "below15": 23.37962962962963,
+      "p10_dB": -19.615978413033126,
+      "median_dB": -9.010803187045664
+     },
+     "away": {
+      "below10": 70.3030303030303,
+      "below15": 35.41125541125541,
+      "p10_dB": -20.5980529512509,
+      "median_dB": -12.715164075323216
+     }
+    },
+    "Z1": [
+     55.488968469534505,
+     -2.6139507981348573
+    ],
+    "Z2": [
+     76.25601977093389,
+     1.4131673691889441
+    ]
+   },
+   "v5.13|shield+1|TXH": {
+    "both": {
+     "all": {
+      "below10": 20.546296296296298,
+      "below15": 5.0,
+      "p10_dB": -12.422994613168168,
+      "median_dB": -5.807498393672263
+     },
+     "away": {
+      "below10": 20.952380952380953,
+      "below15": 5.714285714285714,
+      "p10_dB": -13.117870500278574,
+      "median_dB": -6.358487796286058
+     }
+    },
+    "ant2_only": {
+     "all": {
+      "below10": 41.01851851851852,
+      "below15": 20.37962962962963,
+      "p10_dB": -19.25804203973754,
+      "median_dB": -8.321828498464448
+     },
+     "away": {
+      "below10": 66.32034632034632,
+      "below15": 33.85281385281385,
+      "p10_dB": -20.011231222283516,
+      "median_dB": -12.474047404312419
+     }
+    },
+    "Z1": [
+     55.488968469534505,
+     -2.6139507981348573
+    ],
+    "Z2": [
+     76.25601977093389,
+     1.4131673691889441
+    ]
+   },
+   "v5.14|shield-1|TXV": {
+    "both": {
+     "all": {
+      "below10": 6.037037037037037,
+      "below15": 0.5648148148148148,
+      "p10_dB": -8.651527930722464,
+      "median_dB": -3.113972540539308
+     },
+     "away": {
+      "below10": 6.666666666666667,
+      "below15": 0.17316017316017315,
+      "p10_dB": -9.347857154226094,
+      "median_dB": -4.0242264869758735
+     }
+    },
+    "ant2_only": {
+     "all": {
+      "below10": 41.5,
+      "below15": 20.51851851851852,
+      "p10_dB": -19.205936328103256,
+      "median_dB": -7.9132673462921534
+     },
+     "away": {
+      "below10": 58.7012987012987,
+      "below15": 21.558441558441558,
+      "p10_dB": -18.05841221982678,
+      "median_dB": -11.244938014421301
+     }
+    },
+    "Z1": [
+     68.3690279606437,
+     -5.876636711610658
+    ],
+    "Z2": [
+     76.57820629317862,
+     -21.888364261233086
+    ]
+   },
+   "v5.14|shield-1|TXH": {
+    "both": {
+     "all": {
+      "below10": 18.796296296296298,
+      "below15": 4.962962962962963,
+      "p10_dB": -12.697201246259935,
+      "median_dB": -5.184831910980718
+     },
+     "away": {
+      "below10": 17.402597402597404,
+      "below15": 3.3766233766233764,
+      "p10_dB": -11.808147353085134,
+      "median_dB": -5.931622849363397
+     }
+    },
+    "ant2_only": {
+     "all": {
+      "below10": 36.388888888888886,
+      "below15": 20.10185185185185,
+      "p10_dB": -19.865753035652425,
+      "median_dB": -7.221054914246631
+     },
+     "away": {
+      "below10": 58.18181818181818,
+      "below15": 27.01298701298701,
+      "p10_dB": -20.24259990087242,
+      "median_dB": -11.373679909476653
+     }
+    },
+    "Z1": [
+     68.3690279606437,
+     -5.876636711610658
+    ],
+    "Z2": [
+     76.57820629317862,
+     -21.888364261233086
+    ]
+   },
+   "v5.14|shield+1|TXV": {
+    "both": {
+     "all": {
+      "below10": 5.574074074074074,
+      "below15": 0.3148148148148148,
+      "p10_dB": -8.677302583487336,
+      "median_dB": -3.614250658266978
+     },
+     "away": {
+      "below10": 5.974025974025974,
+      "below15": 0.0,
+      "p10_dB": -9.048783668584386,
+      "median_dB": -4.283095412785135
+     }
+    },
+    "ant2_only": {
+     "all": {
+      "below10": 44.842592592592595,
+      "below15": 22.037037037037038,
+      "p10_dB": -20.075256745686758,
+      "median_dB": -8.920789547962123
+     },
+     "away": {
+      "below10": 74.28571428571429,
+      "below15": 32.98701298701299,
+      "p10_dB": -19.82092388303517,
+      "median_dB": -12.957927981089574
+     }
+    },
+    "Z1": [
+     59.024625695711705,
+     1.1244194754251045
+    ],
+    "Z2": [
+     67.76691825426207,
+     6.518316258435072
+    ]
+   },
+   "v5.14|shield+1|TXH": {
+    "both": {
+     "all": {
+      "below10": 15.0,
+      "below15": 3.453703703703704,
+      "p10_dB": -11.237633221721277,
+      "median_dB": -5.436683290955855
+     },
+     "away": {
+      "below10": 17.056277056277054,
+      "below15": 5.974025974025974,
+      "p10_dB": -12.997454111034294,
+      "median_dB": -6.050544304084104
+     }
+    },
+    "ant2_only": {
+     "all": {
+      "below10": 39.75,
+      "below15": 21.00925925925926,
+      "p10_dB": -20.43946884061461,
+      "median_dB": -8.05164490831031
+     },
+     "away": {
+      "below10": 70.64935064935065,
+      "below15": 40.086580086580085,
+      "p10_dB": -21.91833068535289,
+      "median_dB": -13.473628773658328
+     }
+    },
+    "Z1": [
+     59.024625695711705,
+     1.1244194754251045
+    ],
+    "Z2": [
+     67.76691825426207,
+     6.518316258435072
+    ]
+   },
+   "proposed|shield-1|TXV": {
+    "both": {
+     "all": {
+      "below10": 8.074074074074074,
+      "below15": 1.4814814814814816,
+      "p10_dB": -9.237772104293288,
+      "median_dB": -3.719572414736687
+     },
+     "away": {
+      "below10": 10.649350649350648,
+      "below15": 1.1255411255411256,
+      "p10_dB": -10.222074336548108,
+      "median_dB": -4.194339315117047
+     }
+    },
+    "ant2_only": {
+     "all": {
+      "below10": 40.05555555555556,
+      "below15": 18.935185185185187,
+      "p10_dB": -18.52662198129861,
+      "median_dB": -8.215519295398524
+     },
+     "away": {
+      "below10": 53.76623376623376,
+      "below15": 20.865800865800864,
+      "p10_dB": -18.291051668962076,
+      "median_dB": -10.422010369977151
+     }
+    },
+    "Z1": [
+     66.06246925580709,
+     -6.960805551948585
+    ],
+    "Z2": [
+     76.70807831574201,
+     3.6329608523183157
+    ]
+   },
+   "proposed|shield-1|TXH": {
+    "both": {
+     "all": {
+      "below10": 21.14814814814815,
+      "below15": 6.12037037037037,
+      "p10_dB": -13.136687109058556,
+      "median_dB": -5.782509564884335
+     },
+     "away": {
+      "below10": 20.259740259740262,
+      "below15": 3.2034632034632033,
+      "p10_dB": -11.723581009193039,
+      "median_dB": -6.181484297447848
+     }
+    },
+    "ant2_only": {
+     "all": {
+      "below10": 36.05555555555556,
+      "below15": 17.0,
+      "p10_dB": -18.591417528931245,
+      "median_dB": -7.88483600954728
+     },
+     "away": {
+      "below10": 55.15151515151515,
+      "below15": 21.471861471861473,
+      "p10_dB": -18.62509131748593,
+      "median_dB": -10.649733688537996
+     }
+    },
+    "Z1": [
+     66.06246925580709,
+     -6.960805551948585
+    ],
+    "Z2": [
+     76.70807831574201,
+     3.6329608523183157
+    ]
+   },
+   "proposed|shield+1|TXV": {
+    "both": {
+     "all": {
+      "below10": 5.796296296296297,
+      "below15": 0.5,
+      "p10_dB": -8.484781063017692,
+      "median_dB": -3.413916813004765
+     },
+     "away": {
+      "below10": 4.675324675324675,
+      "below15": 0.0,
+      "p10_dB": -8.754161399482802,
+      "median_dB": -4.110692805880855
+     }
+    },
+    "ant2_only": {
+     "all": {
+      "below10": 43.72222222222222,
+      "below15": 22.287037037037035,
+      "p10_dB": -20.244923668616952,
+      "median_dB": -8.690103566972963
+     },
+     "away": {
+      "below10": 69.78354978354979,
+      "below15": 33.59307359307359,
+      "p10_dB": -20.894685516490593,
+      "median_dB": -12.718108088037903
+     }
+    },
+    "Z1": [
+     59.01908607262858,
+     1.9115188731439618
+    ],
+    "Z2": [
+     83.8729771835823,
+     -10.81612760209369
+    ]
+   },
+   "proposed|shield+1|TXH": {
+    "both": {
+     "all": {
+      "below10": 15.731481481481483,
+      "below15": 4.2592592592592595,
+      "p10_dB": -11.707272119941866,
+      "median_dB": -5.170233667313711
+     },
+     "away": {
+      "below10": 13.506493506493506,
+      "below15": 4.242424242424243,
+      "p10_dB": -11.363914941837194,
+      "median_dB": -5.948778733248183
+     }
+    },
+    "ant2_only": {
+     "all": {
+      "below10": 39.38888888888889,
+      "below15": 22.574074074074073,
+      "p10_dB": -20.981188840532333,
+      "median_dB": -7.810544621853326
+     },
+     "away": {
+      "below10": 65.45454545454545,
+      "below15": 36.45021645021645,
+      "p10_dB": -22.142977055772036,
+      "median_dB": -12.630308914100532
+     }
+    },
+    "Z1": [
+     59.01908607262858,
+     1.9115188731439618
+    ],
+    "Z2": [
+     83.8729771835823,
+     -10.81612760209369
+    ]
+   }
+  }
+ },
+ "mass": {
+  "AUW_g_gear": 1465.5,
+  "note": "v5.14 mass +0.2 g (pocket walls, areal 0.045 g/cm2); CG change < 0.01 mm"
+ },
+ "to_measure": [
+  "RP3-H antenna exit end",
+  "CRSF cable length >= 600 mm",
+  "T antenna element/junction size",
+  "ant_coax_d",
+  "RX temperature in closed pocket (15 min, cover on)",
+  "RSSI1/RSSI2 bench comparison"
+ ]
 }

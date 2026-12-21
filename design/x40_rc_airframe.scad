@@ -1,5 +1,5 @@
 // ============================================================================
-// X-40 RC Airframe - v5.13 (ELRS 2.4 GHz receiver moved aft: right-fin vertical + right-wing spanwise antennas)
+// X-40 RC Airframe - v5.15 (ELRS receiver pocket lengthened outboard; v5.14 receiver/antenna layout kept)
 // Parametric OpenSCAD source.  Coordinates: X = span (right +),
 // Y = forward (nose tip at +516.8), Z = up.  Units: mm.
 // ----------------------------------------------------------------------------
@@ -160,6 +160,14 @@
 //       fin root (319.1, -279.4) to (338, -251) diving 4.0 mm under cover_rx rear ledge: zero IPEX1 threading, -1.3 mm shorter coax.
 //   BF. CRSF channel enlarged from d 5.0 to d 6.8 mm (at x 338) so a 6.0 mm JST-GH 4-pin plug passes without de-pinning.
 //   BG. rudder_cuts root relief extended aft (+12 mm vs +4 mm) to eliminate the 0.0055 mm3 trailing-edge sliver on fin_R/fin_L.
+// v5.15 changes over v5.14:
+//   CA. rx_pocket lengthened outboard 376 -> 382 (52 x 26 x 10). RP3-H stays at x 347..375; x 375..382 (7 mm) is free
+//       for antenna leads that leave the receiver case on its outboard end (exit side not published by RadioMaster).
+//       Hatch "rx" 52 x 26 (centre x 356), ledge x 323..389, outboard magnets moved to x 385.5.
+//       Wall from the pocket front to the right elevon servo tunnel at x 382: 3.9 mm.
+//   CB. Notes only (no geometry): the JST-GH 4-pin housing is 6.25 x 4.15 mm (diagonal 7.50 mm), larger than the
+//       6.8 mm CRSF channel and the 7.0 mm elevon servo tunnel: keep the GH plug at the receiver end and pull the bare
+//       end of the cable to the FC. The 6.8 mm channel stays (more room for the cable, walls >= 6.4 mm).
 //   5. Tricycle landing gear, removable: 3 mm music-wire mains in L-grooves
 //      under flush clamps (3 x M3 heat-set inserts each) at y = -46, wheel
 //      55 mm at x = +-106.5; steerable 3 mm Ti-6Al-4V/316L nose leg in 4 mm brass
@@ -449,7 +457,7 @@ HATCHES = [   // [x, y, w, l, z_floor, side, name, ledge_x, ledge_y]  (v4.6: 7 m
   [0, rudder_servo_y, 13, 24, 12, 1, "servo",           3, 7],
   [ eservo_x, eservo_y, eservo_w, eservo_l, eservo_z, -1, "elevon_servo_R", 7, 3],
   [-eservo_x, eservo_y, eservo_w, eservo_l, eservo_z, -1, "elevon_servo_L", 7, 3],
-  [353, -239, 46, 26, 14, 1, "rx", 7, 3]                    // v5.13 AY: ELRS receiver (right only)
+  [356, -239, 52, 26, 14, 1, "rx", 7, 3]                    // v5.13 AY: ELRS receiver (right only)
 ];
 
 
@@ -475,7 +483,7 @@ module hatch_cuts() {
 
 
 // v5.6 AC: airframe skin around the nose cover front lip (v5.4 U swept trim: only the lip under the overhang is cut)
-module nose_overhang() { render() intersection() { full_airframe_v5_14(); translate([-8, 464, 24]) cube([16, 12, 16]); } }   // v5.8 AJ
+module nose_overhang() { render() intersection() { full_airframe_v5_15(); translate([-8, 464, 24]) cube([16, 12, 16]); } }   // v5.8 AJ
 
 module cover(name) {
     for (h = HATCHES) if (h[6] == name)
@@ -532,7 +540,7 @@ MAGNETS = [
   [-101.5, 82, 1], [-138.5, 82, 1], [-101.5, 118, 1], [-138.5, 118, 1],    // ESC_L (4x)
   [0, rudder_servo_y - 15.5, 1], [0, rudder_servo_y + 15.5, 1],            // rudder servo (clears C3/C4 y=-142 by 3.9 mm)
   [ 400.5, eservo_y, -1], [ 439.5, eservo_y, -1], [-400.5, eservo_y, -1], [-439.5, eservo_y, -1], // elevon servo (bottom)
-  [326.5, -231, 1], [326.5, -247, 1], [379.5, -231, 1], [379.5, -247, 1]   // v5.13 AY: rx hatch (4x); ANT1/ANT2 coax pass between them
+  [326.5, -231, 1], [326.5, -247, 1], [385.5, -231, 1], [385.5, -247, 1]   // v5.13 AY: rx hatch (4x); ANT1/ANT2 coax pass between them
 ];
 // band between depth a and b below the top (s=1) or above the bottom (s=-1) surface
 module depth_band(s, a, b) { difference() { translate([0, 0, -s*a]) outer(); translate([0, 0, -s*b]) outer(); } }
@@ -818,7 +826,7 @@ ANT2_COAX = [[[370.0, -271.0, 14.181], [370.0, -271.0, 18.281]], [[370.0, -267.0
 ANT1_WING_COAX = [[[319.074, -279.432, 13.720], [319.074, -279.432, 17.820]], [[321.778, -276.156, 14.023], [321.778, -276.156, 18.123]], [[324.481, -272.880, 14.322], [324.481, -272.880, 18.422]], [[327.185, -269.604, 14.620], [327.185, -269.604, 18.720]], [[329.889, -266.328, 14.915], [329.889, -266.328, 19.015]], [[332.593, -263.052, 15.204], [332.593, -263.052, 19.304]], [[335.296, -259.776, 15.496], [335.296, -259.776, 19.596]], [[338.000, -256.500, 13.392], [338.000, -256.500, 19.892]], [[338.000, -254.000, 13.638], [338.000, -254.000, 20.138]], [[338.000, -251.000, 13.931], [338.000, -251.000, 20.431]]]; // v5.14 BE: open wing-top coax groove (replaces closed 3.2 mm elbow hole)
 ANT1_J = [328.318, -335.500, 76.816];  ANT1_N = [0.99027, 0, -0.13917];  ANT1_E1 = [0.13917, 0, 0.99027];
 ANT2_J = [370.000, -275.000, 15.402];
-rx_pocket = [330, -252, 4, 46, 26, 10];   // v5.13 AY: x0, y0, z0, dx, dy, dz
+rx_pocket = [330, -252, 4, 52, 26, 10];   // v5.15 CA (was 46)   // v5.13 AY: x0, y0, z0, dx, dy, dz
 ant_el_bore = 3.8;  ant_coax_bore = 1.8;  crsf_d = 6.8;  // v5.14 BF: 6.8 mm clears JST-GH 4-pin plug without de-pinning
 module groove_chain(P, d) {   // open groove: each entry = [inner centre, point outside the skin]
     for (i = [0 : len(P) - 2]) hull() for (q = [P[i][0], P[i][1], P[i+1][0], P[i+1][1]]) translate(q) sphere(d = d, $fn = 16);
@@ -836,7 +844,7 @@ module rx_features() {   // v5.13 AY..BB (right side only)
     translate(ANT2_J + [-5, -3.5, -4.6]) cube([10, 7, 7.6]);                     // ANT2 T-junction pocket
     hull() { translate([338, -227, 8.2]) sphere(d = crsf_d, $fn = 16); translate([338, -208.3, 8.0]) sphere(d = crsf_d, $fn = 16); }   // v5.14 BD+BF
 }
-module full_airframe_v5_14() {
+module full_airframe_v5_15() {
     difference() {
         outer();
         if (include_bays) { bays(); hatch_cuts(); magnet_pockets_airframe(); rx_features(); }
@@ -846,7 +854,7 @@ module full_airframe_v5_14() {
 }
 module body_core() {   // airframe minus control surfaces and fin skins
     difference() {
-        full_airframe_v5_14();
+        full_airframe_v5_15();
         for (s = [-1,1]) { elevon_region(s); rudder_region(s); fin_skin_region(s); }
     }
 }
@@ -892,12 +900,12 @@ CELLS = [
 module cell(c) { translate([c[1], c[3], -300]) cube([c[2] - c[1], c[4] - c[3], 600]); }
 
 
-if (part == "all") full_airframe_v5_14();
+if (part == "all") full_airframe_v5_15();
 else if (part == "outer") outer();
 else if (part == "main_body") main_body();
-else if (part == "elevon_R") intersection() { full_airframe_v5_14(); elevon_region(1); }
-else if (part == "rudder_R") intersection() { full_airframe_v5_14(); rudder_region(1); }
-else if (part == "fin_R")    intersection() { full_airframe_v5_14(); fin_skin_region(1); }
+else if (part == "elevon_R") intersection() { full_airframe_v5_15(); elevon_region(1); }
+else if (part == "rudder_R") intersection() { full_airframe_v5_15(); rudder_region(1); }
+else if (part == "fin_R")    intersection() { full_airframe_v5_15(); fin_skin_region(1); }
 else if (part == "cover_nose")           difference() {   // v5.6 AC: lip trimmed where the skin overhangs it (v5.4 U)
     cover("nose");
     for (dz = [0 : 0.2 : 6]) translate([0, 0, -dz]) nose_overhang();
@@ -909,7 +917,7 @@ else if (part == "cover_servo")          cover("servo");
 else if (part == "cover_elevon_servo_R") cover("elevon_servo_R");
 else if (part == "cover_steer")          cover("steer");
 else if (part == "cover_rx")             cover("rx");
-else if (part == "fin_L")    intersection() { full_airframe_v5_14(); fin_skin_region(-1); }
+else if (part == "fin_L")    intersection() { full_airframe_v5_15(); fin_skin_region(-1); }
 else if (part == "M2_L")     intersection() { body_core(); translate([-500, -700, -300]) cube([210, 520, 600]); }
 else if (part == "vtx_heat_shield_tray") vtx_heat_shield_tray();
 else if (part == "airspeed_mount")       airspeed_mount();
