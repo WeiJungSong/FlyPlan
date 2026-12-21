@@ -1,0 +1,265 @@
+{
+ "version": "v5.18",
+ "date": "2026-12-20",
+ "base": "v5.17 rev3 / rev3.1 (Drive folder v5.17)",
+ "mechanism": {
+  "stl_audit": "39/39 STL watertight; single body except vtx_heat_shield_tray (2 rails by design); all fit 220x220x250 bed",
+  "c1_groove": {
+   "groove": {
+    "x0": 8.0,
+    "x1": 20.0,
+    "y0": 325.0,
+    "y1": 329.6,
+    "z0": -15.0,
+    "z1": 29.5
+   },
+   "vol_old": 618063.8855186098,
+   "vol_new": 616233.1447221689,
+   "removed": 1830.740796440863,
+   "watertight": true,
+   "min_wall": 0.05139467939579845,
+   "min_wall_pt": [
+    13.78,
+    324.95,
+    -5.35
+   ]
+  },
+  "c1_groove_min_wall_to_pi_bay_mm": 6.0,
+  "battery_lead_fit": {
+   "lead_OD_12AWG_mm": [
+    4.0,
+    4.3
+   ],
+   "gap_v517_mm": {
+    "pack74.0": 3.8,
+    "pack75.5": 2.3
+   },
+   "gap_v518_mm": {
+    "pack74.0": 7.8,
+    "pack75.5": 6.3
+   },
+   "width_mm": 12
+  },
+  "prop_to_airframe_axial_gap_mm": 21.6,
+  "prop_gap_location": "trailing edge x=+-80, y=-427.5",
+  "ground_envelope": {
+   "skid_first_contact_pitch_deg": 12.5,
+   "prop_clear_at_skid_contact_mm": 4.8,
+   "prop_clear_at_8deg_mm": 36.1,
+   "prop_first_only_beyond_pitch_deg": 15.5,
+   "wingtip_or_skid_first_roll_deg": 13
+  },
+  "gear": {
+   "design": {
+    "nose_load_frac": 0.162,
+    "tipback_deg": 14.37
+   },
+   "mass_model": {
+    "nose_load_frac": 0.187,
+    "tipback_deg": 17.03
+   },
+   "nose_4g_nose_first_mu0.4": {
+    "Fv_N": 28.8,
+    "Fd_N": 11.5,
+    "arm_mm": 107.9,
+    "M_Nm": 1.67,
+    "sigma_MPa": 631,
+    "SF_Ti6Al4V_880": 1.39,
+    "SF_316L_annealed_205": 0.32,
+    "SF_316L_colddrawn_450": 0.71
+   },
+   "nose_2g_routine_mu0.3": {
+    "Fv_N": 5.4,
+    "Fd_N": 1.6,
+    "arm_mm": 107.9,
+    "M_Nm": 0.25,
+    "sigma_MPa": 96,
+    "SF_Ti6Al4V_880": 9.15,
+    "SF_316L_annealed_205": 2.13,
+    "SF_316L_colddrawn_450": 4.68
+   },
+   "main_4g_mu0.4": {
+    "Fv_N": 24.1,
+    "Fd_N": 9.6,
+    "M_Nm": 1.38,
+    "sigma_MPa": 519,
+    "SF_musicwire_yield_1600": 3.08
+   },
+   "main_defl_4g_mm": 1.71,
+   "bottom_skin_z": {
+    "nose": -38.4,
+    "main_exit": -27.0
+   }
+  },
+  "rotation": {
+   "design": {
+    "soc1.0": 6.09,
+    "soc0.5": 6.09,
+    "ground_effect_liftoff_speed_de0": 12.15,
+    "nose_up_margin_at_14mps_Nm": 2.16
+   },
+   "mass_model": {
+    "soc1.0": 6.85,
+    "soc0.5": 6.79,
+    "ground_effect_liftoff_speed_de0": 12.15,
+    "nose_up_margin_at_14mps_Nm": 2.06
+   }
+  }
+ },
+ "aero_vlm": {
+  "method": "independent VLM 52x12 camber surface + washout + elevons + ground-effect images; viscous Cm/CL increments fitted to v5.13 CFD trims",
+  "grid_convergence_NP_mm": [
+   -44.3,
+   -43.6,
+   -43.2
+  ],
+  "NP_y_mm": -43.4,
+  "CLalpha_per_rad": 3.05,
+  "static_margin_pct": {
+   "cg_-8.3": 6.6,
+   "cg_-2.39": 7.8
+  },
+  "ground_effect_CL_ratio_at_4deg": 1.55,
+  "elevon_hinge_moment_26mps_de_minus25_kgcm": 1.82,
+  "servo_torque_kgcm": {
+   "4.8V": 1.6,
+   "6.0V": 2.0
+  }
+ },
+ "propulsion": {
+  "model": "SunnySky X2212 KV1400 (Rm 65 mOhm, I0 0.9 A) + APC 7x4E (PER3 data) + 4S1P P42A (18 mOhm/cell + 10 mOhm)",
+  "full_throttle_static": {
+   "thrust_N": 23.2,
+   "battery_A": 41.8,
+   "motor_A": 20.5
+  },
+  "thr90_full_pack": {
+   "battery_A": 34.2,
+   "Vbus": 13.96
+  },
+  "thr90_50pct": {
+   "battery_A": 28.3,
+   "Vbus": 12.48
+  },
+  "thr90_25pct": {
+   "Vbus": 11.88
+  },
+  "cruise16_throttle_pct": {
+   "100%": 46.9,
+   "70%": 50.9,
+   "50%": 53.6,
+   "30%": 56.0
+  },
+  "cruise16_battery_A": [
+   6.2,
+   7.3
+  ],
+  "endurance_16mps_100_to_10pct_min": 31.3,
+  "takeoff_roll_65pct_m": {
+   "full": 16.9,
+   "50%": 24.0
+  },
+  "max_climb_thr90_mps": {
+   "full": 12.3,
+   "50%": 8.6
+  }
+ },
+ "vertical_fence_overshoot_m": {
+  "FBWA 16 m/s 20deg": 3.4,
+  "FBWA zoom 26 m/s": 6.9,
+  "MANUAL full power": 12.4
+ },
+ "battery_failsafe_sim": {
+  "v517": [
+   [
+    "LOW_volt",
+    13.67,
+    37.5
+   ],
+   [
+    "LOW_mAh",
+    18.09,
+    21.2
+   ],
+   [
+    "CRT_volt",
+    19.67,
+    15.0
+   ],
+   [
+    "CRT_mAh",
+    22.62,
+    5.4
+   ]
+  ],
+  "v518": [
+   [
+    "LOW_mAh",
+    16.64,
+    26.2
+   ],
+   [
+    "LOW_volt",
+    18.46,
+    18.5
+   ],
+   [
+    "CRT_mAh",
+    21.11,
+    10.4
+   ],
+   [
+    "CRT_volt",
+    21.42,
+    8.2
+   ]
+  ]
+ },
+ "software": {
+  "cases": 240,
+  "ground_v518": {
+   "false_n": 0,
+   "tail": 0.5,
+   "missed": 0
+  },
+  "ground_v517": {
+   "false_n": 0,
+   "tail": 3.5,
+   "missed": 0
+  },
+  "v518_false_STALL_takeoff_taxi_idle": 0,
+  "v518_max_alarm_after_touchdown_s": 0.5,
+  "v518_missed_episodes": 0,
+  "v518_detect_latency_max_s": 0.3,
+  "v518_detect_latency_mean_s": 0.014,
+  "blocked_pitot_first_fault": [
+   "takeoff_roll",
+   6.2
+  ],
+  "v517_false_STALL_on_ground": 13011,
+  "v517_false_by_phase": {
+   "takeoff_roll": 4887,
+   "rollout": 8124
+  },
+  "v517_missed": 0,
+  "lua_radio_alert": {
+   "cases": 36,
+   "false_ground_steps": 0,
+   "missed": 0,
+   "worst_rollout_tail_s": 0.39,
+   "max_detect_latency_s": 0.2
+  },
+  "ardupilot_source_facts": [
+   "GCS_MAVLINK::handle_statustext only writes incoming STATUSTEXT to the dataflash log",
+   "GCS_MAVLINK_Plane::landed_state returns IN_AIR/TAKEOFF/LANDING when is_flying()",
+   "Plane is_flying while armed: GPS ground speed >= 1.5 m/s (MIN_GROUNDSPEED 0), or airspeed >= 0.75*AIRSPEED_MIN after first flight; p=0.85p+0.15b at 5 Hz; flying when p>=0.1",
+   "AC_Fence: FENCE_MARGIN / FENCE_MARGIN_XY only record a margin breach and notify (FENCE_OPTIONS bit 2); action at the fence line; FENCE_MARGIN_XY range 0..50",
+   "AP_Arming::rc_arm_checks runs the throttle-zero check only when RC_OPTIONS bit 5 is set (default 32)",
+   "F405 (1 MB) boards: no Lua scripting"
+  ]
+ },
+ "params": {
+  "v517": "15 pass / 7 fail",
+  "v518": "22 pass / 0 fail"
+ }
+}

@@ -1,48 +1,41 @@
-# X-40 v5.17 (rev3, full mechanical+avionics converged) ArduPilot Plane baseline (SpeedyBee F405 Wing / Wing Mini, Plane 4.7.x)
-# rev3 updates: TKOFF_LVL_PITCH 10->8 (matches VLM 5.7 deg liftoff AoA + 36.8 mm prop clearance), STALL_PREVENTION 1 explicit.
-# v5.17 = v5.16 review, kinematic/altitude/telemetry simulation & safety hardening (fixed gear, no geometry change).
-# v5.17 changes over v5.16:
-#   CQ. Geofence & RTL safety hardening (verified by 3-DOF turn-back + vertical climb overshoot simulations):
-#       - FENCE_ALT_MAX 55 -> 52 m, RTL_ALTITUDE 45 -> 42 m, FENCE_RET_ALT 45 -> 42 m, FENCE_MARGIN 5 m (vertical):
-#         * Satisfies Pre-Arm rule 2 * FENCE_MARGIN (10) < FENCE_ALT_MAX (52).
-#         * Keeps RTL/return altitude (42 m) 5 m below vertical margin warning (47 m) -> zero false RTL warnings.
-#         * Vertical climb overshoot simulation shows 6.0 m/s climb + 1.5 m baro error peaks at 57.3 m < 60 m legal limit
-#           (whereas 55 m peaked at 60.3-62.2 m and breached the 60 m Sanchong ceiling).
-#       - FENCE_ALT_MAX_TP 1: explicitly Above Home reference frame (matches GF-03).
-#       - FENCE_MARGIN_XY 60 m (Plane 4.7 horizontal fence margin):
-#         * Kinematic turn-back simulation (45 deg bank, 45 deg/s roll rate) showed 35 m was insufficient even in calm
-#           air at 16 m/s (42.9 m Auto / 54.1 m Pilot). 60 m covers 16 m/s cruise in 0-5 m/s tailwind (62.2 m Auto)
-#           while leaving 240 m usable radius inside a 300 m VLOS circle. (At 26 m/s high speed, allow 120-155 m buffer.)
-#       - RTL_RADIUS 50, WP_LOITER_RAD 50: compact 50 m loiter (~27.6 deg bank at 16 m/s) instead of Plane 90 m default.
-#       - RC7_OPTION 11 (Fence Enable/Disable): required safety escape hatch for FENCE_OPTIONS=5 (bit 0 mode lock).
-#   CR. DJI O4 / Goggles N3 DisplayPort OSD hardening (review of v5.16 CO):
-#       - OSD_UNITS 2 (SI: m, m/s): aligns goggles OSD speed units with AIRSPEED_* and Pi/ground stall alerts
-#         (eliminates mixed km/h vs m/s hazard from ArduPilot default OSD_UNITS=0).
-#       - OSD_MSG_TIME 5: 5 s STATUSTEXT display duration so cleared stall alerts do not linger stale for 10 s.
-#       - OSD1_TXT_RES 1: HD 50x18 DisplayPort canvas for DJI O4 / N3.
-#       - MSP_OPTIONS 8: bit 0=0 full DisplayPort, bit 3=1 iNAV font table for DJI N3 (set 0 if glyphs garbled on VR-07).
-#       - OSD1_ASPEED_EN 1 added alongside OSD1_ASPD1_EN 1 (active TECS airspeed + raw Sensor 1 for Flight 1 check).
-#   CS. ESC telemetry note (review of v5.16 CN):
-#       - If HAKRC 35A lacks a TLM pad, test Bidirectional DShot (SERVO_BLH_BDMASK 12, SERIAL2_PROTOCOL -1)
-#         on the bench (props OFF) for zero-wire RPM telemetry; otherwise keep PWM (remove SERVO_BLH_*).
-#   CT. Companion stall warning (better solution for VR-04/VR-05):
-#       - Pi Zero 2 W on UART4 (SERIAL4_PROTOCOL 2, 921600 baud) runs x40_pi_stall_osd.py with 0.5 m/s hysteresis,
-#         pitot-zero fault detection (safe for Flight 1 ARSPD_USE=0), fence-breach priority, and rate-limited STATUSTEXT.
+# X-40 v5.18 ArduPlane baseline (SpeedyBee F405 Wing, Plane 4.7.x) - review of v5.17 rev3/rev3.1
 # Start values only. Load in Mission Planner, then check every value against the parameter list of the flashed firmware.
 # ELRS receiver: set failsafe to "No Pulses" in the ELRS receiver options (not an ArduPilot parameter).
+# v5.18 changes (each verified in x40_v5_18_verification.json):
+#   DB. RC_OPTIONS 8962 -> 8994: restores bit 5 "arming check throttle for 0 input" (ArduPilot default). Without it
+#       AP_Arming::rc_arm_checks() skips the throttle-at-zero check, so switch-arming with the stick up spins both props.
+#   DC. Geofence semantics (libraries/AC_Fence): FENCE_MARGIN / FENCE_MARGIN_XY only record a margin breach and notify
+#       (FENCE_OPTIONS bit 2); the RTL action happens at the fence line itself. FENCE_MARGIN_XY range is 0..50 m (60 was
+#       out of range). The v5.17 turn-back simulation (up to 62.2 m past the trigger point at 16 m/s + 5 m/s tailwind)
+#       therefore applies beyond the fence line: FENCE_RADIUS 300 -> 235 (300 m VLOS ring - 65 m), and every inclusion
+#       polygon must be drawn >= 65 m inside the legal boundary (x40_ground_telemetry_v5_18.py --legal checks it).
+#       FENCE_MARGIN_XY 60 -> 40 (early warning only).
+#   DD. Vertical fence: the propulsion model gives 12.3 m/s climb at THR_MAX 90 % (MANUAL, full pack) and 8.9 m/s in an
+#       FBWA zoom from 26 m/s; simulated overshoot after the altitude breach is up to 12.4 m. With 1.5 m baro error,
+#       FENCE_ALT_MAX 52 reached 65.9 m. FENCE_ALT_MAX 52 -> 45 (worst 58.9 m < 60 m); RTL_ALTITUDE and FENCE_RET_ALT
+#       42 -> 35 (5 m below the 40 m vertical-margin warning).
+#   DE. TRIM_THROTTLE 35 -> 50: X2212 1400KV + APC 7x4E model needs 47-56 % for level 16 m/s (100-30 % charge);
+#       at 35 % the props give 0.3 N to -0.4 N at 16 m/s. Confirm with CTUN.ThO in the first log.
+#   DF. Battery failsafe on sag-compensated voltage: at THR_MAX 90 % the 4S1P P42A pack sags to 12.5 V at 50 % charge and
+#       11.9 V at 25 % (raw-voltage LOW 12.4 / CRT 11.8 triggered RTL in climbs). BATT_FS_VOLTSRC 1 (resting-voltage
+#       estimate; ArduPilot learns pack resistance, so a current-scale error cancels), BATT_LOW_VOLT 13.8 (3.45 V/cell
+#       ~20 %), BATT_CRT_VOLT 13.2 (3.30 V/cell ~9 %), BATT_ARM_VOLT 15.2 (3.80 V/cell ~60 %), BATT_CAPACITY 4200 -> 4000
+#       (usable at 10-30 A), so BATT_LOW_MAH 1050 / BATT_CRT_MAH 420 fire at ~26 % / ~10 % real charge.
+#   DG. Pi Zero 2 W STATUSTEXT is written to the FC dataflash log only (GCS_MAVLINK::handle_statustext); it is not shown
+#       on the DJI OSD. Pilot stall alert = radio script x40stl.lua (haptic + tones). OSD shows ASPEED / ASPD1.
 #
 # ---- serial ports (ArduPilot default UART order for SpeedyBeeF405WING) ----
 SERIAL1_PROTOCOL,23        # UART1: ELRS / CRSF receiver
 SERIAL2_PROTOCOL,16        # ESC telemetry (UART2 as normal UART: BRD_ALT_CONFIG 1; set -1 if no TLM wire)
 SERIAL3_PROTOCOL,5         # UART3: GPS (Foxeer M10Q-250 or Matek M10Q-5883; compass on I2C)
-SERIAL4_PROTOCOL,2         # UART4: MAVLink2 to Raspberry Pi Zero 2 W (x40_pi_stall_osd.py + high-rate log)
+SERIAL4_PROTOCOL,2         # UART4: MAVLink2 to Raspberry Pi Zero 2 W (x40_pi_stall_logger_v5_18.py: FC-log annotation + crash log)
 SERIAL4_BAUD,921
 SERIAL5_PROTOCOL,42        # UART5 (DJI connector): DisplayPort OSD to DJI O4 Air Unit Pro
 SERIAL5_BAUD,115           # DisplayPort 115.2 kbaud
 SERIAL6_PROTOCOL,-1        # UART6: on-board wireless module off in flight
 OSD_TYPE,5                 # MSP DisplayPort
 OSD_UNITS,2                # v5.17 CR: SI units (m, m/s) matching AIRSPEED_* and stall alerts (default 0 is km/h)
-OSD_MSG_TIME,5             # v5.17 CR: 5 s message hold so cleared stall warnings do not linger
+OSD_MSG_TIME,5             # v5.17 CR: 5 s hold for ArduPilot messages (fence / margin / failsafe)
 MSP_OPTIONS,8              # v5.17 CR: bit 0=0 full DisplayPort, bit 3=1 iNAV font table for DJI N3 (set 0 if garbled)
 #
 # ---- outputs ----
@@ -65,7 +58,7 @@ STEER2SRV_TCONST,0.5
 STEER2SRV_DRTSPD,5
 STEER2SRV_DRTFCT,2.0
 STEER2SRV_DRTMIN,300
-THR_MAX,90                 # cap max throttle to 90% (~40 A peak) inside 4S1P Molicel P42A 45 A continuous rating
+THR_MAX,90                 # model: 34 A battery (full pack) / 27 A (50 %); P42A 45 A continuous
 #
 # ---- airspeed (MS4525DO on I2C) ----
 AIRSPEED_STALL,11.0
@@ -74,7 +67,7 @@ AIRSPEED_MIN,13.5
 AIRSPEED_CRUISE,16
 AIRSPEED_MAX,26
 SCALING_SPEED,16
-TRIM_THROTTLE,35
+TRIM_THROTTLE,50          # v5.18 DE: model 47-56 % for level 16 m/s; confirm with CTUN.ThO
 ARSPD_TYPE,1
 ARSPD_USE,0                # MAIDEN SAFETY: keep 0 on Flight 1 while ARSPD_AUTOCAL=1 calibrates ratio; set to 1 on Flight 2
 ARSPD_AUTOCAL,1
@@ -87,13 +80,14 @@ AHRS_WIND_MAX,10
 BATT_MONITOR,4
 BATT_VOLT_PIN,10
 BATT_CURR_PIN,11
-BATT_VOLT_MULT,11.05       # bench-calibrate with multimeter (SpeedyBee hwdef default is 11.5)
+BATT_VOLT_MULT,11.05       # value from the ArduPilot SpeedyBee F405 Wing page; bench-calibrate with a multimeter
 BATT_AMP_PERVLT,50         # calibrate against wattmeter on bench
-BATT_CAPACITY,4200
-BATT_FS_VOLTSRC,0          # Flight 1 raw voltage; switch to 1 + BATT_LOW_VOLT 12.8 on Flight 2 after current calibration
-BATT_LOW_VOLT,12.4
+BATT_CAPACITY,4000          # v5.18 DF: P42A usable at 10-30 A to 3.0 V/cell (4200 is the 0.2C rating); LOW 1050 -> ~26 %, CRT 420 -> ~10 %
+BATT_FS_VOLTSRC,1          # v5.18 DF: sag-compensated resting voltage
+BATT_LOW_VOLT,13.8         # v5.18 DF: 3.45 V/cell resting (~20 %)
 BATT_LOW_TIMER,10
-BATT_CRT_VOLT,11.8
+BATT_CRT_VOLT,13.2         # v5.18 DF: 3.30 V/cell resting (~9 %)
+BATT_ARM_VOLT,15.2         # v5.18 DF: refuse to arm below 3.80 V/cell (~60 %)
 BATT_LOW_MAH,1050
 BATT_CRT_MAH,420
 BATT_FS_LOW_ACT,1          # RTL
@@ -107,7 +101,7 @@ FS_SHORT_ACTN,0
 FS_LONG_ACTN,1             # RTL
 FS_LONG_TIMEOUT,5
 FS_GCS_ENABL,0             # loss of video / MAVLink link must not change flight mode
-RC_OPTIONS,8962            # bit 1 ignore MAVLink RC overrides + bit 8 CRSF passthrough + bit 9 suppress CRSF rate msg + bit 13 ELRS 420k
+RC_OPTIONS,8994           # v5.18 DB: bits 1 ignore MAVLink overrides, 5 throttle-zero arming check (default), 8 CRSF passthrough, 9 suppress CRSF rate msg, 13 ELRS 420k
 RSSI_TYPE,3                # ReceiverProtocol (CRSF/ELRS RSSI & LQ)
 RC_OVERRIDE_TIME,0
 RC5_OPTION,153             # arm / disarm switch
@@ -118,7 +112,7 @@ FLTMODE_CH,12              # ELRS hybrid switch channel
 #
 # ---- RTL / loiter / takeoff (steerable tricycle gear) ----
 COMPASS_MOTCT,2
-RTL_ALTITUDE,42            # v5.17 CQ: 5 m below vertical margin warn (47 m); field legal limit 60 m
+RTL_ALTITUDE,35            # v5.18 DD: 5 m below the 40 m vertical-margin warning
 RTL_RADIUS,50              # v5.17 CQ: compact 50 m RTL loiter (~27.6 deg bank at 16 m/s) to avoid clipping tight fences
 WP_LOITER_RAD,50           # v5.17 CQ: match RTL_RADIUS (Plane default 90 m is too wide for tight urban fields)
 RTL_AUTOLAND,0             # land manually
@@ -131,14 +125,14 @@ TKOFF_LVL_PITCH,8          # v5.17 rev3: VLM liftoff AoA=5.7 deg @ 14 m/s; 8 deg
 FENCE_ENABLE,1
 FENCE_TYPE,7               # max altitude + circle + inclusion/exclusion polygons
 FENCE_ACTION,1             # RTL
-FENCE_ALT_MAX,52           # v5.17 CQ: lowered 55 -> 52 m so 6 m/s climb + 1.5 m baro error stays <= 57.3 m < 60 m legal limit
+FENCE_ALT_MAX,45           # v5.18 DD: worst simulated overshoot 12.4 m + 1.5 m baro -> 58.9 m < 60 m
 FENCE_ALT_MAX_TP,1         # v5.17 CQ: explicit Above Home reference frame
-FENCE_MARGIN,5             # v5.17 CQ: vertical altitude margin (2*5 < 52 Pre-Arm OK; warn at 47 m > RTL 42 m)
-FENCE_MARGIN_XY,60         # v5.17 CQ: Plane 4.7 horizontal margin (covers 16 m/s cruise + 0-5 m/s tailwind turn-back)
-FENCE_OPTIONS,5            # bit 0 no mode change until breach cleared (use RC7_OPTION=11 override if GPS glitches) + bit 2 margin warn
+FENCE_MARGIN,5             # vertical margin warning at 40 m (2*5 < 45 pre-arm rule)
+FENCE_MARGIN_XY,40         # v5.18 DC: warning only (range 0..50); action happens at the fence line
+FENCE_OPTIONS,5            # bit 0 no mode change until breach cleared (RC7 override), bit 2 margin-breach notify
 FENCE_AUTOENABLE,3         # auto-enable on arming
-FENCE_RADIUS,300           # m, site-specific VLOS circle
-FENCE_RET_ALT,42           # v5.17 CQ: match RTL_ALTITUDE (5 m below vertical margin warn)
+FENCE_RADIUS,235           # v5.18 DC: 300 m VLOS ring minus 65 m turn-back overshoot
+FENCE_RET_ALT,35           # v5.18 DD: matches RTL_ALTITUDE
 BRD_SD_FENCE,2             # kB of microSD for fence storage
 #
 # ---- logging and ESC telemetry (LOG-01, LOG-05) ----
@@ -157,6 +151,6 @@ OSD1_ASPD1_EN,1            # raw Airspeed Sensor 1 (keep for Flight 1 ARSPD_USE=
 OSD1_FENCE_EN,1
 OSD1_CLK_EN,1
 OSD1_LINK_Q_EN,1
-OSD1_MESSAGE_EN,1          # receives ArduPilot alerts + Pi Zero 2 W MAVLink STATUSTEXT stall warnings
+OSD1_MESSAGE_EN,1          # ArduPilot messages (fence, margin, failsafe); Pi STATUSTEXT does not appear here
 OSD1_ESCTEMP_EN,1
 OSD1_ESCAMPS_EN,1

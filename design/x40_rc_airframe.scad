@@ -1,5 +1,5 @@
 // ============================================================================
-// X-40 RC Airframe - v5.17 rev3 (verified & converged mechanical fixes: tail-bumper skid, Pi bay length, servo ear clearance, gear stance)
+// X-40 RC Airframe - v5.18 (review of v5.17 rev3.1: battery-lead riser groove in C1; build notes for nose leg, servo BEC, props)
 // Parametric OpenSCAD source.  Coordinates: X = span (right +),
 // Y = forward (nose tip at +516.8), Z = up.  Units: mm.
 // ----------------------------------------------------------------------------
@@ -168,6 +168,18 @@
 //   CB. Notes only (no geometry): the JST-GH 4-pin housing is 6.25 x 4.15 mm (diagonal 7.50 mm), larger than the
 //       6.8 mm CRSF channel and the 7.0 mm elevon servo tunnel: keep the GH plug at the receiver end and pull the bare
 //       end of the cable to the FC. The 6.8 mm channel stays (more room for the cable, walls >= 6.4 mm).
+// v5.18 changes over v5.17 rev3.1 (mesh, VLM, propulsion and wiring checks in x40_v5_18_verification.json):
+//   DA. Battery-lead riser groove in the battery-bay rear wall (C1): x 8..20, y 325..329, z -15..29.5, open to the bay and
+//       merged with the power-tunnel mouth (x 14, z -10). v5.10 puts the XT60 on top of the pack (y 340..372); its two
+//       12 AWG silicone leads (OD 4.0-4.3 mm) had to pass the rear gap, which is 3.8 mm with a 74.0 mm pack and 2.3 mm
+//       with a 75.5 mm pack. Groove + gap now give 7.8 / 6.3 mm x 12 mm. Wall to the Pi bay 6.0 mm. C1 only.
+//   DH. Nose leg: Ti-6Al-4V only. 4 g nose-first landing with 0.4 drag factor gives 1.67 N m at the skin exit of the 3 mm
+//       leg (631 MPa): Ti-6Al-4V yield ~880 MPa (SF 1.39); 316L bends (annealed SF 0.32, cold-drawn SF 0.71) - removed.
+//   DI. Props: prop plane must sit at y = -445 +/- 2 mm (21.6 mm behind the trailing edge at x = +-80). Measure the
+//       motor + prop adapter + hub stack and set motor_stack before printing I4 (44 = folding hub; ~36 = APC 7x4E).
+//       Only APC 7x4E (tractor) is sold in Taiwan: mount both lettering-forward and run both motors CCW seen from the front.
+//   DJ. Servo BEC jumper 6.0 V (ES08MA II 2.0 kg cm): VLM inviscid hinge moment at 26 m/s, -25 deg elevon = 1.82 kg cm;
+//       use a servo arm no longer than the control-horn arm.
 //   5. Tricycle landing gear, removable: 3 mm music-wire mains in L-grooves
 //      under flush clamps (3 x M3 heat-set inserts each) at y = -46, wheel
 //      55 mm at x = +-106.5; steerable 3 mm Ti-6Al-4V/316L nose leg in 4 mm brass
@@ -613,6 +625,8 @@ module bays() {
     translate([0, 236, 26]) cube([32, 32, 12], center = true);       // v5.0: GPS (rear of avionics hatch)
     translate([0, 286, 10]) cube([42, 66, 26], center = true);       // v5.3: Pi Zero 2 W + UBEC upper opening, y 253..319 (4 mm skin bridge to nose)
     translate([0, 283, 7.5]) cube([42, 72, 21], center = true);      // v5.17 rev3: 72 mm lower pocket (y 247..319, z -3..18) fits 65 mm Pi + 2.5 mm microSD under GPS floor (z=20)
+    // v5.18 DA: battery-lead riser groove in the rear wall (two 12 AWG leads from the XT60 on the pack top to the tunnel mouth)
+    translate([8, 325, -15]) cube([12, 4.6, 44.5]);
     // v5.0: battery power tunnel to the FC/PDB, kept 27 mm below the GPS (x = 14)
     hull() { translate([14, 333, -10]) sphere(d = 10, $fn = 16); translate([14, 250, -13]) sphere(d = 10, $fn = 16); }
     hull() { translate([14, 250, -13]) sphere(d = 10, $fn = 16); translate([14, 86, -2]) sphere(d = 10, $fn = 16); }
