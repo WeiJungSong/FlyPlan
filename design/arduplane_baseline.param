@@ -1,196 +1,162 @@
-# X-40 v5.16 ArduPilot Plane baseline (SpeedyBee F405 Wing or Wing Mini, firmware target SpeedyBeeF405WING, Plane 4.7.x)
-# v5.16 = v5.15 airframe (fixed landing gear, no geometry change) + flight-control requirement list 2026-12-20
-# ("X40 flight-control requirement list": GF geofence, LOG logging, VR goggles/OSD, REC recording, SYS limits).
-# Parameter names and value meanings checked against ArduPilot master source (2026-12-19, commit 56da918).
-# v5.16 changes over v5.15:
-#   CM. Geofence (GF-02..GF-06): FENCE_ENABLE 1, FENCE_TYPE 7 (max altitude + circle + inclusion/exclusion polygons),
-#       FENCE_ACTION 1 (RTL), FENCE_ALT_MAX 55 m (Sanchong field limit 60 m; law 400 ft), FENCE_MARGIN 5,
-#       FENCE_OPTIONS 5 (bit 0: no mode change until the breach is cleared; bit 2: notify on margin breach),
-#       FENCE_AUTOENABLE 3 (enabled when armed), FENCE_RADIUS 300 m (VLOS circle, set per site), FENCE_RET_ALT 45.
-#       RTL_ALTITUDE 60 -> 45 (GF-03: below FENCE_ALT_MAX). BRD_SD_FENCE 2 (GF-05: fence storage on microSD).
-#       Upload the site polygons (<= 70 points each) from Mission Planner; download them back and compare (GF-01).
-#   CN. Logging (LOG-01) LOG_BITMASK 65535. ESC telemetry (LOG-05): UART2 as a normal serial port (BRD_ALT_CONFIG 1),
-#       SERIAL2_PROTOCOL 16 (ESC telemetry), SERVO_BLH_MASK 12 (S3+S4), SERVO_BLH_OTYPE 5 (DShot300 on S3/S4; PWM group 2
-#       carries only the two ESCs), SERVO_BLH_TRATE 10 Hz, SERVO_BLH_POLES 14 (count the motor magnets and correct).
-#       Wiring: both ESC TLM pads joined to the UART2 RX pad. HAKRC 35A telemetry output is UNVERIFIED: if the ESC has no
-#       TLM pad, leave SERIAL2_PROTOCOL -1 and SERVO_BLH_* unset (motors stay on normal PWM), or use an ESC with a TELEM
-#       pad (e.g. Holybro Tekko32 F3 35A, spec sheet lists ESC telemetry; Taiwan availability unverified).
-#   CO. OSD (VR-01, VR-02, REC-02): SERIAL5_BAUD 115 (DisplayPort: most goggles need 115.2 kbaud); airspeed, fence status,
-#       clock, link quality, message line, ESC temperature and current fields enabled. Check on the bench that the other
-#       VR-01 fields show (defaults vary) and that the N3 shows ArduPilot OSD at all (VR-07 blocking item).
-#   CP. Stall warning (VR-04/VR-05): F4 boards have no Lua scripting and the OSD has no airspeed warning, so the warning
-#       comes from the ground app x40_ground_telemetry.py using CRSF passthrough telemetry: RC_OPTIONS 8706 -> 8962
-#       (adds bit 8 "use passthrough for CRSF telemetry"), FRSKY_OPTIONS 1 (airspeed flag in DID 0x5005).
-#       Thresholds follow the requirement list with the v5.15 values AIRSPEED_STALL 11.0 / AIRSPEED_MIN 13.5 (unchanged).
-#   Not adopted: the v5.16 servo-retractable landing gear study (realistic mass 1971.5 g, see report); no LGR_ parameters.
-# ---- v5.15 notes (kept) ----
-# v5.15 changes over v5.14:
-#   CC. RC_OPTIONS 8194 -> 8706: adds bit 9 "Suppress CRSF mode/rate message for ELRS systems" (ExpressLRS ArduPilot setup page).
-#   RSSI_TYPE,3 kept (ArduPilot and ExpressLRS docs: CRSF/ELRS on a serial port -> RSSI_TYPE = 3 ReceiverProtocol).
-#   Corrected v5.14 notes:
-#     - RX telemetry power: leave the ELRS default or use "MatchTX" (ELRS 3.4+, Lua > Other Devices > RX > Tlm Power).
-#       A fixed 25 mW cap shortens the telemetry (down) link only; TX Dynamic Power goes to max power when telemetry is lost.
-#       The receiver temperature in the closed pocket is checked on the bench (15 min powered, cover on), not assumed.
-#     - CRSF cable: the JST-GH 4-pin housing (6.25 x 4.15 mm, diagonal 7.50 mm) does not pass the 6.8 mm channel or the
-#       7.0 mm elevon servo tunnel. Keep the GH plug in the receiver pocket; pull the FC end (single Dupont pins for the
-#       SpeedyBee serial RC header, or bare wires) through to the FC. Route length 551 mm: check the cable length first.
-#     - TX antenna: keep vertical in flight.
-#     - Pi Zero 2 W: with wifi/bt disabled via config.txt overlays, use USB OTG Ethernet (g_ether) for field SSH/log download.
-# v5.13 baseline notes:
-# v5.13: no parameter value changes over v5.12. ELRS receiver moved to the right wing (rx pocket at x 330..376, y -252..-226);
-#   CRSF stays on UART1 (SERIAL1_PROTOCOL 23, RC_OPTIONS bit 13 = 420k). Cable route right wing -> elevon servo tunnel ->
-#   rudder servo bay -> centre tunnel -> FC, centre-line length 551 mm.
-#   Pi Zero 2 W talks to the FC on UART4 (MAVLink2) only: for flight, add "dtoverlay=disable-wifi" and "dtoverlay=disable-bt"
-#   to the Pi's config.txt (Raspberry Pi firmware overlays) so its 2.4 GHz radio is off. The FC on-board wireless module
-#   stays off in flight (SERIAL6_PROTOCOL -1).
-# v5.12: no parameter value changes over v5.11.
-# v5.11: no parameter value changes over v5.10.
-# v5.10 changes over v5.9: airspeed mismatch protection (ArduPilot: these protections are off by default).
-#   ARSPD_OPTIONS bit 0 SpeedMismatchDisable + bit 1 AllowSpeedMismatchRecovery + bit 3 UseEkf3Consistency = 11.
-#   ARSPD_WIND_MAX / AHRS_WIND_MAX = 10 m/s, ARSPD_WIND_WARN = 7 m/s: set them to the highest wind you fly in.
-# v5.9: no parameter value changes over v5.8 (airframe change is the captive airspeed tray only).
-# v5.8 changes over v5.7:
-#   - TRIM_THROTTLE 35 kept as a start value only: the v5.7 note "~42 W at 16 m/s" is airframe drag power (41.7 W), not
-#     electrical power. Set TRIM_THROTTLE to the mean throttle of a level FBWA leg at 16 m/s from the Flight 1 log.
-#   - OpenFOAM 10 deg sideslip gives Clb -0.064 and Cnb +0.088 /rad: spiral mode diverges slowly (time to double ~14 s at
-#     12 m/s). Fly Flight 1 in FBWA; in MANUAL expect a slow roll-off with stick released.
-# v5.7 additions over v5.6:
-#   - AIRSPEED_STALL=11.0 (prevents STALL_PREVENTION from assuming stall=AIRSPEED_MIN=13.5 and locking bank angle to 25 deg at 14 m/s)
-#   - SCALING_SPEED=16 (aligns PID speed-scaling center with AIRSPEED_CRUISE=16 m/s)
-#   - TRIM_THROTTLE=35 start value (see v5.8 note above)
-# v5.6 additions over v5.5:
-#   - AIRSPEED_MIN / AIRSPEED_CRUISE / AIRSPEED_MAX set explicitly. OpenFOAM RANS (clean airframe) combined with the VLM
-#     elevon derivatives gives a minimum trimmed speed of about 10.5 m/s (trimmed CL ~0.41 at elevon about -19 deg);
-#     ArduPilot asks for AIRSPEED_MIN at least 25 % above stall, so 13.5 m/s. Approach and landing at or above 13.5 m/s.
-# v5.5 additions over v5.4:
-#   - Conservative SERVO6_MIN/MAX = 1300/1700 (+-200 us ~ +-18..24 deg initial throw on EMAX ES08MA II) to prevent
-#     stalling against the +-38.7 deg steering pocket wall (pocket shifted 3 mm aft to y=192..212 for hub wrench access)
-#   - Added ArduPilot official ground-steering damping defaults (STEER2SRV_I=0.1, STEER2SRV_D=0.02, STEER2SRV_MINSPD=1.0)
-# Based on v5.2. v5.3 additions:
-#   - High-speed ground-steering derating (STEER2SRV_TCONST, DRTSPD, DRTFCT, DRTMIN) to prevent 10-14 m/s runway weaving
-#   - Maiden-safe raw-voltage failsafe (BATT_FS_VOLTSRC=0, BATT_LOW_VOLT=12.4) until BATT_AMP_PERVLT is wattmeter-calibrated
-#     (switch to BATT_FS_VOLTSRC=1 and BATT_LOW_VOLT=12.8 on Flight 2 after current calibration)
-#   - ESC Motor Brake ON recommended for BOTH folding props AND fixed APC 7x4E props (reduces windmilling drag in glide)
+# X-40 v5.17 (rev3, full mechanical+avionics converged) ArduPilot Plane baseline (SpeedyBee F405 Wing / Wing Mini, Plane 4.7.x)
+# rev3 updates: TKOFF_LVL_PITCH 10->8 (matches VLM 5.7 deg liftoff AoA + 36.8 mm prop clearance), STALL_PREVENTION 1 explicit.
+# v5.17 = v5.16 review, kinematic/altitude/telemetry simulation & safety hardening (fixed gear, no geometry change).
+# v5.17 changes over v5.16:
+#   CQ. Geofence & RTL safety hardening (verified by 3-DOF turn-back + vertical climb overshoot simulations):
+#       - FENCE_ALT_MAX 55 -> 52 m, RTL_ALTITUDE 45 -> 42 m, FENCE_RET_ALT 45 -> 42 m, FENCE_MARGIN 5 m (vertical):
+#         * Satisfies Pre-Arm rule 2 * FENCE_MARGIN (10) < FENCE_ALT_MAX (52).
+#         * Keeps RTL/return altitude (42 m) 5 m below vertical margin warning (47 m) -> zero false RTL warnings.
+#         * Vertical climb overshoot simulation shows 6.0 m/s climb + 1.5 m baro error peaks at 57.3 m < 60 m legal limit
+#           (whereas 55 m peaked at 60.3-62.2 m and breached the 60 m Sanchong ceiling).
+#       - FENCE_ALT_MAX_TP 1: explicitly Above Home reference frame (matches GF-03).
+#       - FENCE_MARGIN_XY 60 m (Plane 4.7 horizontal fence margin):
+#         * Kinematic turn-back simulation (45 deg bank, 45 deg/s roll rate) showed 35 m was insufficient even in calm
+#           air at 16 m/s (42.9 m Auto / 54.1 m Pilot). 60 m covers 16 m/s cruise in 0-5 m/s tailwind (62.2 m Auto)
+#           while leaving 240 m usable radius inside a 300 m VLOS circle. (At 26 m/s high speed, allow 120-155 m buffer.)
+#       - RTL_RADIUS 50, WP_LOITER_RAD 50: compact 50 m loiter (~27.6 deg bank at 16 m/s) instead of Plane 90 m default.
+#       - RC7_OPTION 11 (Fence Enable/Disable): required safety escape hatch for FENCE_OPTIONS=5 (bit 0 mode lock).
+#   CR. DJI O4 / Goggles N3 DisplayPort OSD hardening (review of v5.16 CO):
+#       - OSD_UNITS 2 (SI: m, m/s): aligns goggles OSD speed units with AIRSPEED_* and Pi/ground stall alerts
+#         (eliminates mixed km/h vs m/s hazard from ArduPilot default OSD_UNITS=0).
+#       - OSD_MSG_TIME 5: 5 s STATUSTEXT display duration so cleared stall alerts do not linger stale for 10 s.
+#       - OSD1_TXT_RES 1: HD 50x18 DisplayPort canvas for DJI O4 / N3.
+#       - MSP_OPTIONS 8: bit 0=0 full DisplayPort, bit 3=1 iNAV font table for DJI N3 (set 0 if glyphs garbled on VR-07).
+#       - OSD1_ASPEED_EN 1 added alongside OSD1_ASPD1_EN 1 (active TECS airspeed + raw Sensor 1 for Flight 1 check).
+#   CS. ESC telemetry note (review of v5.16 CN):
+#       - If HAKRC 35A lacks a TLM pad, test Bidirectional DShot (SERVO_BLH_BDMASK 12, SERIAL2_PROTOCOL -1)
+#         on the bench (props OFF) for zero-wire RPM telemetry; otherwise keep PWM (remove SERVO_BLH_*).
+#   CT. Companion stall warning (better solution for VR-04/VR-05):
+#       - Pi Zero 2 W on UART4 (SERIAL4_PROTOCOL 2, 921600 baud) runs x40_pi_stall_osd.py with 0.5 m/s hysteresis,
+#         pitot-zero fault detection (safe for Flight 1 ARSPD_USE=0), fence-breach priority, and rate-limited STATUSTEXT.
 # Start values only. Load in Mission Planner, then check every value against the parameter list of the flashed firmware.
-# Failsafe / security block taken from grok_v1 (02-failsafe-rtl-checklist.md); bench tests M1-1..M1-3 and V3/V4 must pass before the first flight.
 # ELRS receiver: set failsafe to "No Pulses" in the ELRS receiver options (not an ArduPilot parameter).
 #
 # ---- serial ports (ArduPilot default UART order for SpeedyBeeF405WING) ----
 SERIAL1_PROTOCOL,23        # UART1: ELRS / CRSF receiver
-SERIAL2_PROTOCOL,16        # v5.16 CN: ESC telemetry (UART2 as a normal UART: BRD_ALT_CONFIG 1)
+SERIAL2_PROTOCOL,16        # ESC telemetry (UART2 as normal UART: BRD_ALT_CONFIG 1; set -1 if no TLM wire)
 SERIAL3_PROTOCOL,5         # UART3: GPS (Foxeer M10Q-250 or Matek M10Q-5883; compass on I2C)
-SERIAL4_PROTOCOL,2         # UART4: MAVLink2 to Raspberry Pi Zero 2 W (companion computer only)  [grok_v1]
+SERIAL4_PROTOCOL,2         # UART4: MAVLink2 to Raspberry Pi Zero 2 W (x40_pi_stall_osd.py + high-rate log)
 SERIAL4_BAUD,921
 SERIAL5_PROTOCOL,42        # UART5 (DJI connector): DisplayPort OSD to DJI O4 Air Unit Pro
-SERIAL6_PROTOCOL,-1        # UART6: on-board wireless module off in flight  [grok_v1]
+SERIAL5_BAUD,115           # DisplayPort 115.2 kbaud
+SERIAL6_PROTOCOL,-1        # UART6: on-board wireless module off in flight
 OSD_TYPE,5                 # MSP DisplayPort
+OSD_UNITS,2                # v5.17 CR: SI units (m, m/s) matching AIRSPEED_* and stall alerts (default 0 is km/h)
+OSD_MSG_TIME,5             # v5.17 CR: 5 s message hold so cleared stall warnings do not linger
+MSP_OPTIONS,8              # v5.17 CR: bit 0=0 full DisplayPort, bit 3=1 iNAV font table for DJI N3 (set 0 if garbled)
 #
 # ---- outputs ----
 SERVO1_FUNCTION,77         # S1 elevon left    (PWM group 1: S1, S2)
 SERVO2_FUNCTION,78         # S2 elevon right
-SERVO3_FUNCTION,73         # S3 ESC left  (throttle left)   PWM group 2 (S3, S4): same protocol on both
+SERVO3_FUNCTION,73         # S3 ESC left  (throttle left)   PWM group 2 (S3, S4): isolated for DShot300
 SERVO4_FUNCTION,74         # S4 ESC right (throttle right)
-SERVO5_FUNCTION,21         # S5 rudder servo (drives both rudders through Bowden cables) (PWM group 3: S5-S7, 50 Hz)
-SERVO6_FUNCTION,26         # S6 GroundSteering: steerable nose gear (EMAX ES08MA II, 3 mm aluminum single arm)
-SERVO6_MIN,1300            # v5.5: safe initial throw (+-200 us ~ +-18..24 deg on ES08MA II); tune on bench <= +-30 deg
-SERVO6_TRIM,1500           # fine-tune on ground roll so aircraft tracks straight hands-off
+SERVO5_FUNCTION,21         # S5 rudder servo (PWM group 3: S5-S7, 50 Hz)
+SERVO6_FUNCTION,26         # S6 GroundSteering: steerable nose gear (EMAX ES08MA II)
+SERVO6_MIN,1300
+SERVO6_TRIM,1500
 SERVO6_MAX,1700
-RUDD_DT_GAIN,15            # light differential thrust assist alongside active nose steering
-GROUND_STEER_ALT,5         # enables ground-steering controller below 5 m AGL
-STEER2SRV_P,4              # start value; replace with measured full-lock turning-circle diameter (m)
-STEER2SRV_I,0.1            # v5.5: ArduPilot Plane recommended steering integrator gain
-STEER2SRV_D,0.02           # v5.5: ArduPilot Plane recommended steering damping (increase in 0.01 steps if weaving)
-STEER2SRV_MINSPD,1.0       # v5.5: minimum assumed ground speed (m/s) to prevent low-speed jitter
-STEER2SRV_TCONST,0.5       # v5.3: ArduPilot Plane recommended steering time constant (0.5 s)
-STEER2SRV_DRTSPD,5         # v5.3: begin derating nose-wheel steering authority above 5 m/s
-STEER2SRV_DRTFCT,2.0       # v5.3: reduce steering angle by 2.0 deg per additional m/s above 5 m/s
-STEER2SRV_DRTMIN,300       # v5.3: lower limit 300 cdeg of the 4500 full-scale steering output (6.7 % of full throw)
+RUDD_DT_GAIN,15
+GROUND_STEER_ALT,5
+STEER2SRV_P,4
+STEER2SRV_I,0.1
+STEER2SRV_D,0.02
+STEER2SRV_MINSPD,1.0
+STEER2SRV_TCONST,0.5
+STEER2SRV_DRTSPD,5
+STEER2SRV_DRTFCT,2.0
+STEER2SRV_DRTMIN,300
 THR_MAX,90                 # cap max throttle to 90% (~40 A peak) inside 4S1P Molicel P42A 45 A continuous rating
 #
 # ---- airspeed (MS4525DO on I2C) ----
-AIRSPEED_STALL,11.0        # v5.7: slightly above CFD 10.6 m/s min trimmed speed; keeps 45 deg bank authority at 14 m/s under STALL_PREVENTION
-AIRSPEED_MIN,13.5          # v5.6: >= 1.25 x 10.6 m/s minimum trimmed speed (CFD + VLM elevon); also the lower end of FBWB/speed scaling
-AIRSPEED_CRUISE,16         # v5.6: cruise target (CFD: single-pass VTX cooling via top louvres)
-AIRSPEED_MAX,26            # v5.6: highest CFD-checked speed (nose cover held down by louvre suction)
-SCALING_SPEED,16           # v5.7: center of PID airspeed scaling aligned to AIRSPEED_CRUISE
-TRIM_THROTTLE,35           # v5.8: start value; replace with the logged level-flight throttle at 16 m/s (FBWA, Flight 1)
+AIRSPEED_STALL,11.0
+STALL_PREVENTION,1         # v5.17 rev3: explicit Plane bank-limited stall prevention backing up Pi/ground alerts
+AIRSPEED_MIN,13.5
+AIRSPEED_CRUISE,16
+AIRSPEED_MAX,26
+SCALING_SPEED,16
+TRIM_THROTTLE,35
 ARSPD_TYPE,1
 ARSPD_USE,0                # MAIDEN SAFETY: keep 0 on Flight 1 while ARSPD_AUTOCAL=1 calibrates ratio; set to 1 on Flight 2
-ARSPD_AUTOCAL,1            # auto-calibrate airspeed ratio during maiden flight
-ARSPD_OPTIONS,11           # v5.10: disable airspeed on airspeed/groundspeed mismatch, re-enable on recovery, EKF3 consistency
-ARSPD_WIND_MAX,10          # v5.10: m/s, mismatch above this marks the sensor unhealthy (set to your local max wind)
-ARSPD_WIND_WARN,7          # v5.10: m/s, GCS warning before the sensor is disabled (keep below ARSPD_WIND_MAX)
-AHRS_WIND_MAX,10           # v5.10: m/s, airspeed used by navigation is clipped to groundspeed +- this value
+ARSPD_AUTOCAL,1
+ARSPD_OPTIONS,11           # SpeedMismatchDisable + AllowSpeedMismatchRecovery + UseEkf3Consistency
+ARSPD_WIND_MAX,10
+ARSPD_WIND_WARN,7
+AHRS_WIND_MAX,10
 #
 # ---- battery: SpeedyBee F405 Wing / Wing Mini PDB, 4S1P Molicel P42A ----
 BATT_MONITOR,4
 BATT_VOLT_PIN,10
 BATT_CURR_PIN,11
-BATT_VOLT_MULT,11.05
-BATT_AMP_PERVLT,50         # calibrate against a wattmeter on bench (Wing Mini default ~40-50, full-size Wing ~50)
+BATT_VOLT_MULT,11.05       # bench-calibrate with multimeter (SpeedyBee hwdef default is 11.5)
+BATT_AMP_PERVLT,50         # calibrate against wattmeter on bench
 BATT_CAPACITY,4200
-BATT_FS_VOLTSRC,0          # v5.3 MAIDEN SAFETY: use raw voltage on Flight 1; switch to 1 (sag-compensated) + 12.8 V on Flight 2 after current calibration
-BATT_LOW_VOLT,12.4         # Flight 1 raw threshold (3.1 V/cell under 40 A climb sag); raise to 12.8 when BATT_FS_VOLTSRC=1
-BATT_LOW_TIMER,10          # 10 s sustained low voltage before RTL
-BATT_CRT_VOLT,11.8         # Flight 1 raw critical threshold (raise to 12.0 when BATT_FS_VOLTSRC=1)
+BATT_FS_VOLTSRC,0          # Flight 1 raw voltage; switch to 1 + BATT_LOW_VOLT 12.8 on Flight 2 after current calibration
+BATT_LOW_VOLT,12.4
+BATT_LOW_TIMER,10
+BATT_CRT_VOLT,11.8
 BATT_LOW_MAH,1050
 BATT_CRT_MAH,420
 BATT_FS_LOW_ACT,1          # RTL
 BATT_FS_CRT_ACT,1          # RTL
 #
-# ---- RC / GCS failsafe and override lock  [grok_v1] ----
+# ---- RC / GCS failsafe and override lock ----
 THR_FAILSAFE,1
 THR_FS_VALUE,950
 RC_FS_TIMEOUT,1
 FS_SHORT_ACTN,0
-FS_LONG_ACTN,1             # RTL (the parameter default is 0 = continue in AUTO)
+FS_LONG_ACTN,1             # RTL
 FS_LONG_TIMEOUT,5
-FS_GCS_ENABL,0             # loss of the video / MAVLink link must not change the flight mode
-RC_OPTIONS,8962            # bit 1 ignore MAVLink RC overrides + bit 8 CRSF passthrough (v5.16 CP) + bit 9 suppress CRSF rate msg (ELRS) + bit 13 ELRS 420k baud
-RSSI_TYPE,3                # v5.14 BH (kept): ReceiverProtocol (CRSF/ELRS RSSI & LQ for OSD/telemetry/logs)
+FS_GCS_ENABL,0             # loss of video / MAVLink link must not change flight mode
+RC_OPTIONS,8962            # bit 1 ignore MAVLink RC overrides + bit 8 CRSF passthrough + bit 9 suppress CRSF rate msg + bit 13 ELRS 420k
+RSSI_TYPE,3                # ReceiverProtocol (CRSF/ELRS RSSI & LQ)
 RC_OVERRIDE_TIME,0
-RC11_OPTION,46             # RC override enable switch: keep CH11 fixed LOW in EdgeTX
 RC5_OPTION,153             # arm / disarm switch
 RC6_OPTION,4               # RTL switch
-FLTMODE_CH,12              # ELRS hybrid switch channel used in grok_v1; match your EdgeTX setup
+RC7_OPTION,11              # v5.17 CQ: Fence Enable/Disable override switch (safety escape hatch for FENCE_OPTIONS bit 0)
+RC11_OPTION,46             # RC override enable switch: keep CH11 fixed LOW in EdgeTX
+FLTMODE_CH,12              # ELRS hybrid switch channel
 #
-# ---- RTL / takeoff (steerable tricycle gear) ----
-COMPASS_MOTCT,2            # current-based motor interference compensation; run compass/motor calibration in Mission Planner first
-#                            (battery leads pass 41 mm from GPS/compass; twist the two 12 AWG leads tightly inside power tunnel)
-RTL_ALTITUDE,45            # v5.16 CM: below FENCE_ALT_MAX 55 (field limit 60 m)
+# ---- RTL / loiter / takeoff (steerable tricycle gear) ----
+COMPASS_MOTCT,2
+RTL_ALTITUDE,42            # v5.17 CQ: 5 m below vertical margin warn (47 m); field legal limit 60 m
+RTL_RADIUS,50              # v5.17 CQ: compact 50 m RTL loiter (~27.6 deg bank at 16 m/s) to avoid clipping tight fences
+WP_LOITER_RAD,50           # v5.17 CQ: match RTL_RADIUS (Plane default 90 m is too wide for tight urban fields)
 RTL_AUTOLAND,0             # land manually
-TKOFF_TDRAG_ELEV,0         # tricycle gear
-TKOFF_THR_MAX,65           # cap takeoff throttle so thrust-line moment about main wheels lets elevons rotate (<= 14.9 N at 14 m/s); confirm 65% thrust on bench scale
-TKOFF_ROTATE_SPD,14        # manual-takeoff recommended on Flight 1; smooth rotation at 14.0 m/s in ~15.7 m (2.0 s) at 65% throttle
-TKOFF_LVL_PITCH,10         # keep initial-climb pitch <= 10 deg (7 in prop strike on main wheels at 11.65 deg)
+TKOFF_TDRAG_ELEV,0
+TKOFF_THR_MAX,65
+TKOFF_ROTATE_SPD,14
+TKOFF_LVL_PITCH,8          # v5.17 rev3: VLM liftoff AoA=5.7 deg @ 14 m/s; 8 deg gives 36.8 mm prop clearance (vs 12.5 mm @ 10 deg old gear)
 #
-# ---- v5.16 geofence (requirement list GF-02..GF-06) ----
+# ---- geofence (GF-02..GF-06, simulation-verified in v5.17 for Plane 4.7) ----
 FENCE_ENABLE,1
-FENCE_TYPE,7               # max altitude + circle + polygons
+FENCE_TYPE,7               # max altitude + circle + inclusion/exclusion polygons
 FENCE_ACTION,1             # RTL
-FENCE_ALT_MAX,55           # m; below the 60 m field limit
-FENCE_MARGIN,5             # m
-FENCE_OPTIONS,5            # bit 0 + bit 2 (notify on margin breach)
-FENCE_AUTOENABLE,3         # enable on arming
+FENCE_ALT_MAX,52           # v5.17 CQ: lowered 55 -> 52 m so 6 m/s climb + 1.5 m baro error stays <= 57.3 m < 60 m legal limit
+FENCE_ALT_MAX_TP,1         # v5.17 CQ: explicit Above Home reference frame
+FENCE_MARGIN,5             # v5.17 CQ: vertical altitude margin (2*5 < 52 Pre-Arm OK; warn at 47 m > RTL 42 m)
+FENCE_MARGIN_XY,60         # v5.17 CQ: Plane 4.7 horizontal margin (covers 16 m/s cruise + 0-5 m/s tailwind turn-back)
+FENCE_OPTIONS,5            # bit 0 no mode change until breach cleared (use RC7_OPTION=11 override if GPS glitches) + bit 2 margin warn
+FENCE_AUTOENABLE,3         # auto-enable on arming
 FENCE_RADIUS,300           # m, site-specific VLOS circle
-FENCE_RET_ALT,45           # m
+FENCE_RET_ALT,42           # v5.17 CQ: match RTL_ALTITUDE (5 m below vertical margin warn)
 BRD_SD_FENCE,2             # kB of microSD for fence storage
 #
-# ---- v5.16 logging and ESC telemetry (LOG-01, LOG-05) ----
+# ---- logging and ESC telemetry (LOG-01, LOG-05) ----
 LOG_BITMASK,65535
-BRD_ALT_CONFIG,1           # UART2 as a normal UART (ArduPilot SpeedyBee F405 Wing page)
+BRD_ALT_CONFIG,1           # UART2 as normal UART (un-inverts SBUS pin to standard UART2 RX)
 SERVO_BLH_MASK,12          # S3 + S4
 SERVO_BLH_OTYPE,5          # DShot300 on S3/S4
 SERVO_BLH_TRATE,10         # Hz
-SERVO_BLH_POLES,14         # X2212 12N14P: count the magnets and correct
+SERVO_BLH_POLES,14         # X2212 12N14P: verify magnet count
 #
-# ---- v5.16 OSD (DJI O4 via MSP DisplayPort) and CRSF passthrough ----
-SERIAL5_BAUD,115
+# ---- OSD (DJI O4 via MSP DisplayPort) and CRSF passthrough ----
 FRSKY_OPTIONS,1            # airspeed flag in passthrough DID 0x5005 (bit 28)
-OSD1_ASPD1_EN,1
+OSD1_TXT_RES,1             # v5.17 CR: HD 50x18 DisplayPort canvas for DJI O4 / N3
+OSD1_ASPEED_EN,1           # v5.17 CR: active TECS/fused airspeed (shows fallback if Sensor 1 is disabled)
+OSD1_ASPD1_EN,1            # raw Airspeed Sensor 1 (keep for Flight 1 ARSPD_USE=0 check; check X/Y non-overlap on bench)
 OSD1_FENCE_EN,1
 OSD1_CLK_EN,1
 OSD1_LINK_Q_EN,1
-OSD1_MESSAGE_EN,1
+OSD1_MESSAGE_EN,1          # receives ArduPilot alerts + Pi Zero 2 W MAVLink STATUSTEXT stall warnings
 OSD1_ESCTEMP_EN,1
 OSD1_ESCAMPS_EN,1

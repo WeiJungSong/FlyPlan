@@ -1,5 +1,5 @@
 // ============================================================================
-// X-40 RC Airframe - v5.15 (ELRS receiver pocket lengthened outboard; v5.14 receiver/antenna layout kept)
+// X-40 RC Airframe - v5.17 rev3 (verified & converged mechanical fixes: tail-bumper skid, Pi bay length, servo ear clearance, gear stance)
 // Parametric OpenSCAD source.  Coordinates: X = span (right +),
 // Y = forward (nose tip at +516.8), Z = up.  Units: mm.
 // ----------------------------------------------------------------------------
@@ -263,11 +263,11 @@ gear_groove_b = 5.2;
 gear_clamp_t  = 2.0;
 gear_clamp_screws = [[40, -52], [70, -52], [52, -39.5]];   // v5.1: all 3 M3 inserts inside C3 (min 7.9 mm wall to x=80 seam)
 nose_pivot    = [0, 202];  // v5.5 X: shifted 3 mm aft for 8.0 mm hub/wrench drop-in access through steer hatch (y=148..210)
-steer_servo_pos = [12, 162, 14]; // v5.1: 4th EMAX ES08MA II upright, straight pushrod to 3 mm aluminum single arm
+steer_servo_pos = [12, 165, 14]; // v5.17 rev3: shifted +3 mm forward so 32 mm ES08MA II ears (y=149..181) clear steer hatch rear wall (y=148)
 nose_tube_d   = 4.2;
 main_wheel_d = 55; nose_wheel_d = 45; nose_trail = 15;
 static_attitude = 4;     // deg nose-up on the ground
-z_main_contact = -120;   // ground contact of the main wheels (body axes)
+z_main_contact = -130;   // v5.17 rev3: +10 mm leg height -> prop strike 13.12 deg, 36.8 mm clearance at 8 deg rotation
 eservo_x = 420; eservo_y = -228; eservo_w = 32; eservo_l = 34; eservo_h = 13; eservo_z = 1.5;   // v4.5: 9 g servo on its side, shaft outboard
 eservo_shaft_y = -233;   // horn slot centre in bottom cover
 rudder_tube_d = 3.2;      // Bowden outer tube OD
@@ -390,7 +390,7 @@ module skids() {
     for (s=[-1,1])
         translate([s*skid_x, 0, 0]) rotate([90,0,90])
         linear_extrude(height = skid_thk, center = true)
-        polygon([[-110,-12], [-330,-12], [-320,-47], [-170,-47], [-152,-47]]);
+        polygon([[-110,-12], [-360,-2], [-360,-62], [-170,-47], [-152,-47]]); // v5.17 rev3.1: aft top raised to z=-2 so tail bumper fuses 6.6 mm into tapered wing underside
 }
 
 
@@ -454,7 +454,7 @@ HATCHES = [   // [x, y, w, l, z_floor, side, name, ledge_x, ledge_y]  (v4.6: 7 m
   [0,       56,    50,  72,  20,  1, "fc",              7, 3],   // v5.3: enlarged 50x72 mm for full-size SpeedyBee F405 Wing + side plugs
   [ nacelle_x, 100, 30, 60,  26,  1, "esc_R",           7, 3],
   [-nacelle_x, 100, 30, 60,  26,  1, "esc_L",           7, 3],
-  [0, rudder_servo_y, 13, 24, 12, 1, "servo",           3, 7],
+  [0, rudder_servo_y, 13, 34, 7.5, 1, "servo",          7, 3], // v5.17 rev3: 34 mm slot lets 32 mm ES08MA II ears seat at z=7.5 (horn at z=17 Bowden height)
   [ eservo_x, eservo_y, eservo_w, eservo_l, eservo_z, -1, "elevon_servo_R", 7, 3],
   [-eservo_x, eservo_y, eservo_w, eservo_l, eservo_z, -1, "elevon_servo_L", 7, 3],
   [356, -239, 52, 26, 14, 1, "rx", 7, 3]                    // v5.13 AY: ELRS receiver (right only)
@@ -538,7 +538,7 @@ MAGNETS = [
   [ 28.5,  36, 1], [-28.5,  36, 1], [ 28.5,  66, 1], [-28.5,  66, 1],      // v5.3: FC (4x, all inside C3 >= 12 mm from y=78 seam)
   [ 101.5, 82, 1], [ 138.5, 82, 1], [ 101.5, 118, 1], [ 138.5, 118, 1],    // ESC_R (4x)
   [-101.5, 82, 1], [-138.5, 82, 1], [-101.5, 118, 1], [-138.5, 118, 1],    // ESC_L (4x)
-  [0, rudder_servo_y - 15.5, 1], [0, rudder_servo_y + 15.5, 1],            // rudder servo (clears C3/C4 y=-142 by 3.9 mm)
+  [ 10.0, rudder_servo_y, 1], [-10.0, rudder_servo_y, 1],                 // v5.17 rev3: rudder servo magnets on 7 mm side ledges (clears 34 mm ear slot & C3/C4 seam)
   [ 400.5, eservo_y, -1], [ 439.5, eservo_y, -1], [-400.5, eservo_y, -1], [-439.5, eservo_y, -1], // elevon servo (bottom)
   [326.5, -231, 1], [326.5, -247, 1], [385.5, -231, 1], [385.5, -247, 1]   // v5.13 AY: rx hatch (4x); ANT1/ANT2 coax pass between them
 ];
@@ -611,7 +611,8 @@ module bays() {
     translate([0, pitot_y0, 0]) rotate([-90, 0, 0]) cylinder(h = 80, d = pitot_d, $fn = 24);
     // avionics
     translate([0, 236, 26]) cube([32, 32, 12], center = true);       // v5.0: GPS (rear of avionics hatch)
-    translate([0, 286, 10]) cube([42, 66, 26], center = true);       // v5.3: Pi Zero 2 W (65 mm) + UBEC, y 253..319 (4 mm skin bridge to nose)
+    translate([0, 286, 10]) cube([42, 66, 26], center = true);       // v5.3: Pi Zero 2 W + UBEC upper opening, y 253..319 (4 mm skin bridge to nose)
+    translate([0, 283, 7.5]) cube([42, 72, 21], center = true);      // v5.17 rev3: 72 mm lower pocket (y 247..319, z -3..18) fits 65 mm Pi + 2.5 mm microSD under GPS floor (z=20)
     // v5.0: battery power tunnel to the FC/PDB, kept 27 mm below the GPS (x = 14)
     hull() { translate([14, 333, -10]) sphere(d = 10, $fn = 16); translate([14, 250, -13]) sphere(d = 10, $fn = 16); }
     hull() { translate([14, 250, -13]) sphere(d = 10, $fn = 16); translate([14, 86, -2]) sphere(d = 10, $fn = 16); }
@@ -875,10 +876,10 @@ module gear_preview() {
         p2 = [s*gear_x_in, gear_y_main, gz(gear_x_in, gear_y_main)];
         p3 = [s*gear_x_out, gear_y_main, gz(gear_x_out, gear_y_main)];
         // v5.1: leg exits C3 groove at x=74 and splays outward to wheel center x=+-106.5 (track unchanged)
-        p4 = [s*95.5, gear_y_main, z_axle_main];
-        p5 = [s*117.5, gear_y_main, z_axle_main];
+        p4 = [s*101.0, gear_y_main, z_axle_main];
+        p5 = [s*123.0, gear_y_main, z_axle_main];
         wire(p1, p2); wire(p2, p3); wire(p3, p4); wire(p4, p5);
-        translate([s*106.5, gear_y_main, z_axle_main]) rotate([0, 90, 0]) cylinder(h = 18, d = main_wheel_d, center = true, $fn = 40);
+        translate([s*112.0, gear_y_main, z_axle_main]) rotate([0, 90, 0]) cylinder(h = 18, d = main_wheel_d, center = true, $fn = 40);
     }
     q0 = [0, nose_pivot[1], -10]; q1 = [0, nose_pivot[1], z_axle_nose + 17]; q2 = [0, y_nose_contact, z_axle_nose]; q3 = [20, y_nose_contact, z_axle_nose];
     wire(q0, q1); wire(q1, q2); wire(q2, q3);
