@@ -1,5 +1,6 @@
 // ============================================================================
-// X-40 RC Airframe - v5.18 (review of v5.17 rev3.1: battery-lead riser groove in C1; build notes for nose leg, servo BEC, props)
+// X-40 RC Airframe - v5.18 rev2 (lateral CG balance: mirrored left rx-pocket ballast bay + cover_rx_L; see EA..EC)
+// based on v5.18 (review of v5.17 rev3.1: battery-lead riser groove in C1; build notes for nose leg, servo BEC, props)
 // Parametric OpenSCAD source.  Coordinates: X = span (right +),
 // Y = forward (nose tip at +516.8), Z = up.  Units: mm.
 // ----------------------------------------------------------------------------
@@ -178,6 +179,13 @@
 //   DI. Props: prop plane must sit at y = -445 +/- 2 mm (21.6 mm behind the trailing edge at x = +-80). Measure the
 //       motor + prop adapter + hub stack and set motor_stack before printing I4 (44 = folding hub; ~36 = APC 7x4E).
 //       Only APC 7x4E (tractor) is sold in Taiwan: mount both lettering-forward and run both motors CCW seen from the front.
+//   EA. (rev2) Lateral CG: the v5.18 mass model has CG x = +2.37 mm (right). Unmirrored items: ELRS RP3-H 5 g at x 345.5,
+//       rx pocket walls/ledge/cover/magnets (right only), aft-spar splice 1.2 g at x +450, CRSF cable 2.5 g, steering servo
+//       12 g at x 12, steering arm and cover_steer. rev2 mirrors the rx pocket, hatch ledge, 4 magnet pairs and cover
+//       (cover_rx_L) on the left wing (x -382..-330, y -252..-226, z 4..14) and uses it as a ballast bay.
+//   EB. (rev2) Ballast: 7.6 g steel/lead adhesive weight in the left bay, centred at x -361 (mirror of the RP3-H centre),
+//       z 4..10. Trim the exact amount on the finished airframe with the lateral balance check in the rev2 notes.
+//   EC. (rev2) Parts changed: M2_L (ballast bay + hatch ledge + magnet pockets), new cover_rx_L. All other parts unchanged.
 //   DJ. Servo BEC jumper 6.0 V (ES08MA II 2.0 kg cm): VLM inviscid hinge moment at 26 m/s, -25 deg elevon = 1.82 kg cm;
 //       use a servo arm no longer than the control-horn arm.
 //   5. Tricycle landing gear, removable: 3 mm music-wire mains in L-grooves
@@ -469,7 +477,8 @@ HATCHES = [   // [x, y, w, l, z_floor, side, name, ledge_x, ledge_y]  (v4.6: 7 m
   [0, rudder_servo_y, 13, 34, 7.5, 1, "servo",          7, 3], // v5.17 rev3: 34 mm slot lets 32 mm ES08MA II ears seat at z=7.5 (horn at z=17 Bowden height)
   [ eservo_x, eservo_y, eservo_w, eservo_l, eservo_z, -1, "elevon_servo_R", 7, 3],
   [-eservo_x, eservo_y, eservo_w, eservo_l, eservo_z, -1, "elevon_servo_L", 7, 3],
-  [356, -239, 52, 26, 14, 1, "rx", 7, 3]                    // v5.13 AY: ELRS receiver (right only)
+  [356, -239, 52, 26, 14, 1, "rx", 7, 3],                   // v5.13 AY: ELRS receiver (right only)
+  [-356, -239, 52, 26, 14, 1, "rx_L", 7, 3]                 // v5.18 rev2 EA: mirrored ballast bay hatch (left)
 ];
 
 
@@ -486,10 +495,10 @@ module skin_band(s, zf) {
 module hatch_cuts() {
     for (h = HATCHES) {
         // opening through the skin
-        if (h[5] > 0) prism(h[0], h[1], h[2], h[3], h[4], h[6] == "rx" ? 30 : 300);   // v5.13: rx hatch kept below the fin (z < 30)
+        if (h[5] > 0) prism(h[0], h[1], h[2], h[3], h[4], (h[6] == "rx" || h[6] == "rx_L") ? 30 : 300);   // v5.13: rx hatch kept below the fin (z < 30)
         else          prism(h[0], h[1], h[2], h[3], -300, h[4]);
         // ledge recess (cover seat)
-        intersection() { skin_band(h[5], h[4]); prism(h[0], h[1], h[2] + 2*h[7], h[3] + 2*h[8], -300, h[6] == "rx" ? 30 : 300); }
+        intersection() { skin_band(h[5], h[4]); prism(h[0], h[1], h[2] + 2*h[7], h[3] + 2*h[8], -300, (h[6] == "rx" || h[6] == "rx_L") ? 30 : 300); }
     }
 }
 
@@ -503,7 +512,7 @@ module cover(name) {
             difference() {
                 intersection() {
                     union() { skin_band(h[5], h[4]); if (name == "nose") blister_shell(); }
-                    prism(h[0], h[1], h[2] + 2*h[7] - 2*cover_clear, h[3] + 2*h[8] - 2*cover_clear, -300, h[6] == "rx" ? 30 : 300); }
+                    prism(h[0], h[1], h[2] + 2*h[7] - 2*cover_clear, h[3] + 2*h[8] - 2*cover_clear, -300, (h[6] == "rx" || h[6] == "rx_L") ? 30 : 300); }
                 // v4.6: 5 x 1.5 mm magnet pockets on cover underside (leave 0.9 mm outer skin)
                 intersection() { depth_band(h[5], cover_t - magnet_t, cover_t + 0.5); magnet_columns(h[5]); }
                 if (name == "nose") lens_window();
@@ -552,7 +561,8 @@ MAGNETS = [
   [-101.5, 82, 1], [-138.5, 82, 1], [-101.5, 118, 1], [-138.5, 118, 1],    // ESC_L (4x)
   [ 10.0, rudder_servo_y, 1], [-10.0, rudder_servo_y, 1],                 // v5.17 rev3: rudder servo magnets on 7 mm side ledges (clears 34 mm ear slot & C3/C4 seam)
   [ 400.5, eservo_y, -1], [ 439.5, eservo_y, -1], [-400.5, eservo_y, -1], [-439.5, eservo_y, -1], // elevon servo (bottom)
-  [326.5, -231, 1], [326.5, -247, 1], [385.5, -231, 1], [385.5, -247, 1]   // v5.13 AY: rx hatch (4x); ANT1/ANT2 coax pass between them
+  [326.5, -231, 1], [326.5, -247, 1], [385.5, -231, 1], [385.5, -247, 1],  // v5.13 AY: rx hatch (4x); ANT1/ANT2 coax pass between them
+  [-326.5, -231, 1], [-326.5, -247, 1], [-385.5, -231, 1], [-385.5, -247, 1] // v5.18 rev2 EA: ballast-bay hatch (4x, mirror)
 ];
 // band between depth a and b below the top (s=1) or above the bottom (s=-1) surface
 module depth_band(s, a, b) { difference() { translate([0, 0, -s*a]) outer(); translate([0, 0, -s*b]) outer(); } }
@@ -859,10 +869,13 @@ module rx_features() {   // v5.13 AY..BB (right side only)
     translate(ANT2_J + [-5, -3.5, -4.6]) cube([10, 7, 7.6]);                     // ANT2 T-junction pocket
     hull() { translate([338, -227, 8.2]) sphere(d = crsf_d, $fn = 16); translate([338, -208.3, 8.0]) sphere(d = crsf_d, $fn = 16); }   // v5.14 BD+BF
 }
+module ballast_bay_L() {   // v5.18 rev2 EA: mirror of the rx pocket box only (no antenna / CRSF features on the left)
+    translate([-rx_pocket[0] - rx_pocket[3], rx_pocket[1], rx_pocket[2]]) cube([rx_pocket[3], rx_pocket[4], rx_pocket[5]]);
+}
 module full_airframe_v5_15() {
     difference() {
         outer();
-        if (include_bays) { bays(); hatch_cuts(); magnet_pockets_airframe(); rx_features(); }
+        if (include_bays) { bays(); hatch_cuts(); magnet_pockets_airframe(); rx_features(); ballast_bay_L(); }
         if (show_elevon_gap) elevon_cuts();
         if (show_rudder_gap) rudder_cuts();
     }
@@ -932,6 +945,7 @@ else if (part == "cover_servo")          cover("servo");
 else if (part == "cover_elevon_servo_R") cover("elevon_servo_R");
 else if (part == "cover_steer")          cover("steer");
 else if (part == "cover_rx")             cover("rx");
+else if (part == "cover_rx_L")           cover("rx_L");   // v5.18 rev2 EA
 else if (part == "fin_L")    intersection() { full_airframe_v5_15(); fin_skin_region(-1); }
 else if (part == "M2_L")     intersection() { body_core(); translate([-500, -700, -300]) cube([210, 520, 600]); }
 else if (part == "vtx_heat_shield_tray") vtx_heat_shield_tray();

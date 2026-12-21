@@ -1,4 +1,19 @@
-# X-40 v5.18 ArduPlane baseline (SpeedyBee F405 Wing, Plane 4.7.x) - review of v5.17 rev3/rev3.1
+# X-40 v5.18 rev2 ArduPlane baseline (SpeedyBee F405 Wing, Plane 4.7.x) - rev2 of v5.18
+# rev2 changes (simulated in SIM v1.4.0, see "X-40 v5.18 rev2 改進與模擬報告"):
+#   EE. Conventional control: MANUAL is the boot mode and the normal flying mode (stick -> elevons / rudder / nose wheel,
+#       throttle direct). FBWA and CRUISE stay available as assist modes; TAKEOFF is used for the ground run.
+#       3-position switch on CH12 (1000 / 1500 / 2000 us) -> FLTMODE1 MANUAL / FLTMODE4 TAKEOFF / FLTMODE6 FBWA.
+#   EF. TAKEOFF mode ground run: TKOFF_GND_PITCH 6 (static attitude 4 deg + 2 deg, ArduPilot procedure: start at the
+#       measured ground pitch and add 1 deg steps). Simulated nose-wheel load stays <= 19.5 % (static 12.9 %); with the
+#       FBWA neutral stick (pitch target 0 deg) the elevons push the nose down and the nose wheel carries up to 100 %.
+#       TKOFF_ALT 30 (default 50 is above FENCE_ALT_MAX 45), TKOFF_DIST 150 (loiter circle 50 m stays < FENCE_RADIUS 235),
+#       TKOFF_LVL_ALT 5, LEVEL_ROLL_LIMIT 5 (explicit default).
+#   Procedure: arm in MANUAL with throttle at zero, line up, switch to TAKEOFF: throttle goes to TKOFF_THR_MAX (65 %)
+#   at once, the nose wheel holds the runway heading (GROUND_STEER_ALT 5, STEER2SRV_*), rotation starts at
+#   TKOFF_ROTATE_SPD 14 m/s, climb at TKOFF_LVL_PITCH 8 deg to TKOFF_ALT, then loiter; switch to MANUAL to fly.
+#   TAKEOFF needs a GPS fix and a home position.
+#
+# Based on: X-40 v5.18 ArduPlane baseline (review of v5.17 rev3/rev3.1)
 # Start values only. Load in Mission Planner, then check every value against the parameter list of the flashed firmware.
 # ELRS receiver: set failsafe to "No Pulses" in the ELRS receiver options (not an ArduPilot parameter).
 # v5.18 changes (each verified in x40_v5_18_verification.json):
@@ -109,6 +124,13 @@ RC6_OPTION,4               # RTL switch
 RC7_OPTION,11              # v5.17 CQ: Fence Enable/Disable override switch (safety escape hatch for FENCE_OPTIONS bit 0)
 RC11_OPTION,46             # RC override enable switch: keep CH11 fixed LOW in EdgeTX
 FLTMODE_CH,12              # ELRS hybrid switch channel
+FLTMODE1,0                 # rev2 EE: MANUAL (switch low)
+FLTMODE2,0                 # MANUAL
+FLTMODE3,13                # TAKEOFF
+FLTMODE4,13                # rev2 EE: TAKEOFF (switch middle)
+FLTMODE5,5                 # FBWA
+FLTMODE6,5                 # rev2 EE: FBWA (switch high); CRUISE (7) can replace FLTMODE3 / FLTMODE5 on a 6-position switch
+INITIAL_MODE,0             # rev2 EE: boot in MANUAL
 #
 # ---- RTL / loiter / takeoff (steerable tricycle gear) ----
 COMPASS_MOTCT,2
@@ -120,6 +142,11 @@ TKOFF_TDRAG_ELEV,0
 TKOFF_THR_MAX,65
 TKOFF_ROTATE_SPD,14
 TKOFF_LVL_PITCH,8          # v5.17 rev3: VLM liftoff AoA=5.7 deg @ 14 m/s; 8 deg gives 36.8 mm prop clearance (vs 12.5 mm @ 10 deg old gear)
+TKOFF_GND_PITCH,6          # rev2 EF: static 4 deg + 2 deg (sim: nose load <= 19.5 %, lift-off 15.6 m/s after 22.7 m)
+TKOFF_ALT,30               # rev2 EF: below FENCE_ALT_MAX 45 and RTL_ALTITUDE 35
+TKOFF_DIST,150             # rev2 EF: takeoff loiter point; 150 + WP_LOITER_RAD 50 = 200 m < FENCE_RADIUS 235
+TKOFF_LVL_ALT,5            # rev2 EF: wings held within LEVEL_ROLL_LIMIT below 5 m
+LEVEL_ROLL_LIMIT,5         # rev2 EF: explicit (ArduPlane default)
 #
 # ---- geofence (GF-02..GF-06, simulation-verified in v5.17 for Plane 4.7) ----
 FENCE_ENABLE,1
