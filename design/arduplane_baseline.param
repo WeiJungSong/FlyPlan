@@ -1,4 +1,29 @@
-# X-40 v5.15 ArduPilot Plane baseline (SpeedyBee F405 Wing or Wing Mini, firmware target SpeedyBeeF405WING, Plane 4.7.x)
+# X-40 v5.16 ArduPilot Plane baseline (SpeedyBee F405 Wing or Wing Mini, firmware target SpeedyBeeF405WING, Plane 4.7.x)
+# v5.16 = v5.15 airframe (fixed landing gear, no geometry change) + flight-control requirement list 2026-12-20
+# ("X40 flight-control requirement list": GF geofence, LOG logging, VR goggles/OSD, REC recording, SYS limits).
+# Parameter names and value meanings checked against ArduPilot master source (2026-12-19, commit 56da918).
+# v5.16 changes over v5.15:
+#   CM. Geofence (GF-02..GF-06): FENCE_ENABLE 1, FENCE_TYPE 7 (max altitude + circle + inclusion/exclusion polygons),
+#       FENCE_ACTION 1 (RTL), FENCE_ALT_MAX 55 m (Sanchong field limit 60 m; law 400 ft), FENCE_MARGIN 5,
+#       FENCE_OPTIONS 5 (bit 0: no mode change until the breach is cleared; bit 2: notify on margin breach),
+#       FENCE_AUTOENABLE 3 (enabled when armed), FENCE_RADIUS 300 m (VLOS circle, set per site), FENCE_RET_ALT 45.
+#       RTL_ALTITUDE 60 -> 45 (GF-03: below FENCE_ALT_MAX). BRD_SD_FENCE 2 (GF-05: fence storage on microSD).
+#       Upload the site polygons (<= 70 points each) from Mission Planner; download them back and compare (GF-01).
+#   CN. Logging (LOG-01) LOG_BITMASK 65535. ESC telemetry (LOG-05): UART2 as a normal serial port (BRD_ALT_CONFIG 1),
+#       SERIAL2_PROTOCOL 16 (ESC telemetry), SERVO_BLH_MASK 12 (S3+S4), SERVO_BLH_OTYPE 5 (DShot300 on S3/S4; PWM group 2
+#       carries only the two ESCs), SERVO_BLH_TRATE 10 Hz, SERVO_BLH_POLES 14 (count the motor magnets and correct).
+#       Wiring: both ESC TLM pads joined to the UART2 RX pad. HAKRC 35A telemetry output is UNVERIFIED: if the ESC has no
+#       TLM pad, leave SERIAL2_PROTOCOL -1 and SERVO_BLH_* unset (motors stay on normal PWM), or use an ESC with a TELEM
+#       pad (e.g. Holybro Tekko32 F3 35A, spec sheet lists ESC telemetry; Taiwan availability unverified).
+#   CO. OSD (VR-01, VR-02, REC-02): SERIAL5_BAUD 115 (DisplayPort: most goggles need 115.2 kbaud); airspeed, fence status,
+#       clock, link quality, message line, ESC temperature and current fields enabled. Check on the bench that the other
+#       VR-01 fields show (defaults vary) and that the N3 shows ArduPilot OSD at all (VR-07 blocking item).
+#   CP. Stall warning (VR-04/VR-05): F4 boards have no Lua scripting and the OSD has no airspeed warning, so the warning
+#       comes from the ground app x40_ground_telemetry.py using CRSF passthrough telemetry: RC_OPTIONS 8706 -> 8962
+#       (adds bit 8 "use passthrough for CRSF telemetry"), FRSKY_OPTIONS 1 (airspeed flag in DID 0x5005).
+#       Thresholds follow the requirement list with the v5.15 values AIRSPEED_STALL 11.0 / AIRSPEED_MIN 13.5 (unchanged).
+#   Not adopted: the v5.16 servo-retractable landing gear study (realistic mass 1971.5 g, see report); no LGR_ parameters.
+# ---- v5.15 notes (kept) ----
 # v5.15 changes over v5.14:
 #   CC. RC_OPTIONS 8194 -> 8706: adds bit 9 "Suppress CRSF mode/rate message for ELRS systems" (ExpressLRS ArduPilot setup page).
 #   RSSI_TYPE,3 kept (ArduPilot and ExpressLRS docs: CRSF/ELRS on a serial port -> RSSI_TYPE = 3 ReceiverProtocol).
@@ -52,7 +77,7 @@
 #
 # ---- serial ports (ArduPilot default UART order for SpeedyBeeF405WING) ----
 SERIAL1_PROTOCOL,23        # UART1: ELRS / CRSF receiver
-SERIAL2_PROTOCOL,-1        # UART2 (inverted SBUS input) unused  [grok_v1]
+SERIAL2_PROTOCOL,16        # v5.16 CN: ESC telemetry (UART2 as a normal UART: BRD_ALT_CONFIG 1)
 SERIAL3_PROTOCOL,5         # UART3: GPS (Foxeer M10Q-250 or Matek M10Q-5883; compass on I2C)
 SERIAL4_PROTOCOL,2         # UART4: MAVLink2 to Raspberry Pi Zero 2 W (companion computer only)  [grok_v1]
 SERIAL4_BAUD,921
@@ -121,7 +146,7 @@ FS_SHORT_ACTN,0
 FS_LONG_ACTN,1             # RTL (the parameter default is 0 = continue in AUTO)
 FS_LONG_TIMEOUT,5
 FS_GCS_ENABL,0             # loss of the video / MAVLink link must not change the flight mode
-RC_OPTIONS,8706            # bit 1 ignore MAVLink RC overrides + bit 9 suppress CRSF rate msg (ELRS) + bit 13 ELRS 420k baud
+RC_OPTIONS,8962            # bit 1 ignore MAVLink RC overrides + bit 8 CRSF passthrough (v5.16 CP) + bit 9 suppress CRSF rate msg (ELRS) + bit 13 ELRS 420k baud
 RSSI_TYPE,3                # v5.14 BH (kept): ReceiverProtocol (CRSF/ELRS RSSI & LQ for OSD/telemetry/logs)
 RC_OVERRIDE_TIME,0
 RC11_OPTION,46             # RC override enable switch: keep CH11 fixed LOW in EdgeTX
@@ -132,9 +157,40 @@ FLTMODE_CH,12              # ELRS hybrid switch channel used in grok_v1; match y
 # ---- RTL / takeoff (steerable tricycle gear) ----
 COMPASS_MOTCT,2            # current-based motor interference compensation; run compass/motor calibration in Mission Planner first
 #                            (battery leads pass 41 mm from GPS/compass; twist the two 12 AWG leads tightly inside power tunnel)
-RTL_ALTITUDE,60            # m above home; stay inside the 120 m limit and VLOS
+RTL_ALTITUDE,45            # v5.16 CM: below FENCE_ALT_MAX 55 (field limit 60 m)
 RTL_AUTOLAND,0             # land manually
 TKOFF_TDRAG_ELEV,0         # tricycle gear
 TKOFF_THR_MAX,65           # cap takeoff throttle so thrust-line moment about main wheels lets elevons rotate (<= 14.9 N at 14 m/s); confirm 65% thrust on bench scale
 TKOFF_ROTATE_SPD,14        # manual-takeoff recommended on Flight 1; smooth rotation at 14.0 m/s in ~15.7 m (2.0 s) at 65% throttle
 TKOFF_LVL_PITCH,10         # keep initial-climb pitch <= 10 deg (7 in prop strike on main wheels at 11.65 deg)
+#
+# ---- v5.16 geofence (requirement list GF-02..GF-06) ----
+FENCE_ENABLE,1
+FENCE_TYPE,7               # max altitude + circle + polygons
+FENCE_ACTION,1             # RTL
+FENCE_ALT_MAX,55           # m; below the 60 m field limit
+FENCE_MARGIN,5             # m
+FENCE_OPTIONS,5            # bit 0 + bit 2 (notify on margin breach)
+FENCE_AUTOENABLE,3         # enable on arming
+FENCE_RADIUS,300           # m, site-specific VLOS circle
+FENCE_RET_ALT,45           # m
+BRD_SD_FENCE,2             # kB of microSD for fence storage
+#
+# ---- v5.16 logging and ESC telemetry (LOG-01, LOG-05) ----
+LOG_BITMASK,65535
+BRD_ALT_CONFIG,1           # UART2 as a normal UART (ArduPilot SpeedyBee F405 Wing page)
+SERVO_BLH_MASK,12          # S3 + S4
+SERVO_BLH_OTYPE,5          # DShot300 on S3/S4
+SERVO_BLH_TRATE,10         # Hz
+SERVO_BLH_POLES,14         # X2212 12N14P: count the magnets and correct
+#
+# ---- v5.16 OSD (DJI O4 via MSP DisplayPort) and CRSF passthrough ----
+SERIAL5_BAUD,115
+FRSKY_OPTIONS,1            # airspeed flag in passthrough DID 0x5005 (bit 28)
+OSD1_ASPD1_EN,1
+OSD1_FENCE_EN,1
+OSD1_CLK_EN,1
+OSD1_LINK_Q_EN,1
+OSD1_MESSAGE_EN,1
+OSD1_ESCTEMP_EN,1
+OSD1_ESCAMPS_EN,1

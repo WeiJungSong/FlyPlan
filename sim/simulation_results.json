@@ -1,942 +1,229 @@
 {
- "version": "v5.15",
+ "version": "5.16",
  "date": "2026-12-20",
- "base": "v5.14",
- "review_v514": {
-  "BD": "reasonable+necessary: v5.13 receiver overlapped ANT1 coax exit 4.39 mm3 and CRSF exit 41.46 mm3",
-  "BE": "reasonable; RF equal to v5.13 by NEC2",
-  "BF": "rationale wrong: JST-GH 4P GHR-04V-S 6.25x4.15 mm (diag 7.50) does not pass 6.8 / 7.0 mm; plug stays at RX; 6.8 kept (harmless)",
-  "BG": "correct; zip rudder_R was stale by 0.53 mm3 (re-exported in v5.15)",
-  "BH": "RSSI_TYPE 3 correct; 25-50 mW telemetry cap unsupported",
-  "deliverables": "v5.14 folder lacked report PDF, notes doc, print/outer/gear STL, path JSONs; results audit section reused v5.13 numbers",
-  "zip_vs_scad": {
-   "M2_R": {
-    "render_vol": 524194.02059960813,
-    "zip_vol": 524194.02059960825,
-    "xor": [
-     0.0,
-     0.0
-    ],
-    "bodies": 1,
-    "watertight": true
-   },
-   "fin_R": {
-    "render_vol": 101407.33755784006,
-    "zip_vol": 101407.33755784004,
-    "xor": [
-     0.0,
-     0.0
-    ],
-    "bodies": 1,
-    "watertight": true
-   },
-   "fin_L": {
-    "render_vol": 102818.6816398159,
-    "zip_vol": 102818.6816398159,
-    "xor": [
-     0.0,
-     0.0
-    ],
-    "bodies": 1,
-    "watertight": true
-   },
-   "rudder_R": {
-    "render_vol": 26501.399918561245,
-    "zip_vol": 26501.391373238712,
-    "xor": [
-     0.5261533834879325,
-     0.5371073371158369
-    ],
-    "bodies": 1,
-    "watertight": true
-   },
-   "cover_rx": {
-    "render_vol": 4529.226860718844,
-    "zip_vol": 4529.226860718844,
-    "xor": [
-     0.0,
-     0.0
-    ],
-    "bodies": 1,
-    "watertight": true
-   }
-  },
-  "v514_vs_v513": {
-   "watertight": true,
-   "bodies": 6,
-   "removed": 631.8064655007121,
-   "added": 389.736609145007,
-   "removed_bounds": [
-    [
-     -343.6,
-     -470.0,
-     0.5
-    ],
-    [
-     404.0,
-     -195.8,
-     211.1
-    ]
+ "base": "v5.15 (airframe and fixed landing gear unchanged)",
+ "mass": {
+  "AUW_g_est": 1466.1,
+  "note": "v5.15 1465.5 g + 2 ESC telemetry wires (~0.3 g each); not weighed",
+  "SYS01_limit_g": 2000
+ },
+ "params": {
+  "file": "x40_v5_16_arduplane_baseline.param",
+  "changed": {
+   "RC_OPTIONS": [
+    8706,
+    8962
    ],
-   "added_bounds": [
-    [
-     -343.6,
-     -470.0,
-     0.5
-    ],
-    [
-     404.0,
-     -195.8,
-     211.1
-    ]
+   "RTL_ALTITUDE": [
+    60,
+    45
    ],
-   "left_removed": 0.5306623927807621,
-   "removed_pieces_gt0.5": [
-    [
-     0.53,
-     [
-      [
-       -343.6,
-       -470.0,
-       19.3
-      ],
-      [
-       -316.5,
-       -410.9,
-       211.1
-      ]
-     ]
-    ],
-    [
-     0.53,
-     [
-      [
-       316.5,
-       -470.0,
-       19.3
-      ],
-      [
-       343.6,
-       -410.9,
-       211.1
-      ]
-     ]
-    ],
-    [
-     150.06,
-     [
-      [
-       318.2,
-       -284.0,
-       12.5
-      ],
-      [
-       345.0,
-       -252.0,
-       25.8
-      ]
-     ]
-    ],
-    [
-     153.48,
-     [
-      [
-       342.1,
-       -271.5,
-       12.4
-      ],
-      [
-       370.9,
-       -252.0,
-       17.5
-      ]
-     ]
-    ],
-    [
-     327.19,
-     [
-      [
-       285.3,
-       -226.3,
-       0.5
-      ],
-      [
-       404.0,
-       -195.8,
-       13.5
-      ]
-     ]
-    ]
+   "SERIAL2_PROTOCOL": [
+    -1,
+    16
    ]
   },
-  "insert_fit_v514": {
-   "receiver": {
-    "vs_airframe": 0.0,
-    "outside_mold": 0.0,
-    "vs_cover": 0.0
+  "added": [
+   "FENCE_ENABLE 1",
+   "FENCE_TYPE 7",
+   "FENCE_ACTION 1",
+   "FENCE_ALT_MAX 55",
+   "FENCE_MARGIN 5",
+   "FENCE_OPTIONS 5",
+   "FENCE_AUTOENABLE 3",
+   "FENCE_RADIUS 300",
+   "FENCE_RET_ALT 45",
+   "BRD_SD_FENCE 2",
+   "LOG_BITMASK 65535",
+   "BRD_ALT_CONFIG 1",
+   "SERVO_BLH_MASK 12",
+   "SERVO_BLH_OTYPE 5",
+   "SERVO_BLH_TRATE 10",
+   "SERVO_BLH_POLES 14",
+   "SERIAL5_BAUD 115",
+   "FRSKY_OPTIONS 1",
+   "OSD1_ASPD1_EN 1",
+   "OSD1_FENCE_EN 1",
+   "OSD1_CLK_EN 1",
+   "OSD1_LINK_Q_EN 1",
+   "OSD1_MESSAGE_EN 1",
+   "OSD1_ESCTEMP_EN 1",
+   "OSD1_ESCAMPS_EN 1"
+  ],
+  "consistency_checks": "RTL_ALTITUDE 45 < FENCE_ALT_MAX 55 <= 60; FENCE_RET_ALT 45 < 55; RC_OPTIONS = bits 1,8,9,13; FENCE_OPTIONS = bits 0,2; SERVO_BLH_MASK = S3,S4 (=SERVO3/4 throttle); AIRSPEED_MAX 93.6 km/h < 160: all pass"
+ },
+ "ground_app": {
+  "file": "x40_ground_telemetry.py",
+  "selftest": "pass (5/5 frames, all decoded fields, nearest-edge 100.9 m, LOW SPEED at 13 m/s bank 10, STALL WARNING at 13 m/s bank 50)",
+  "thresholds": {
+   "caution_below_mps": 13.5,
+   "warning": "1.1*11.0/sqrt(cos(bank))",
+   "no_data_after_s": 2
+  },
+  "airspeed_resolution": "1 m/s steps at >= 10 m/s (ArduPilot passthrough encoding)"
+ },
+ "retract_gear_study": {
+  "adopted": false,
+  "reason": "realistic AUW 1971.5 g (SYS-01 margin 28.5 g), min trimmed speed 8.0 -> 10.25 m/s",
+  "first_estimate_AUW_g": 1727.9,
+  "realistic_AUW_g": 1971.5,
+  "cg_down": [
+   2.7079623257726757,
+   15.27472365192067,
+   3.3368952723891407
+  ],
+  "SM_down": 0.12587321753334244,
+  "stall_trim_mps_down": 10.25,
+  "springs": {
+   "main": {
+    "k_N_mm": 7.416869006482898,
+    "wire_mass_g": 58.3786308859359,
+    "lim_sig_UTS": 0.6753639127287933,
+    "res_sig_UTS": 0.8037919674427707,
+    "lim_F_N": 180.0863674465752
    },
-   "ant1_element": {
-    "vs_airframe": 0.0,
-    "outside_mold": 0.0,
-    "vs_cover": 0.0
-   },
-   "ant1_T": {
-    "vs_airframe": 0.0,
-    "outside_mold": 0.0,
-    "vs_cover": 0.0
-   },
-   "ant2_element": {
-    "vs_airframe": 0.0,
-    "outside_mold": 0.0,
-    "vs_cover": 0.0
-   },
-   "ant2_T": {
-    "vs_airframe": 0.0,
-    "outside_mold": 0.0,
-    "vs_cover": 0.0
-   },
-   "ant1_coax_1p13": {
-    "vs_airframe": 0.0,
-    "outside_mold": 0.0,
-    "vs_cover": 0.0
-   },
-   "ant2_coax_1p13": {
-    "vs_airframe": 0.0,
-    "outside_mold": 0.0,
-    "vs_cover": 0.0
-   },
-   "ant1_coax_1p37": {
-    "vs_airframe": 3.340736113683041,
-    "outside_mold": 0.0,
-    "vs_cover": 0.0
-   },
-   "ant2_coax_1p37": {
-    "vs_airframe": 0.8079206923598518,
-    "outside_mold": 0.0,
-    "vs_cover": 0.0
-   },
-   "crsf_cable": {
-    "vs_airframe": 0.0,
-    "outside_mold": 0.0,
-    "vs_cover": 0.0
+   "nose": {
+    "k_N_mm": 6.053454608302977,
+    "wire_mass_g": 59.769963558900585,
+    "lim_sig_UTS": 0.6592026849937342,
+    "res_sig_UTS": 0.784569579619815,
+    "lim_F_N": 146.69276855918173
    }
   },
-  "jst_gh": {
-   "width": 6.25,
-   "height": 4.15,
-   "diagonal": 7.502332970483248,
-   "crsf_channel_d": 6.8,
-   "elevon_tunnel_d": 7.0,
-   "passes_crsf": false,
-   "passes_tunnel": false
-  }
- },
- "changes": {
-  "CA": "rx_pocket 330..382 (52x26x10), hatch rx 52x26 centre x356, outboard magnets x385.5",
-  "CB": "SCAD notes: GH plug stays at receiver",
-  "CC": "RC_OPTIONS 8706 (bit 9 added); corrected telemetry-power and CRSF-cable notes",
-  "rudder_R": "re-exported"
- },
- "audit_v515": {
-  "all": {
-   "watertight": true,
-   "bodies": 6,
-   "removed_vs_v514": 2378.9789318212947,
-   "added_vs_v514": 0.20340478053209843,
-   "removed_bounds": [
-    [
-     376.0,
-     -255.0,
-     4.0
-    ],
-    [
-     400.0,
-     -221.5,
-     20.0
-    ]
-   ],
-   "left_removed": 0.0
+  "pivot_loads": {
+   "lim": {
+    "main": {
+     "contact_rel_pivot": [
+      7.0,
+      -62.9,
+      -90.2
+     ],
+     "F_vert": 180.0863674465752,
+     "F_drag": 45.0215918616438,
+     "pad_N": 59.748884908091604,
+     "pad_MPa": 0.298744424540458,
+     "lug1_N": 474.07639022174624,
+     "lug2_N": 296.7574752927769,
+     "thrust_N": 45.02159186164323,
+     "bolt_shear_MPa": 48.36641083779051,
+     "lug1_MPa": 14.81488719442957,
+     "lug2_MPa": 17.664135434093865,
+     "hub_bore_MPa": 2.018503949062079,
+     "resid": 3.637978807091713e-12
+    },
+    "nose": {
+     "contact_rel_pivot": [
+      -6.5,
+      -8.8,
+      -106.5
+     ],
+     "F_vert": 146.69276855918173,
+     "F_drag": 36.67319213979543,
+     "pad_N": 519.4233447956572,
+     "pad_MPa": 10.821319683242857,
+     "lug1_N": 380.1257979958527,
+     "lug2_N": 286.9990777093283,
+     "thrust_N": 7.763220127529917e-13,
+     "bolt_shear_MPa": 38.78134599217387,
+     "lug1_MPa": 11.878931187370396,
+     "lug2_MPa": 14.349953885466414,
+     "hub_bore_MPa": 8.339060943579375,
+     "resid": 2.5011104298755527e-12
+    }
+   },
+   "res": {
+    "main": {
+     "contact_rel_pivot": [
+      6.9,
+      -64.3,
+      -85.8
+     ],
+     "F_vert": 214.3318185519229,
+     "F_drag": 53.58295463798073,
+     "pad_N": 70.78544648275998,
+     "pad_MPa": 0.3539272324137999,
+     "lug1_N": 565.8496652218023,
+     "lug2_N": 354.7660713397824,
+     "thrust_N": 53.58295463797913,
+     "bolt_shear_MPa": 57.72934055573332,
+     "lug1_MPa": 17.682802038181322,
+     "lug2_MPa": 21.11702805593943,
+     "hub_bore_MPa": 2.401257495501701,
+     "resid": 7.275957614183426e-12
+    },
+    "nose": {
+     "contact_rel_pivot": [
+      -8.1,
+      -9.5,
+      -102.3
+     ],
+     "F_vert": 174.59073875410257,
+     "F_drag": 43.64768468852564,
+     "pad_N": 612.5632668981331,
+     "pad_MPa": 12.76173472704444,
+     "lug1_N": 457.16493540200184,
+     "lug2_N": 331.2042611465833,
+     "thrust_N": 1.4916356247383021e-12,
+     "bolt_shear_MPa": 46.641063639433085,
+     "lug1_MPa": 14.286404231312558,
+     "lug2_MPa": 16.560213057329165,
+     "hub_bore_MPa": 9.8545401100285,
+     "resid": 2.2737367544323206e-12
+    }
+   },
+   "PETG_yield_MPa": 39.0,
+   "mu_drag": 0.25
   },
-  "parts": {
-   "M2_R": {
-    "watertight": true,
-    "bodies": 1,
-    "volume": 521815.2477116816,
-    "bounds": [
-     [
-      290.0,
-      -375.94,
-      -9.88
-     ],
-     [
-      500.0,
-      -180.0,
-      25.4
-     ]
-    ]
+  "lock_chain": {
+   "main": {
+    "link_plate_N": 615.0,
+    "crank_inserts_N": 1551.7703796867468,
+    "rocker_dowel_N": 772.1999999999999,
+    "chain_cap_link_N": 615.0,
+    "M_cap_Nm": 5.4489,
+    "insert_force_at_cap_N": 210.9817626922939,
+    "FAR23_485_inboard_side_N": 8.4753495,
+    "FAR23_485_M_Nm": 0.8734440934215,
+    "FAR23_485_ratio": 6.2384072902196746
    },
-   "cover_rx": {
-    "watertight": true,
-    "bodies": 1,
-    "volume": 5000.223832825527,
-    "bounds": [
-     [
-      323.3,
-      -254.7,
-      14.69
-     ],
-     [
-      388.7,
-      -223.3,
-      20.85
-     ]
-    ]
-   },
-   "rudder_R": {
-    "watertight": true,
-    "bodies": 1,
-    "volume": 26501.399918561245,
-    "bounds": [
-     [
-      314.24,
-      -470.05,
-      20.75
-     ],
-     [
-      345.05,
-      -355.86,
-      211.06
-     ]
-    ]
+   "nose": {
+    "link_plate_N": 615.0,
+    "crank_inserts_N": 1022.9227071818106,
+    "rocker_dowel_N": 666.9,
+    "chain_cap_link_N": 615.0,
+    "M_cap_Nm": 5.3136,
+    "insert_force_at_cap_N": 320.0586395251562,
+    "springback_lim_Nm": 3.9056949628882136,
+    "springback_lim_ratio": 1.3604749092004507,
+    "springback_res_Nm": 4.465158143636173,
+    "springback_res_ratio": 1.1900138425271773
    }
   },
-  "insert_fit": {
-   "receiver": {
-    "vs_airframe": 0.0,
-    "outside_mold": 0.0,
-    "vs_cover": 0.0
+  "stop_sweep": {
+   "main": {
+    "contact_gap_mm": 3.0960666350665633e-06,
+    "retract_hits": [],
+    "n_hits": 0,
+    "overextend_0p5deg_overlap_mm3": 36.69967476369493
    },
-   "ant1_element": {
-    "vs_airframe": 0.0,
-    "outside_mold": 0.0,
-    "vs_cover": 0.0
-   },
-   "ant1_T": {
-    "vs_airframe": 0.0,
-    "outside_mold": 0.0,
-    "vs_cover": 0.0
-   },
-   "ant2_element": {
-    "vs_airframe": 0.0,
-    "outside_mold": 0.0,
-    "vs_cover": 0.0
-   },
-   "ant2_T": {
-    "vs_airframe": 0.0,
-    "outside_mold": 0.0,
-    "vs_cover": 0.0
-   },
-   "ant1_coax": {
-    "vs_airframe": 0.0,
-    "outside_mold": 0.0,
-    "vs_cover": 0.0
-   },
-   "ant2_coax": {
-    "vs_airframe": 0.0,
-    "outside_mold": 0.0,
-    "vs_cover": 0.0
-   },
-   "crsf_cable": {
-    "vs_airframe": 0.0,
-    "outside_mold": 0.0,
-    "vs_cover": 0.0
-   },
-   "gh_plug_in_bay": {
-    "vs_airframe": 0.0,
-    "outside_mold": 0.0,
-    "vs_cover": 0.0
-   },
-   "outboard_exit_coax": {
-    "vs_airframe": 0.0,
-    "outside_mold": 0.0,
-    "vs_cover": 0.0
+   "nose": {
+    "contact_gap_mm": 0.00010279096027332457,
+    "retract_hits": [],
+    "n_hits": 0,
+    "overextend_0p5deg_overlap_mm3": 4.2084503173828125
    }
   },
-  "insert_pairs": {
-   "receiver|ant1_coax": 0.0,
-   "receiver|ant2_coax": 0.0,
-   "receiver|crsf_cable": 0.0,
-   "receiver|gh_plug_in_bay": 0.0,
-   "receiver|outboard_exit_coax": 0.17727018040484852,
-   "gh_plug_in_bay|ant1_coax": 0.0,
-   "gh_plug_in_bay|ant2_coax": 0.0
-  },
-  "cover_rx": {
-   "vs_airframe": 0.002864915190647762,
-   "lift_path": [
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0
-   ],
-   "vs_fin": 0.0
-  },
-  "pocket_to_elevon_tunnel": 3.6879277076660375,
-  "pocket_to_skin_below_z13.5": 4.013948468373994,
-  "rudder_R_vs_v514_render_xor": [
-   0.0,
-   0.0
-  ]
- },
- "nec2": {
-  "method": "PyNEC 2.4.1, 2440 MHz; two T dipoles (2x27 mm arms, 2 mm feed), coax shields along groove paths (tied to either feed side), RX ground grid 28x24, 551 mm CRSF wire; other antenna 50 ohm; same blockage/attitudes/TX polarisation as v5.13 model",
-  "results": {
-   "iso|shield+0|TXV": {
-    "both": {
-     "all": {
-      "below10": 5.981481481481481,
-      "below15": 1.3518518518518519,
-      "p10_dB": -8.239601488103766,
-      "median_dB": -2.6981069800075814
-     },
-     "away": {
-      "below10": 5.454545454545454,
-      "below15": 0.5194805194805194,
-      "p10_dB": -8.360213967737689,
-      "median_dB": -3.073139247372999
-     }
-    },
-    "ant2_only": {
-     "all": {
-      "below10": 40.01851851851852,
-      "below15": 22.63888888888889,
-      "p10_dB": -20.95601461283689,
-      "median_dB": -7.6065020215377475
-     },
-     "away": {
-      "below10": 57.57575757575758,
-      "below15": 35.064935064935064,
-      "p10_dB": -23.6650003904469,
-      "median_dB": -11.56123732863435
-     }
-    },
-    "Z1": [
-     62.5486637151309,
-     -7.009461572930423
-    ],
-    "Z2": [
-     62.55007778489481,
-     -7.01705846454543
-    ]
+  "moving_check": {
+   "main": {
+    "frame_volumes": 1,
+    "frame_watertight": true,
+    "hits": []
    },
-   "iso|shield+0|TXH": {
-    "both": {
-     "all": {
-      "below10": 17.75,
-      "below15": 8.537037037037038,
-      "p10_dB": -13.723461363751635,
-      "median_dB": -3.9316400044832283
-     },
-     "away": {
-      "below10": 14.112554112554113,
-      "below15": 6.147186147186147,
-      "p10_dB": -11.540113394592987,
-      "median_dB": -5.007406602578875
-     }
-    },
-    "ant2_only": {
-     "all": {
-      "below10": 32.898148148148145,
-      "below15": 19.88888888888889,
-      "p10_dB": -20.97457933415746,
-      "median_dB": -5.803127530361603
-     },
-     "away": {
-      "below10": 56.36363636363636,
-      "below15": 34.54545454545455,
-      "p10_dB": -23.49417971021372,
-      "median_dB": -11.341395637904162
-     }
-    },
-    "Z1": [
-     62.5486637151309,
-     -7.009461572930423
-    ],
-    "Z2": [
-     62.55007778489481,
-     -7.01705846454543
-    ]
-   },
-   "v5.13|shield-1|TXV": {
-    "both": {
-     "all": {
-      "below10": 6.657407407407407,
-      "below15": 1.0,
-      "p10_dB": -8.699112355944331,
-      "median_dB": -3.751572299450573
-     },
-     "away": {
-      "below10": 6.8398268398268405,
-      "below15": 1.0389610389610389,
-      "p10_dB": -8.795955322238347,
-      "median_dB": -3.752302597083978
-     }
-    },
-    "ant2_only": {
-     "all": {
-      "below10": 31.185185185185183,
-      "below15": 11.833333333333334,
-      "p10_dB": -15.732902712367963,
-      "median_dB": -6.916232249698643
-     },
-     "away": {
-      "below10": 32.20779220779221,
-      "below15": 10.38961038961039,
-      "p10_dB": -15.100935668272593,
-      "median_dB": -7.648546544637302
-     }
-    },
-    "Z1": [
-     58.59083013421563,
-     -5.509221521008288
-    ],
-    "Z2": [
-     59.72358640981704,
-     -25.137205308663095
-    ]
-   },
-   "v5.13|shield-1|TXH": {
-    "both": {
-     "all": {
-      "below10": 14.546296296296296,
-      "below15": 3.7592592592592595,
-      "p10_dB": -11.515348270229657,
-      "median_dB": -4.678713612678372
-     },
-     "away": {
-      "below10": 14.025974025974024,
-      "below15": 2.7705627705627704,
-      "p10_dB": -11.038084751390882,
-      "median_dB": -5.05382431721157
-     }
-    },
-    "ant2_only": {
-     "all": {
-      "below10": 25.694444444444443,
-      "below15": 11.574074074074074,
-      "p10_dB": -15.833389671700806,
-      "median_dB": -5.943046563806089
-     },
-     "away": {
-      "below10": 35.93073593073593,
-      "below15": 14.025974025974024,
-      "p10_dB": -16.372248916926715,
-      "median_dB": -8.105450122988623
-     }
-    },
-    "Z1": [
-     58.59083013421563,
-     -5.509221521008288
-    ],
-    "Z2": [
-     59.72358640981704,
-     -25.137205308663095
-    ]
-   },
-   "v5.13|shield+1|TXV": {
-    "both": {
-     "all": {
-      "below10": 7.092592592592592,
-      "below15": 1.2407407407407407,
-      "p10_dB": -8.93844785401148,
-      "median_dB": -4.239727576252805
-     },
-     "away": {
-      "below10": 6.406926406926407,
-      "below15": 0.7792207792207793,
-      "p10_dB": -8.960820026909913,
-      "median_dB": -4.728713841165208
-     }
-    },
-    "ant2_only": {
-     "all": {
-      "below10": 45.13888888888889,
-      "below15": 23.37962962962963,
-      "p10_dB": -19.615978413033126,
-      "median_dB": -9.010803187045664
-     },
-     "away": {
-      "below10": 70.3030303030303,
-      "below15": 35.41125541125541,
-      "p10_dB": -20.5980529512509,
-      "median_dB": -12.715164075323216
-     }
-    },
-    "Z1": [
-     55.488968469534505,
-     -2.6139507981348573
-    ],
-    "Z2": [
-     76.25601977093389,
-     1.4131673691889441
-    ]
-   },
-   "v5.13|shield+1|TXH": {
-    "both": {
-     "all": {
-      "below10": 20.546296296296298,
-      "below15": 5.0,
-      "p10_dB": -12.422994613168168,
-      "median_dB": -5.807498393672263
-     },
-     "away": {
-      "below10": 20.952380952380953,
-      "below15": 5.714285714285714,
-      "p10_dB": -13.117870500278574,
-      "median_dB": -6.358487796286058
-     }
-    },
-    "ant2_only": {
-     "all": {
-      "below10": 41.01851851851852,
-      "below15": 20.37962962962963,
-      "p10_dB": -19.25804203973754,
-      "median_dB": -8.321828498464448
-     },
-     "away": {
-      "below10": 66.32034632034632,
-      "below15": 33.85281385281385,
-      "p10_dB": -20.011231222283516,
-      "median_dB": -12.474047404312419
-     }
-    },
-    "Z1": [
-     55.488968469534505,
-     -2.6139507981348573
-    ],
-    "Z2": [
-     76.25601977093389,
-     1.4131673691889441
-    ]
-   },
-   "v5.14|shield-1|TXV": {
-    "both": {
-     "all": {
-      "below10": 6.037037037037037,
-      "below15": 0.5648148148148148,
-      "p10_dB": -8.651527930722464,
-      "median_dB": -3.113972540539308
-     },
-     "away": {
-      "below10": 6.666666666666667,
-      "below15": 0.17316017316017315,
-      "p10_dB": -9.347857154226094,
-      "median_dB": -4.0242264869758735
-     }
-    },
-    "ant2_only": {
-     "all": {
-      "below10": 41.5,
-      "below15": 20.51851851851852,
-      "p10_dB": -19.205936328103256,
-      "median_dB": -7.9132673462921534
-     },
-     "away": {
-      "below10": 58.7012987012987,
-      "below15": 21.558441558441558,
-      "p10_dB": -18.05841221982678,
-      "median_dB": -11.244938014421301
-     }
-    },
-    "Z1": [
-     68.3690279606437,
-     -5.876636711610658
-    ],
-    "Z2": [
-     76.57820629317862,
-     -21.888364261233086
-    ]
-   },
-   "v5.14|shield-1|TXH": {
-    "both": {
-     "all": {
-      "below10": 18.796296296296298,
-      "below15": 4.962962962962963,
-      "p10_dB": -12.697201246259935,
-      "median_dB": -5.184831910980718
-     },
-     "away": {
-      "below10": 17.402597402597404,
-      "below15": 3.3766233766233764,
-      "p10_dB": -11.808147353085134,
-      "median_dB": -5.931622849363397
-     }
-    },
-    "ant2_only": {
-     "all": {
-      "below10": 36.388888888888886,
-      "below15": 20.10185185185185,
-      "p10_dB": -19.865753035652425,
-      "median_dB": -7.221054914246631
-     },
-     "away": {
-      "below10": 58.18181818181818,
-      "below15": 27.01298701298701,
-      "p10_dB": -20.24259990087242,
-      "median_dB": -11.373679909476653
-     }
-    },
-    "Z1": [
-     68.3690279606437,
-     -5.876636711610658
-    ],
-    "Z2": [
-     76.57820629317862,
-     -21.888364261233086
-    ]
-   },
-   "v5.14|shield+1|TXV": {
-    "both": {
-     "all": {
-      "below10": 5.574074074074074,
-      "below15": 0.3148148148148148,
-      "p10_dB": -8.677302583487336,
-      "median_dB": -3.614250658266978
-     },
-     "away": {
-      "below10": 5.974025974025974,
-      "below15": 0.0,
-      "p10_dB": -9.048783668584386,
-      "median_dB": -4.283095412785135
-     }
-    },
-    "ant2_only": {
-     "all": {
-      "below10": 44.842592592592595,
-      "below15": 22.037037037037038,
-      "p10_dB": -20.075256745686758,
-      "median_dB": -8.920789547962123
-     },
-     "away": {
-      "below10": 74.28571428571429,
-      "below15": 32.98701298701299,
-      "p10_dB": -19.82092388303517,
-      "median_dB": -12.957927981089574
-     }
-    },
-    "Z1": [
-     59.024625695711705,
-     1.1244194754251045
-    ],
-    "Z2": [
-     67.76691825426207,
-     6.518316258435072
-    ]
-   },
-   "v5.14|shield+1|TXH": {
-    "both": {
-     "all": {
-      "below10": 15.0,
-      "below15": 3.453703703703704,
-      "p10_dB": -11.237633221721277,
-      "median_dB": -5.436683290955855
-     },
-     "away": {
-      "below10": 17.056277056277054,
-      "below15": 5.974025974025974,
-      "p10_dB": -12.997454111034294,
-      "median_dB": -6.050544304084104
-     }
-    },
-    "ant2_only": {
-     "all": {
-      "below10": 39.75,
-      "below15": 21.00925925925926,
-      "p10_dB": -20.43946884061461,
-      "median_dB": -8.05164490831031
-     },
-     "away": {
-      "below10": 70.64935064935065,
-      "below15": 40.086580086580085,
-      "p10_dB": -21.91833068535289,
-      "median_dB": -13.473628773658328
-     }
-    },
-    "Z1": [
-     59.024625695711705,
-     1.1244194754251045
-    ],
-    "Z2": [
-     67.76691825426207,
-     6.518316258435072
-    ]
-   },
-   "proposed|shield-1|TXV": {
-    "both": {
-     "all": {
-      "below10": 8.074074074074074,
-      "below15": 1.4814814814814816,
-      "p10_dB": -9.237772104293288,
-      "median_dB": -3.719572414736687
-     },
-     "away": {
-      "below10": 10.649350649350648,
-      "below15": 1.1255411255411256,
-      "p10_dB": -10.222074336548108,
-      "median_dB": -4.194339315117047
-     }
-    },
-    "ant2_only": {
-     "all": {
-      "below10": 40.05555555555556,
-      "below15": 18.935185185185187,
-      "p10_dB": -18.52662198129861,
-      "median_dB": -8.215519295398524
-     },
-     "away": {
-      "below10": 53.76623376623376,
-      "below15": 20.865800865800864,
-      "p10_dB": -18.291051668962076,
-      "median_dB": -10.422010369977151
-     }
-    },
-    "Z1": [
-     66.06246925580709,
-     -6.960805551948585
-    ],
-    "Z2": [
-     76.70807831574201,
-     3.6329608523183157
-    ]
-   },
-   "proposed|shield-1|TXH": {
-    "both": {
-     "all": {
-      "below10": 21.14814814814815,
-      "below15": 6.12037037037037,
-      "p10_dB": -13.136687109058556,
-      "median_dB": -5.782509564884335
-     },
-     "away": {
-      "below10": 20.259740259740262,
-      "below15": 3.2034632034632033,
-      "p10_dB": -11.723581009193039,
-      "median_dB": -6.181484297447848
-     }
-    },
-    "ant2_only": {
-     "all": {
-      "below10": 36.05555555555556,
-      "below15": 17.0,
-      "p10_dB": -18.591417528931245,
-      "median_dB": -7.88483600954728
-     },
-     "away": {
-      "below10": 55.15151515151515,
-      "below15": 21.471861471861473,
-      "p10_dB": -18.62509131748593,
-      "median_dB": -10.649733688537996
-     }
-    },
-    "Z1": [
-     66.06246925580709,
-     -6.960805551948585
-    ],
-    "Z2": [
-     76.70807831574201,
-     3.6329608523183157
-    ]
-   },
-   "proposed|shield+1|TXV": {
-    "both": {
-     "all": {
-      "below10": 5.796296296296297,
-      "below15": 0.5,
-      "p10_dB": -8.484781063017692,
-      "median_dB": -3.413916813004765
-     },
-     "away": {
-      "below10": 4.675324675324675,
-      "below15": 0.0,
-      "p10_dB": -8.754161399482802,
-      "median_dB": -4.110692805880855
-     }
-    },
-    "ant2_only": {
-     "all": {
-      "below10": 43.72222222222222,
-      "below15": 22.287037037037035,
-      "p10_dB": -20.244923668616952,
-      "median_dB": -8.690103566972963
-     },
-     "away": {
-      "below10": 69.78354978354979,
-      "below15": 33.59307359307359,
-      "p10_dB": -20.894685516490593,
-      "median_dB": -12.718108088037903
-     }
-    },
-    "Z1": [
-     59.01908607262858,
-     1.9115188731439618
-    ],
-    "Z2": [
-     83.8729771835823,
-     -10.81612760209369
-    ]
-   },
-   "proposed|shield+1|TXH": {
-    "both": {
-     "all": {
-      "below10": 15.731481481481483,
-      "below15": 4.2592592592592595,
-      "p10_dB": -11.707272119941866,
-      "median_dB": -5.170233667313711
-     },
-     "away": {
-      "below10": 13.506493506493506,
-      "below15": 4.242424242424243,
-      "p10_dB": -11.363914941837194,
-      "median_dB": -5.948778733248183
-     }
-    },
-    "ant2_only": {
-     "all": {
-      "below10": 39.38888888888889,
-      "below15": 22.574074074074073,
-      "p10_dB": -20.981188840532333,
-      "median_dB": -7.810544621853326
-     },
-     "away": {
-      "below10": 65.45454545454545,
-      "below15": 36.45021645021645,
-      "p10_dB": -22.142977055772036,
-      "median_dB": -12.630308914100532
-     }
-    },
-    "Z1": [
-     59.01908607262858,
-     1.9115188731439618
-    ],
-    "Z2": [
-     83.8729771835823,
-     -10.81612760209369
-    ]
+   "nose": {
+    "frame_volumes": 1,
+    "frame_watertight": true,
+    "hits": []
    }
   }
- },
- "mass": {
-  "AUW_g_gear": 1465.5,
-  "note": "v5.14 mass +0.2 g (pocket walls, areal 0.045 g/cm2); CG change < 0.01 mm"
- },
- "to_measure": [
-  "RP3-H antenna exit end",
-  "CRSF cable length >= 600 mm",
-  "T antenna element/junction size",
-  "ant_coax_d",
-  "RX temperature in closed pocket (15 min, cover on)",
-  "RSSI1/RSSI2 bench comparison"
- ]
+ }
 }
