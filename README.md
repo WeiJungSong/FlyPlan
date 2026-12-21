@@ -18,8 +18,10 @@ X-40 Nightmare 1,000 mm 級遙控固定翼的設計、模擬、列印、採購�
 | `docs-law-2026-12-19` | 法規核實用的官方資料 |
 | `docs-2026-12-20` | 最外層專案文件（法規核實報告、飛控需求清單、3D 列印比較、台灣採購表） |
 | `simulator-v5.14` | v5.14 全 3D 組裝與 CFD 擬真飛行模擬器 |
+| `v5.15` ～ `v5.18`、`v5.18-rev2`、`v5.18-rev3` | X-40 v5.15 以後各版本與 v5.18 修訂版（2026-12-21 補入） |
+| `docs-standards-2026-12-21` | 《X40 產品標準》v1.1 |
 
-目前最新的 X-40 版本是 **v5.14**。v5.15 仍在開發中，依指示暫不納入本倉庫。
+目前最新的 X-40 版本是 **v5.18 rev3**。v5.15 先前依 MW 指示暫不納入；2026-12-21 MW 指示同步「目前飛行計劃所有新增的東西」，因此 v5.15 起至 v5.18 rev3 已全部補入。
 
 ## 目錄
 
@@ -45,13 +47,19 @@ FlyPlan/
 │   ├── law/           法規核實報告、官方資料 sources_2026-12-19/、更新前備份 backup/
 │   ├── requirements/  飛控系統需求清單
 │   ├── manufacturing/ 機體 3D 列印規格與台灣列印服務比較
+│   │                  ＋機殼自印 3D 印表機台灣比較（深度擴充版）與 backup/ 深度擴充前備份
+│   ├── standards/     X40 產品標準（現行 v1.1）與 backup/ v1.0 備份
 │   └── procurement/   v5.0 採購 BOM、v5.14 台灣採購表（每分頁一個 CSV）
 ├── archive/
 │   └── grok_v1/       2026-09 開源 VR FPV 專案，原結構保存
 └── simulator/         3D 模擬器，依機體版本分子資料夾（對應 Drive「3D模擬器/vX.XX」）
-    └── v5.14/         現行正式版 x40_v5.14_sim_v1.2.3_offline.html（單檔，用瀏覽器開啟）
-                       ＋使用與驗證說明、空氣力學真實度驗證與 Code Review 報告（.md）
-        └── 舊版封存_archive/  sim-v1.0.0 ～ sim-v1.2.2 舊版 HTML
+    ├── v5.14/         現行正式版 x40_v5.14_sim_v1.3.0_offline.html（單檔，用瀏覽器開啟）
+    │                  ＋使用與驗證說明、驗證與查核報告、地面打轉分析報告（.md）與驗證腳本 zip
+    │   ├── 舊版封存_archive/  sim-v1.0.0 ～ sim-v1.2.3 舊版 HTML
+    │   └── iOS版_sim_v1.3.0/  iOS App：Xcode 專案 zip（含 r2）、原始碼_Source/、執行檔_Build/
+    └── v5.18/         sim-v1.4.0（rev2）、實景版 sim-v1.4.1／v1.4.2（rev2）、sim-v1.4.1（rev3）、
+                       整合版 sim-v1.4.3（rev3＋實景，目前最新）與說明文件
+        └── iOS版_…/   v5.18rev3 sim-v1.4.1、v5.18rev2 sim-v1.4.2 實景、v5.18rev3 sim-v1.4.3 實景 三套 iOS App
 ```
 
 ## 整理規則
@@ -64,3 +72,6 @@ FlyPlan/
 - 不納入的重複檔：grok_v1 `limespy_stl/x/` 底下 84 個 3MF 解壓檔（可由同層 .3mf 還原），以及 v1、v2、v4.3 的 SCAD 與 v5.14 的 SCAD、param 共 5 份同名 Google 文件副本。
 - 大檔直接存入倉庫，不使用 Git LFS。
 - `simulator/` 依版本分子資料夾保存，各版模擬器並存、只新增不覆蓋，方便跨版本比對。模擬器採「機體版本」與「模擬器版本（sim-vX.Y.Z）」雙軌命名；各機體版本目錄只放最新正式版 HTML，舊版放 `舊版封存_archive/`。sim-v1.1.0 起為離線單檔，不需連網。
+- v5.16 沒有改機體（沿用 v5.15 的 SCAD 與模型），只更新參數與軟體。v5.17、v5.18 資料夾各自附帶的腳本、Lua、驗證 zip 與舊版歸檔放在 `docs/versions/<版本>/`；v5.18 的 rev2、rev3 文件分別放在 `docs/versions/v5.18_rev2/`、`docs/versions/v5.18_rev3/`。
+- v5.18 資料夾沒有提供整機、外形與起落架預覽 STL，因此這三個檔在 v5.18 起的快照中移除（可由 tag v5.17 取回）；v5.17 沒有提供 simulation_results，同樣移除（可由 tag v5.16 取回）。v5.18 的驗證結果檔 `x40_v5_18_verification.json` 依慣例存為 `sim/simulation_results.json`。
+- iOS 版模擬器依 Drive 原結構保存 Xcode 專案 zip、原始碼、說明與編譯執行檔（未簽章）。

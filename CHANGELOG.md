@@ -35,5 +35,27 @@ FlyPlan 版本演進摘要（每版詳細變更見對應 commit message；以 ta
 | 29 | docs-2026-12-20 | 2026-12-20 | docs: Add regulation report, flight-controller requirements, 3D-print comparison and purchase sheet |
 | 30 | simulator-v5.14 | 2026-12-20 | simulator: Add v5.14 3D assembly and CFD-calibrated flight simulator |
 | 31 | （無新 tag） | 2026-12-20 | simulator: Update v5.14 simulator to sim-v1.2.3 and archive sim-v1.0.0–v1.2.2 |
+| 32 | v5.15 | 2026-12-20 | v5.15: Lengthen receiver pocket outboard, correct GH plug and telemetry-power notes, add RC_OPTIONS bit 9 |
+| 33 | v5.16 | 2026-12-20 | v5.16: Integrate flight-controller requirements (geofence, logging, ESC telemetry, OSD) on the unchanged v5.15 airframe |
+| 34 | （無新 tag） | 2026-12-20 | simulator: Add independent audit of v5.14 simulator sim-v1.2.3 and its verification report |
+| 35 | （無新 tag） | 2026-12-20 | simulator: Update v5.14 simulator to sim-v1.3.0 (design-data flight dynamics rewrite) and archive sim-v1.2.3 |
+| 36 | v5.17 | 2026-12-20 | v5.17: Converge rev3 mechanical and avionics fixes (skid/prop clearance, Pi bay, servo bays), refine fence/OSD params |
+| 37 | （無新 tag） | 2026-12-20 | simulator: Add iOS app (SwiftUI + WKWebView) for v5.14 simulator sim-v1.3.0 |
+| 38 | v5.18 | 2026-12-20 | v5.18: Add battery-bay main wire groove, tighten fence/battery-failsafe params, move stall alerts to radio Lua |
+| 39 | （無新 tag） | 2026-12-20 | simulator: Add iOS sim-v1.3.0 Xcode project r2 with runnable scheme fix |
+| 40 | （無新 tag） | 2026-12-20 | simulator: Add SIM v1.3.0 ground-loop (takeoff yaw) analysis report and test files |
+| 41 | v5.18-rev2 | 2026-12-20 | v5.18 rev2: Add left-wing ballast bay to centre lateral CG, set MANUAL/TAKEOFF/FBWA mode switch and takeoff params |
+| 42 | （無新 tag） | 2026-12-20 | simulator: Add v5.18 rev2 flight simulator sim-v1.4.0 |
+| 43 | （無新 tag） | 2026-12-20 | docs: Add self-print 3D printer Taiwan comparison (expanded edition) and its pre-expansion backup |
+| 44 | （無新 tag） | 2026-12-20 | docs: Add X40 product standards v1.0 (flight-controller standards chapter) |
+| 45 | docs-standards-2026-12-21 | 2026-12-21 | docs: Update X40 product standards to v1.1 (PWR-01 endurance, PWR-02 max current) and keep v1.0 backup |
+| 46 | （無新 tag） | 2026-12-21 | simulator: Add v5.18 rev2 real-field simulator sim-v1.4.1 (Sanchong / Houcunyan fields, legal boundary and 60 m ceiling) |
+| 47 | （無新 tag） | 2026-12-21 | simulator: Add real-field simulator sim-v1.4.2 (Sanchong runway moved inside legal area, field switcher clear of HUD) |
+| 48 | v5.18-rev3 | 2026-12-21 | v5.18 rev3: Use counter-rotating APC 7x5E/7x5EP props and P50B battery, retune throttle limits, fence and overspeed alerts |
+| 49 | （無新 tag） | 2026-12-21 | simulator: Add v5.18 rev3 flight simulator sim-v1.4.1 |
+| 50 | （無新 tag） | 2026-12-21 | simulator: Add iOS app for v5.18 rev3 simulator sim-v1.4.1 |
+| 51 | （無新 tag） | 2026-12-21 | simulator: Add iOS app for v5.18 rev2 real-field simulator sim-v1.4.2 |
+| 52 | （無新 tag） | 2026-12-21 | simulator: Add v5.18 rev3 real-field integrated simulator sim-v1.4.3 and its iOS app |
+| 53 | （無新 tag） | 2026-12-21 | docs: Update README and CHANGELOG for v5.15–v5.18 rev3, simulators and documents added 2026-12-21 |
 
-備註：v5.15 依 MW 指示暫不納入本倉庫。
+備註：v5.15 先前依 MW 指示暫不納入；2026-12-21 依 MW「同步所有新增的東西」指示補入（第 32 列）。
