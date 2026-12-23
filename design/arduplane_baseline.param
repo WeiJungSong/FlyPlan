@@ -1,3 +1,17 @@
+# X-40 v5.18 rev3.2 ArduPlane baseline (SpeedyBee F405 Wing, Plane 4.7.x) - rev3.2 of v5.18
+# rev3.2 CG & stability convergence fixes on top of rev3.1 (verified in 6-DoF SIM v1.4.1 & 2000-trial Monte Carlo):
+#   FO. CG target shifted forward to y = 0.0 mm (SM = 8.22 %, safe operating band -3.6..+2.0 mm / SM 7.5-8.6 %):
+#       - Standard rev3 build (gear + P50B 308 g @ y=370 + Pi Zero 2 W): add +12.8 g adhesive steel/lead nose ballast
+#         at y = +420 mm (nose bay floor behind VTX heat shield) -> AUW 1505.9 g, CG [0.00, 0.00, 11.61] mm, SM 8.22 %.
+#       - WARNING: Do NOT balance on the old rev3 SCAD dimples (y = -8.3 mm, SM = 6.65 %; 64.1 % of builds drop below
+#         SM 6.5 % in Monte Carlo and Land7 prop-strike drops to 1.30 m/s). rev3.2 SCAD moves dimples to y = -1.0 mm
+#         (SM 8.03 %, r = 2.5 mm, clear of the I2/I3 y = 2.0 mm seam; balance level at dimple or 1 mm forward).
+#       - Benefits at CG y = 0.0 mm: 100.0 % in-band across 2000-trial tolerance Monte Carlo (0 % aft / 0 % fwd risk),
+#         XW6 0/24 (max roll 11.0 -> 10.0 deg), XW8 9/24 -> 8/24, Land4 gear yield 0.95 -> 1.10 m/s (prop 1.65 -> 1.70),
+#         Land7 gear yield 1.25 -> 1.35 m/s (prop > 2.40 m/s), short-period wn 11.14 rad/s, zeta 0.692, de@11m/s -12.57 deg.
+#   FP. TKOFF_GND_PITCH 6 -> 6.5: offsets the slightly higher nose-wheel load at CG y = 0.0 mm, keeping calm liftoff
+#       distance at 30.5 m while reducing 6 m/s crosswind peak roll (10.7 -> 10.0 deg) and 8 m/s crashes (9/24 -> 8/24).
+#
 # X-40 v5.18 rev3.1 ArduPlane baseline (SpeedyBee F405 Wing, Plane 4.7.x) - rev3.1 of v5.18
 # rev3.1 audit & simulation fixes on top of rev3 (all verified in SIM v1.4.1 / propulsion / Lua / Python selftests):
 #   FK. RUDD_DT_GAIN 15 -> 8: in MANUAL full stick (91 %) + full rudder, RUDD_DT_GAIN 15 added +7.5 % -> 98.5 %
@@ -200,7 +214,7 @@ TKOFF_TDRAG_ELEV,0
 TKOFF_THR_MAX,62           # rev3 FC: thrust >= rev2 65 % at all speeds
 TKOFF_ROTATE_SPD,14
 TKOFF_LVL_PITCH,8          # v5.17 rev3: VLM liftoff AoA=5.7 deg @ 14 m/s; 8 deg gives 36.8 mm prop clearance (vs 12.5 mm @ 10 deg old gear)
-TKOFF_GND_PITCH,6          # rev2 EF: static 4 deg + 2 deg (sim: nose load <= 19.5 %, lift-off 15.6 m/s after 22.7 m)
+TKOFF_GND_PITCH,6.5        # rev3.2 FP: tuned for CG y=0.0 mm (SM 8.22 %); 30.5 m liftoff, XW6 0/24 (10.0 deg), XW8 8/24
 TKOFF_ALT,30               # rev2 EF: below FENCE_ALT_MAX 41 - 2 x FENCE_MARGIN and RTL_ALTITUDE 31 (rev3)
 TKOFF_DIST,150             # rev2 EF: takeoff loiter point; 150 + WP_LOITER_RAD 50 = 200 m < FENCE_RADIUS 235
 TKOFF_LVL_ALT,5            # rev2 EF: wings held within LEVEL_ROLL_LIMIT below 5 m

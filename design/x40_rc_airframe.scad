@@ -1,3 +1,8 @@
+// X-40 v5.18 rev3.2 parametric airframe (CG dimple fix on top of rev3)
+//   FO. (rev3.2) CG dimples decoupled from legacy cg_y=-8.3 (which still drives thrust_tilt so existing
+//       printed nacelles remain 100% compatible) and moved to cg_dimple_y=-1.0, r=2.5 mm (SM 8.03%,
+//       strictly inside I3_L/I3_R clear of y=2.0 mm seam). Target flight CG: y=0.0 mm (SM 8.22%, +12.8 g
+//       nose ballast @ y=+420 mm). Only I3_L and I3_R change if reprinting.
 // ============================================================================
 // X-40 RC Airframe - v5.18 rev3 (counter-rotating APC 7x5E / 7x5EP props, 4S1P Molicel P50B; see FA..FJ)
 // rev3 is rev2 geometry unchanged (all print parts identical to x40_v5_18_rev2_print_parts.zip); only these notes change.
@@ -313,7 +318,7 @@ rudder_tube_bore = 3.8;   // v4.7: channel bore (0.3 mm radial clearance on the 
 main_spar_d = 8.2;  aft_spar_d = 6.2;
 main_spar_len = 460;  aft_spar_len = 1100;  aft_spar_z = 1;   // v4.6: aft spar extended 980 -> 1100 mm (x=+-550) across M/T wingtip seam x=500
 rudder_servo_y = -120; // v4.6: shifted 5 mm forward so rear magnet clears C3/C4 split at y=-142
-cg_dimple_x = 95;   cg_dimple_z = -27.2;  cg_dimple_r = 3.5;
+cg_dimple_x = 95;   cg_dimple_y = -1.0;  cg_dimple_z = -27.2;  cg_dimple_r = 2.5; // rev3.2 FO: SM 8.03% (clear of I2/I3 y=2.0 seam); balance at dimple or +1 mm fwd (y=0.0, SM 8.22%)
 
 
 /* [Hatch covers] */
@@ -724,7 +729,7 @@ module bays() {
     // carbon spars, CG dimples
     translate([0, 45, -2])   rotate([0,90,0]) cylinder(h = main_spar_len, d = main_spar_d, center = true, $fn = 24);
     translate([0, -195, aft_spar_z]) rotate([0,90,0]) cylinder(h = aft_spar_len, d = aft_spar_d, center = true, $fn = 24);
-    for (s = [-1,1]) translate([s*cg_dimple_x, cg_y, cg_dimple_z]) sphere(r = cg_dimple_r, $fn = 20);
+    for (s = [-1,1]) translate([s*cg_dimple_x, cg_dimple_y, cg_dimple_z]) sphere(r = cg_dimple_r, $fn = 20);
 }
 
 
