@@ -1,3 +1,37 @@
+# X-40 v5.20 ArduPlane baseline (SpeedyBee F405 Wing, Plane 4.7.x) - review of v5.19 (aerodynamics / flight control / mechanism / electrics)
+# v5.20 changes (each verified in x40_v5_20_verification.json; models in x40_v5_20_flight_dynamics_sim.zip):
+#   GA. MIXING_GAIN 0.5 (ArduPilot default, not set in v5.19) -> 1.0. AP elevon mixer: out = (elevator +- aileron) x MIXING_GAIN,
+#       clamped +-4500, so at 0.5 a pure pitch (or pure roll) command reaches only half of the servo travel in EVERY mode
+#       (MANUAL included). v5.19 needs -12.1 deg elevon to trim at 11 m/s (CG y 0.0) but 0.5 gives at most -12.5 deg:
+#       no pitch margin for flare / rotation / gusts (MANUAL full-back flare at 12 m/s: +0.0..0.7 deg pitch in 3 s;
+#       SIM v1.4.1 TAKEOFF in 6 m/s crosswind: 12/16 wing-tip strikes with 0.5, 0/16 with 1.0). Bench procedure (props off,
+#       MANUAL, MIXING_GAIN 1.0): full up-pitch stick -> set SERVO1_MAX/MIN and SERVO2_MAX/MIN so each elevon is exactly
+#       25 deg trailing-edge up; full down-pitch stick -> 20 deg down; sticks centred -> SERVOx_TRIM gives 0 deg; reverse with
+#       SERVOx_REVERSED until up-pitch raises both trailing edges and right roll raises the right one. Never set an endpoint
+#       beyond the elevon bevel (30 deg up / 20 deg down): with gain 1.0 combined pitch+roll is clamped at the same endpoints.
+#   GB. YAW2SRV_DAMP 0 -> 0.5 (KFF_RDDRMIX 0.5 kept, now explicit). Root cause of loss of control in FBWA / TAKEOFF / RTL /
+#       CRUISE in turbulence: the roll loop + rudder mix lowers the Dutch-roll damping to zeta 0.09-0.14 (open loop 0.16-0.20);
+#       Dryden moderate/severe turbulence (sigma_w 1.54 / 2.31 m/s): 10-13 of 22 runs departed with the v5.19 set,
+#       0 of 22 with the yaw damper (closed-loop Dutch roll zeta 0.76-1.0). Not active in MANUAL (pass-through).
+#   GC. RLL_RATE_FF 0.345 -> 0.15 (P 0.08, I 0.15, D 0, IMAX 0.666 kept). With MIXING_GAIN 1.0 the ideal roll FF is 0.12-0.16
+#       (identified roll-rate gain 5.4-13.5 deg/s per deg at 13.5-26 m/s); 0.345 overdrives roll 2.3-2.9x. Pitch rate defaults
+#       (FF 0.345, P 0.04, I 0.15) are within 7 % of the best robust set and stay (now explicit). Run AUTOTUNE (GE) on flight 2-3.
+#   GD. PTCH2SRV_RMAX_UP / _DN 0 (unlimited) -> 45 deg/s: full-back stick in FBWA at 34 m/s (THR_MAX level speed) 2.7 g
+#       instead of an unlimited pull; MANUAL is not limited (34 m/s full-back pull 10.2 g) - do not pull hard above 26 m/s.
+#   GE. RC8_OPTION 107 (Enable Autotuning, works in FBWA): CH8 2-position switch. AUTOTUNE_LEVEL 6 (default, explicit).
+#   GF. Radio script renamed x40st519.lua -> x40s20.lua: EdgeTX Function scripts must have a file name of 6 characters or
+#       less (without .lua); x40st519 (8) cannot be selected in Special Functions, so v5.19 had no radio stall alert.
+#   GG. (SCAD) Nose ballast y = +420 mm is not buildable (inside the VTX pocket / cooling intake path and under the airspeed
+#       mount); v5.20: 2 x 6.13 g lead slabs 2.3 x 14 x 16.8 mm on the nose-hatch floor at x +-6.6..8.9, y 432..446,
+#       z 25.05..41.85 (mesh-checked: >= 1.2 mm to cover_nose, 2.5 mm to camera_seat) -> AUW 1505.4 g, CG y +0.003 mm.
+#   GH. (assembly) Elevon linkage mechanical advantage >= 1.6 (servo-arm hole radius <= control-horn hole radius / 1.6,
+#       servo +-40 deg for elevon +-25 deg): VLM hinge-moment safety factor of the ES08MA II at 6 V, full deflection:
+#       2.19 at 26 m/s, 1.36 at 34 m/s (1:1 linkage: 1.37 / 0.98 = servo stall).
+#   GI. Operating limits from the v5.20 6-DoF study: MANUAL Dutch roll zeta 0.14-0.20 (MIL-F-8785C Level 2 below ~20 m/s):
+#       in moderate or stronger turbulence fly FBWA (yaw damper active). FBWA with the stick centred holds 0 deg pitch,
+#       i.e. ~4.4 deg below the 16 m/s cruise attitude: hold slight back stick or use CRUISE for level cruise.
+#
+# ---- v5.19 header (unchanged items) ----
 # X-40 v5.19 ArduPlane baseline (SpeedyBee F405 Wing, Plane 4.7.x) (promoted from v5.18 rev3.2)
 # v5.19 CG & stability convergence fixes (building on v5.18 rev3) (verified in 6-DoF SIM v1.4.1 & 2000-trial Monte Carlo):
 #   FO. CG target shifted forward to y = 0.0 mm (SM = 8.22 %, safe operating band -3.6..+2.0 mm / SM 7.5-8.6 %):
@@ -52,7 +86,7 @@
 #       needs 90.7 %). Motor 23.8 A / 335 W (X2212 KV1400: 28 A 15 s, 365 W), battery 44.3 A. Re-enter RC3_MAX after
 #       every radio calibration and check SERVO3/4 = 1910 us at full stick in MANUAL (bench, props off).
 #   FF. Overspeed: FBWA at THR_MAX reaches 34.0 m/s (rev2 30.8), MANUAL full stick 35.5 m/s; ArduPlane limits airspeed
-#       only in auto-throttle modes. Radio script x40st519.lua (FAST >= 24 m/s tone, OVERSPEED >= 26 m/s haptic,
+#       only in auto-throttle modes. Radio script x40s20.lua (FAST >= 24 m/s tone, OVERSPEED >= 26 m/s haptic,
 #       ASPD_FAULT pitot-blocked alert) and Pi logger rev3.1 (FC-log annotation). Hold <= 26 m/s (AIRSPEED_MAX);
 #       use CRUISE (FLTMODE5) for cruise.
 #   FG. Vertical fence: best steady climb at the MANUAL limit is 16.5 m/s (rev2 at 100 %: 14.8 m/s; the v5.18 DD case
@@ -92,7 +126,7 @@
 #       (FENCE_OPTIONS bit 2); the RTL action happens at the fence line itself. FENCE_MARGIN_XY range is 0..50 m (60 was
 #       out of range). The v5.17 turn-back simulation (up to 62.2 m past the trigger point at 16 m/s + 5 m/s tailwind)
 #       therefore applies beyond the fence line: FENCE_RADIUS 300 -> 235 (300 m VLOS ring - 65 m), and every inclusion
-#       polygon must be drawn >= 65 m inside the legal boundary (x40_ground_telemetry_v5_19.py --legal checks it).
+#       polygon must be drawn >= 65 m inside the legal boundary (x40_ground_telemetry_v5_20.py --legal checks it).
 #       FENCE_MARGIN_XY 60 -> 40 (early warning only).
 #   DD. Vertical fence: the propulsion model gives 12.3 m/s climb at THR_MAX 90 % (MANUAL, full pack) and 8.9 m/s in an
 #       FBWA zoom from 26 m/s; simulated overshoot after the altitude breach is up to 12.4 m. With 1.5 m baro error,
@@ -106,13 +140,13 @@
 #       ~20 %), BATT_CRT_VOLT 13.2 (3.30 V/cell ~9 %), BATT_ARM_VOLT 15.2 (3.80 V/cell ~60 %), BATT_CAPACITY 4200 -> 4000
 #       (usable at 10-30 A), so BATT_LOW_MAH 1050 / BATT_CRT_MAH 420 fire at ~26 % / ~10 % real charge.
 #   DG. Pi Zero 2 W STATUSTEXT is written to the FC dataflash log only (GCS_MAVLINK::handle_statustext); it is not shown
-#       on the DJI OSD. Pilot stall alert = radio script x40st519.lua (haptic + tones). OSD shows ASPEED / ASPD1.
+#       on the DJI OSD. Pilot stall alert = radio script x40s20.lua (haptic + tones). OSD shows ASPEED / ASPD1.
 #
 # ---- serial ports (ArduPilot default UART order for SpeedyBeeF405WING) ----
 SERIAL1_PROTOCOL,23        # UART1: ELRS / CRSF receiver
 SERIAL2_PROTOCOL,16        # ESC telemetry (UART2 as normal UART: BRD_ALT_CONFIG 1; set -1 if no TLM wire)
 SERIAL3_PROTOCOL,5         # UART3: GPS (Foxeer M10Q-250 or Matek M10Q-5883; compass on I2C)
-SERIAL4_PROTOCOL,2         # UART4: MAVLink2 to Raspberry Pi Zero 2 W (x40_pi_stall_logger_v5_19.py: FC-log + crash log)
+SERIAL4_PROTOCOL,2         # UART4: MAVLink2 to Raspberry Pi Zero 2 W (x40_pi_stall_logger_v5_20.py: FC-log + crash log)
 SERIAL4_BAUD,921
 SERIAL5_PROTOCOL,42        # UART5 (DJI connector): DisplayPort OSD to DJI O4 Air Unit Pro (12V BEC on F405 Wing / VBAT on Wing Mini)
 SERIAL5_BAUD,115           # DisplayPort 115.2 kbaud
@@ -132,6 +166,30 @@ SERVO6_FUNCTION,26         # S6 GroundSteering: steerable nose gear (EMAX ES08MA
 SERVO6_MIN,1300
 SERVO6_TRIM,1500
 SERVO6_MAX,1700
+# ---- v5.20 flight-control block (GA..GE) ----
+MIXING_GAIN,1.0            # v5.20 GA: full elevon throw for pure pitch / roll (bench procedure in the header)
+MIXING_OFFSET,0            # v5.20 GA: explicit default (no differential)
+RLL2SRV_TCONST,0.5         # explicit default
+RLL_RATE_FF,0.15           # v5.20 GC: identified ideal 0.12-0.16 with MIXING_GAIN 1.0 (default 0.345)
+RLL_RATE_P,0.08            # v5.20 GC: default kept
+RLL_RATE_I,0.15            # v5.20 GC: default kept
+RLL_RATE_D,0               # v5.20 GC: default kept
+RLL_RATE_IMAX,0.666        # v5.20 GC: default kept
+PTCH2SRV_TCONST,0.5        # explicit default
+PTCH_RATE_FF,0.345         # v5.20 GC: default kept (ideal 0.37 with MIXING_GAIN 1.0)
+PTCH_RATE_P,0.04           # v5.20 GC: default kept
+PTCH_RATE_I,0.15           # v5.20 GC: default kept
+PTCH_RATE_D,0              # v5.20 GC: default kept
+PTCH_RATE_IMAX,0.666       # v5.20 GC: default kept
+PTCH2SRV_RMAX_UP,45        # v5.20 GD: FBWA/auto pull-up rate limit (34 m/s: 2.7 g)
+PTCH2SRV_RMAX_DN,45        # v5.20 GD: symmetric push-over limit
+YAW2SRV_DAMP,0.5           # v5.20 GB: yaw damper (Dutch roll zeta 0.09-0.14 -> 0.76-1.0 closed loop)
+YAW2SRV_RLL,1.0            # explicit default (turn coordination term of the damper)
+YAW2SRV_SLIP,0             # explicit default
+YAW2SRV_INT,0              # explicit default
+KFF_RDDRMIX,0.5            # v5.20 GB: explicit (best of 0 / 0.15 / 0.3 / 0.5 in the sideslip study)
+RC8_OPTION,107             # v5.20 GE: AutoTune enable switch (use in FBWA, sharp roll / pitch inputs, 2-4 min)
+AUTOTUNE_LEVEL,6           # v5.20 GE: explicit default
 RUDD_DT_GAIN,8             # rev3.1 FK: caps MANUAL+full-rudder motor at 95.0 % (vs 98.5 % @ 15) and reduces OEI rudder saturation
 GROUND_STEER_ALT,5
 STEER2SRV_P,4

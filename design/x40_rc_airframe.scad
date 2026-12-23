@@ -1,3 +1,22 @@
+// X-40 v5.20 parametric airframe (review of v5.19: aerodynamics / flight control / mechanism / electrics)
+//   v5.20 changes printed geometry: NONE. Print set = x40_v5_20_print_parts.zip (v5.18 rev2 parts + v5.19 I3_L / I3_R
+//   with the y = -1.0 mm CG dimple, rendered from this file). Changes are build / assembly / parameter items:
+//   GG. Nose ballast: v5.19 "+12.8 g at y = +420 mm" is not buildable - y 411..448 is the O4 Pro VTX pocket with the PETG
+//       heat-shield rails (the 24 mm centre gap is the cooling path from the y 415..419 rear-bottom intake) and the
+//       airspeed_mount covers x +-13.5, y 411..424 on the nose-hatch floor. v5.20: two lead slabs (part = "nose_ballast_L/R",
+//       reference only, not printed) 2.3 x 14.0 x 16.8 mm, 6.13 g each (lead 11.34 g/cm3; tungsten putty: same mass, any
+//       shape inside the same box), epoxy-bonded on the C1 nose-hatch floor at x +-6.6..8.9, y 432..446, z 25.05..41.85,
+//       beside the coax / pitot riser opening (x +-6.5, y 437.5..459). Mesh check (C1, cover_nose, camera_seat,
+//       airspeed_mount/tray, vtx tray): no intersection, >= 1.21 mm to cover_nose, 2.5 mm to camera_seat.
+//       Result (rev3 mass model + 12.27 g): AUW 1505.4 g, CG [0.000, +0.003, 11.85] mm (target y 0.0, SM 9.0 % with the
+//       CFD neutral point -47.6 mm; v5.19 quoted 8.22 % from the wing-only VLM point -43.4 mm).
+//   GH. Elevon linkage: mechanical advantage >= 1.6 (servo-arm hole radius <= control-horn hole radius / 1.6; e.g. 10 mm
+//       arm hole with a 16 mm horn hole), servo travel +-40 deg for elevon 25 deg up / 20 deg down. With ArduPlane
+//       MIXING_GAIN 1.0 (v5.20 GA) full elevon throw is now reachable at speed: VLM hinge moment Ch = 0.060 - 0.0128 d
+//       - 0.0036 a (per deg, ref q c_e^2 s_e, c_e 65 mm, s_e 251 mm); ES08MA II at 6.0 V (2.0 kg cm) safety factor at
+//       full deflection 2.19 @ 26 m/s and 1.36 @ 34 m/s with 1.6:1 (1:1 linkage: 1.37 / 0.98 = servo stall).
+//   GA..GF, GI: ArduPlane parameters / radio script, see x40_v5_20_arduplane_baseline.param.
+// ============================================================================
 // X-40 v5.19 parametric airframe (CG dimple fix on top of rev3)
 //   FO. (v5.19) CG dimples decoupled from legacy cg_y=-8.3 (which still drives thrust_tilt so existing
 //       printed nacelles remain 100% compatible) and moved to cg_dimple_y=-1.0, r=2.5 mm (SM 8.03%,
@@ -245,7 +264,7 @@ elevon_hinge_y = -295;   // 65 mm elevon chord
 elevon_x_in    = 341;
 elevon_x_out   = 592;
 elevon_gap     = 1.5;
-elevon_up_max  = 30;     // bevel sized for this swing (set TX/INAV up travel 25 deg)
+elevon_up_max  = 30;     // bevel sized for this swing; v5.20 GA: ArduPlane SERVO1/2 endpoints = 25 deg up / 20 deg down (MIXING_GAIN 1.0)
 elevon_dn_max  = 20;
 bevel_margin   = 3;      // deg
 
@@ -318,6 +337,8 @@ rudder_tube_bore = 3.8;   // v4.7: channel bore (0.3 mm radial clearance on the 
 main_spar_d = 8.2;  aft_spar_d = 6.2;
 main_spar_len = 460;  aft_spar_len = 1100;  aft_spar_z = 1;   // v4.6: aft spar extended 980 -> 1100 mm (x=+-550) across M/T wingtip seam x=500
 rudder_servo_y = -120; // v4.6: shifted 5 mm forward so rear magnet clears C3/C4 split at y=-142
+nose_ballast_w = 2.3; nose_ballast_l = 14.0; nose_ballast_h = 16.8;   // v5.20 GG: lead slab (6.13 g each), reference only
+nose_ballast_xc = 7.75; nose_ballast_yc = 439.0; nose_ballast_z0 = 25.05;  // v5.20 GG: on the C1 nose-hatch floor beside the riser
 cg_dimple_x = 95;   cg_dimple_y = -1.0;  cg_dimple_z = -27.2;  cg_dimple_r = 2.5; // v5.19 FO: SM 8.03% (clear of I2/I3 y=2.0 seam); balance at dimple or +1 mm fwd (y=0.0, SM 8.22%)
 
 
@@ -784,6 +805,13 @@ module fin_skin_region(s) {   // fin material standing outside the wing, excludi
 }
 
 
+// v5.20 GG: nose ballast reference body (lead / tungsten putty, NOT printed; for fit checks and the mass model)
+module nose_ballast(sx) {
+    translate([sx*nose_ballast_xc - nose_ballast_w/2, nose_ballast_yc - nose_ballast_l/2, nose_ballast_z0])
+        cube([nose_ballast_w, nose_ballast_l, nose_ballast_h]);
+}
+
+
 // ---------------------------------------------------------------------------
 module vtx_heat_shield_tray() {
     // v5.2: PETG heat-shield side rails (print 2): the module stands 1.75 mm off the LW-PLA pocket floor,
@@ -971,6 +999,8 @@ else if (part == "cover_rx")             cover("rx");
 else if (part == "cover_rx_L")           cover("rx_L");   // v5.18 rev2 EA
 else if (part == "fin_L")    intersection() { full_airframe_v5_15(); fin_skin_region(-1); }
 else if (part == "M2_L")     intersection() { body_core(); translate([-500, -700, -300]) cube([210, 520, 600]); }
+else if (part == "nose_ballast_R") nose_ballast(1);    // v5.20 GG reference (not printed)
+else if (part == "nose_ballast_L") nose_ballast(-1);   // v5.20 GG reference (not printed)
 else if (part == "vtx_heat_shield_tray") vtx_heat_shield_tray();
 else if (part == "airspeed_mount")       airspeed_mount();
 else if (part == "airspeed_tray")        airspeed_tray();
