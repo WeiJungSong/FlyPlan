@@ -1,0 +1,32 @@
+# X-40 v5.22 candidate parameter CHANGES on top of x40_v5_21_arduplane_baseline.param (not a complete parameter file)
+# Flown in simulation only: ArduPlane 4.7.3 SITL + X-40 flight model, 258 scenarios. No real flight.
+# The number after # is the target in the document "X40 v5.22 改版目標". Targets 01, 02, 06, 12-15, 17, 18, 25 need hardware or procedures.
+ARSPD_WIND_MAX,15        # 07  was 10: air/ground speed difference that marks the airspeed sensor as failed
+ARSPD_WIND_WARN,12       # 07  was 7: warning below the disable limit
+AHRS_WIND_MAX,20         # 07  was 10: airspeed clamp around ground speed
+ARSPD_WIND_GATE,8        # 07  was 5: EKF consistency gate; 5 disabled a good sensor right after take-off in wind
+TECS_PITCH_MIN,-8        # 04  was 0: limits the dive when the airspeed reading drops to zero
+FS_LONG_ACTN,5           # 05  was 1: long radio loss -> AUTOLAND
+BATT_FS_CRT_ACT,7        # 05  was 1: critical battery -> AUTOLAND, else RTL
+BATT_FS_LOW_ACT,7        # 05  was 1: low battery -> AUTOLAND, else RTL
+AUTOLAND_WP_ALT,16       # 05  was 55: final approach starts at 16 m
+AUTOLAND_WP_DIST,160     # 05  was 400: final approach starts 160 m before home (stays inside the 235 m fence)
+LAND_FLARE_ALT,3         # 05  was 3: flare height
+LAND_FLARE_SEC,2         # 05  was 2: flare time
+LAND_PITCH_DEG,4         # 05  was 0: minimum pitch in the flare: main wheels first
+TECS_LAND_ARSPD,15       # 05  was -1: approach speed
+TECS_LAND_SINK,0.5       # 05  was 0.25: sink rate in the flare
+LAND_DISARMDELAY,5       # 05  was 20: disarm 5 s after touch-down
+TKOFF_DIST,110           # 09  was 150: loiter centre 110 m ahead: farthest point below 185 m
+TKOFF_OPTIONS,1          # 19  was 0: TECS controls take-off throttle between TKOFF_THR_MIN and TKOFF_THR_MAX
+TKOFF_THR_MIN,40         # 19  was 0: used with TKOFF_OPTIONS bit 0
+ARSPD_AUTOCAL,0          # 08  was 1: ratio drifted between 1.56 and 1.83 in one flight; calibrate with a water column first
+TKOFF_THR_DELAY,20       # 03  was 2: 2.0 s between arming in TAKEOFF and throttle
+FENCE_MARGIN_XY,50       # 09, 25  was 95: no fence message spam during take-off. Product standard GF-02: keep the fence itself 140 m or more inside every legal boundary (simulated overshoot up to 120 m past the fence in an 8 m/s tailwind)
+RC9_OPTION,90            # 10  was 0: EKF source set switch (3-position switch on channel 9: LOW = normal, MIDDLE = GPS height; set the radio before loading this, an unassigned channel sits in the middle)
+EK3_SRC2_POSXY,3         # 10  was 0: second EKF source set: GPS position, velocity and height, compass yaw
+EK3_SRC2_VELXY,3         # 10  was 0: second EKF source set: GPS position, velocity and height, compass yaw
+EK3_SRC2_VELZ,3          # 10  was 0: second EKF source set: GPS position, velocity and height, compass yaw
+EK3_SRC2_POSZ,3          # 10  was 1: second EKF source set: GPS position, velocity and height, compass yaw
+EK3_SRC2_YAW,1           # 10  was 0: second EKF source set: GPS position, velocity and height, compass yaw
+STICK_MIXING,0           # 16  was 1: sticks no longer act in RTL / AUTOLAND
