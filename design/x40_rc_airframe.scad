@@ -6,12 +6,18 @@
 //   JA. Elevon split at x = 460 mm: inner panel 341..460, outer panel 460..592 mm, one ES08MA II each (S1 / S2 inner L / R, S7 / S8 outer L / R).
 //       Do not buy the "HV" version of the servo: at 6 V it has only 1.4 kg cm.
 //   JB. Servo bay 12.4 mm clear height for the 11.5 mm wide servo. In v5.21 the bay left 10.0 mm: the servo did not fit under the cover.
-//       Outer servo 62 mm outboard of the inner one, lead through a 7 mm channel into the inner bay; extension about 350 mm per side.
-//   JC. Linkage 2.25 : 1: servo arm 8 mm, printed control horn (PA6-CF) 18 mm below the hinge axis, 1.5 mm steel rod 63.9 mm hole to hole,
-//       Z-bend or ball link, 2.2 mm inboard of the horn plane. Servo arm at right angles to the rod at 5 deg elevon up.
-//       rod_guide (PA6-CF, bonded to the lower skin at y = -266) and two 2 mm wheel collars on the rod: travel stops 25.5 deg up / 13.4 deg down.
+//       Outer servo 62 mm outboard of the inner one, lead through a 7 mm channel into the inner bay; servo leads need extensions: outer 410 mm, inner 350 mm at least (45 cm fits all four).
+//   JC. Linkage 2.25 : 1: servo arm 8 mm, printed control horn (PA6-CF) 18 mm below the hinge axis, 1.5 mm music wire 63.9 mm hole to hole,
+//       2.8 mm inboard of the horn plane. Servo arm at right angles to the rod at 5 deg elevon up.
+//       Update 2026-12-23 (linkage study, "X40 v5.22 升降副翼連桿選型"): both holes 1.5 mm, drilled to fit the wire; bend the wire AFTER it is through the servo
+//       arm (Z) and hold the L-bend at the horn with a collar. No ball links: they do not fit in the servo bay. A Z-bend pushed through a finished hole needs
+//       2 .. 2.4 mm and leaves 3.5 .. 4.8 mm play at the trailing edge.
+//       rod_guide (PA6-CF) moved from y = -266 to -271: at -266 the servo-side collar hit the lower skin at 3 deg down. Three collars per rod, bore 1.5 mm,
+//       OD 5.2 mm and width 4.8 mm at most: two are the travel stops 25.5 deg up / 13.4 deg down, one holds the rod in the horn.
+//       Servo arm centre at least 3.5 mm above the servo case, servo moved inboard until rod and fuselage axis are parallel (up to 3.9 mm free).
+//       Print again if already printed: elevon_horn_in / _out, rod_guide_in / _out, cover_elevon_servo_R, cover_elevon_servo2_R (arm slot 1 mm wider outboard).
 //       Acceptance: 100 g on the trailing edge of a panel moves it 1.4 mm at most (3 N m/rad); free play 0.3 mm at most.
-//   JD. motor_mount (PA6-CF or PETG-CF): spigot 22 mm OD bonded 24 mm deep into the nacelle (epoxy, Tg 60 C or more), 3 mm flange, 7 mm stand-offs,
+//   JD. motor_mount (PA6-CF only; the screws end in the flange at up to 65 C, 56 C after landing, PETG-CF is too close to its limit): spigot 22 mm OD bonded 24 mm deep into the nacelle (epoxy, Tg 60 C or more), 3 mm flange, 7 mm stand-offs,
 //       4 x M3 heat-set inserts in the flange. Ti-6Al-4V screws M3 x 16 (steel conducts 7 times more heat into the bond). No insert in LW-PLA any more.
 //       Prop plane stays at y = -445 with a 36 mm motor + adapter stack (fixed APC 7x5E); measure yours and change motor_standoff if it differs.
 //   JE. Main legs 3.5 mm music wire with a coil of 2.5 turns, mean diameter 22 mm, just outside the clamp exit (coil axis fore-aft, load closes the coil).
@@ -21,7 +27,7 @@
 //       CFD: flow stays attached at the leading edge, CL at 16 deg 0.59 -> 0.67. Reversed flow on the outer wing at 13 deg 76 -> 61 % (target 30 % not reached).
 //   JI. Antenna, coax and Bowden grooves moved with the new wing surface. Nose ballast slabs 2.5 x 20.5 x 19.5 mm, 2 x 11.3 g at most.
 //   Print: white LW-PLA (or LW-ASA for I4_R, which holds the hot motor mount), single wall 0.032 g/cm2, infill 1.5 % (v5.21: 2 %).
-//   Mass model: printed parts 777 g, all-up 1784 g with 19.7 g nose ballast, CG y = -2.0 mm (allowed -5 .. +5). Limit 1850 g.
+//   Mass model: printed parts 777 g, all-up 1790 g with 21.9 g nose ballast, CG y = -2.0 mm (allowed -5 .. +5). Limit 1850 g.
 // ============================================================================
 // X-40 v5.21 parametric airframe (review of v5.20: aerodynamics / mechanism / motors / electrics / flight control)
 //   v5.21 changes printed geometry: NONE. Print set = x40_v5_20_print_parts.zip (41 STL). Changed: the landing-gear wire /
@@ -623,7 +629,7 @@ module cover(name) {
                     for (dy = [-24, -19, 19, 24]) translate([h[0], h[1] + dy, 0]) cube([18, 2.5, 600], center = true);
                 // elevon servo horn slot (servo shaft outboard)
                 if (name == "elevon_servo_R" || name == "elevon_servo_L" || name == "elevon_servo2_R" || name == "elevon_servo2_L")
-                    { translate([h[0] + sign(h[0])*13, eservo_shaft_y, 0]) cube([4, 20, 600], center = true); rod_slots(); }   // v5.22 JC: rod
+                    { translate([h[0] + sign(h[0])*13.5, eservo_shaft_y, 0]) cube([5, 20, 600], center = true); rod_slots(); }   // v5.22 JC: rod; 2026-12-23 slot 11..16 mm (was 11..15) for the bent wire end
             }
             if (name == "nose") nose_tray_stop();   // v5.9 AN
         }
@@ -636,8 +642,8 @@ module motor_mount_holes(s) {   // v5.22 JD: one bore for the spigot (no inserts
     motor_frame(s) translate([0, 0, -1]) cylinder(h = motor_mount_l + 1.5, d = motor_mount_od + 0.3, $fn = 48);
 }
 module motor_mount() {
-    // v5.22 JD: print 2x in PA6-CF (or PC / ASA; HDT >= 100 C), flange down, 100 % infill. Bond the spigot with 30 min epoxy.
-    //           Motor screws M3 x 16 stainless go through the stand-offs into M3 x 4 heat-set inserts from the FORWARD side of the flange:
+    // v5.22 JD: print 2x in PA6-CF (HDT >= 100 C), flange down, 100 % infill. Bond the spigot with 30 min epoxy.
+    //           Motor screws M3 x 16 Ti-6Al-4V (not stainless, not steel: they heat the bond) go through the stand-offs into M3 x 4 heat-set inserts from the FORWARD side of the flange:
     //           pull-out loads the insert against the flange. Motor base at y = -409, prop plane at y = -445 with the 36 mm fixed-prop stack.
     difference() {
         union() {
@@ -842,26 +848,26 @@ module elevon_cuts() {
     }
 }
 module elevon_panel_region(s, x0, x1) { translate([s > 0 ? x0 : -x1, -700, -30]) cube([x1 - x0, 700 + elevon_hinge_y, 80]); }   // v5.22 JA
-// v5.22 JC: control horns (print 2 + 2, PA6-CF or PETG-CF, flat on the plate). Horn hole 18 mm below the hinge axis, servo-arm hole 8 mm = 2.25 : 1 (v5.21 1.6 : 1): a servo that runs to any angle cannot move a panel more than 26 deg from the linkage neutral
-horn_t = 2.4; horn_arm = 18; horn_hole_d = 2.0;
+// v5.22 JC: control horns (print 2 + 2, PA6-CF, flat on the plate; left side mirrored). Horn hole 18 mm below the hinge axis, servo-arm hole 8 mm = 2.25 : 1 (v5.21 1.6 : 1): a servo that runs to any angle cannot move a panel more than 26 deg from the linkage neutral
+horn_t = 2.4; horn_arm = 18; horn_hole_d = 1.2;   // 2026-12-23: 2.0 -> 1.2, then drill through by hand with a 1.5 mm drill (fit for the 1.5 mm wire)
 function horn_x(k) = (k == 0 ? eservo_x : eservo2_x) + 13;
 module horn_plate(k, grow = 0) {   // plate in the y-z plane at x = horn_x(k); the tab goes 7 mm into the elevon
     x = horn_x(k); zh = hinge_zc(x); y0 = elevon_hinge_y;
     translate([x - (horn_t + grow)/2, 0, 0]) rotate([90, 0, 90]) linear_extrude(height = horn_t + grow) offset(delta = grow/2)
         polygon([[y0 - 5.5, surf_z(x, y0 - 5.5, -1) + 7], [y0 - 21, surf_z(x, y0 - 21, -1) + 5], [y0 - 21, surf_z(x, y0 - 21, -1) - 0.6], [y0 - 3.4, zh - horn_arm - 3.4], [y0 + 1.5, zh - horn_arm - 3.4], [y0 + 3.4, zh - horn_arm - 1.0], [y0 + 3.0, zh - horn_arm + 2.6], [y0 - 5.5, surf_z(x, y0 - 5.5, -1) - 0.6]]);
 }
-// v5.22 JC: travel stop for a servo that runs away. A slotted PA6-CF guide is bonded to the lower skin; two 2 mm wheel collars (set screw + thread
+// v5.22 JC: travel stop for a servo that runs away. A slotted PA6-CF guide is bonded to the lower skin; two wheel collars with 1.5 mm bore (set screw + thread
 // locker) on the push rod, one on each side of the guide, are set on the bench so that the panel stops 1 .. 1.5 deg after each endpoint
 // (24 deg up / 12 deg down -> stops at about 25.5 / 13.4 deg).
 // Without stops the panel can reach 31 deg up or 21 deg down; the other three panels cannot land the aircraft then (simulation on ArduPlane 4.7.3).
-guide_y = -266; guide_t = 3; guide_w = 14;
-module rod_guide(k) { x = horn_x(k) - 2.2; zs = surf_z(x, guide_y, -1);
+guide_y = -271; guide_t = 3; guide_w = 14; rod_in = 2.8;   // 2026-12-23: y -266 -> -271, rod 2.2 -> 2.8 mm inboard of the horn plane (bend radius 0.8 mm)
+module rod_guide(k) { x = horn_x(k) - rod_in; zs = surf_z(x, guide_y, -1);
     difference() {
         union() {
             translate([x - guide_w/2, guide_y - guide_t/2, zs - 9.5]) cube([guide_w, guide_t, 11]);
             intersection() { translate([x - 12, guide_y - 12, -40]) cube([24, 24, 80]); translate([0, 0, -1.4]) main_body(); } }
         main_body();
-        rod_slot(k, 2.6);
+        translate([2.2 - rod_in, 0, 0]) rod_slot(k, 2.6);
         for (e = [-1, 1]) translate([x - 3.6, guide_y + (e > 0 ? guide_t/2 : -20), -30]) cube([7.2, 20 - (e > 0 ? guide_t/2 : guide_t/2), 60]); } }   // room for the collars
 module elevon_horn(k) {
     x = horn_x(k); zh = hinge_zc(x);
@@ -871,13 +877,13 @@ module elevon_horn(k) {
         translate([x - 10, elevon_hinge_y, zh - horn_arm]) rotate([0, 90, 0]) cylinder(h = 20, d = horn_hole_d, $fn = 20);
     }
 }
-// v5.22 JC: push rod (1.5 mm steel, Z-bend, hole to hole 63.9 mm) runs 2.2 mm inboard of the horn plane; envelope for -24 .. +15 deg with 1 mm clearance
+// v5.22 JC: push rod (1.5 mm music wire, hole to hole 63.9 mm) runs 2.8 mm inboard of the horn plane (slots below are centred at 2.2 mm, checked for 2.8); envelope for -24 .. +15 deg with 1 mm clearance
 rod_env = [[-25.5, -51.5], [-15, -22.8], [-5, 0], [7, 27.4], [15, 48.5]];   // [elevon deg, servo arm deg]
 module rod_slot(k, dr = 3.5) { x = horn_x(k) - 2.2; zh = hinge_zc(x); zs = 6.55;
     for (e = rod_env) hull() {
         translate([x, elevon_hinge_y + horn_arm*sin(e[0]), zh - horn_arm*cos(e[0])]) sphere(d = dr, $fn = 12);
         translate([x, eservo_shaft_y + 8*sin(e[1]), zs - 8*cos(e[1])]) sphere(d = dr, $fn = 12); } }
-module collar_pocket(k) { x = horn_x(k) - 2.2; translate([x - 3.6, -283, -30]) cube([7.2, 31.5, 30 + 2.0]); }   // wheel collars, 5 mm diameter
+module collar_pocket(k) { x = horn_x(k) - 2.2; translate([x - 3.6, -283, -30]) cube([7.2, 31.5, 30 + 2.0]); }   // wheel collars, 5.2 mm diameter at most
 module rod_slots() { for (s = [-1, 1], k = [0, 1]) mirror([s < 0 ? 1 : 0, 0, 0]) { rod_slot(k); collar_pocket(k); } }
 module horn_slots() { for (s = [-1, 1], k = [0, 1]) mirror([s < 0 ? 1 : 0, 0, 0]) horn_plate(k, 0.25); }
 module elevon_region(s) {

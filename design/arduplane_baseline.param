@@ -5,7 +5,7 @@
 #       Linkage 2.25 : 1 (servo arm 8 mm, control horn 18 mm). Travel per panel 24 deg up / 12 deg down, neutral 3 deg up.
 #       BENCH (props off): 1. SERVOn_TRIM: sticks centred in FBWA, wings level -> trailing edge 3 deg UP, inner and outer panel in line.
 #         2. MANUAL (CH10), full back stick -> set SERVOn_MIN/MAX so that each panel shows 24 deg up. Full forward -> 12 deg down.
-#         3. Set the two wheel collars on each push rod so that the panel stops at 25.5 deg up and 13.4 deg down (about 0.5 mm of rod travel
+#         3. Push rod: 1.5 mm music wire, holes 1.5 mm at both ends, horn and rod guide "v2" (2026-12-23). Set the two collars on each rod so that the panel stops at 25.5 deg up and 13.4 deg down (about 0.5 mm of rod travel
 #            after each endpoint). They are the mechanical stops for a servo that runs away; without them the aircraft cannot be landed then.
 #         4. SERVOn_REVERSED until back stick raises all four trailing edges and right stick raises the two right ones.
 #         5. Stiffness and play: servo powered, 100 g hung on the trailing edge of a panel: 1.4 mm at most; free play 0.3 mm at most.
@@ -15,10 +15,13 @@
 #       In the first 3 s of a radio loss the aircraft holds height with level wings (FS_SHORT_ACTN 4). Below 10 m it climbs straight ahead before it turns (AUTOLAND_CLIMB 10).
 #       Update 2026-12-23 (AUTOLAND_WP_ALT 24, TECS_APPR_SMAX 3): needs 130 m clear ahead of that point, 100 m behind it and 40 m to each side; behind it nothing
 #       higher than 6 m at 60 m or 12 m at 100 m. Wind up to 5 m/s, no tailwind: with 2.5 m/s tailwind it rolls to 170 m. Without a stored take-off direction it falls back to RTL.
-#   JF. Default mode FBWA. CH12: low FBWA, middle TAKEOFF, high CRUISE. CH10 high = MANUAL. CH6 = RTL. CH11 = AUTOLAND. CH9 middle = GPS height.
+#   JF. Default mode FBWA. CH12: low FBWA, middle TAKEOFF, high CRUISE. CH10 high = MANUAL. CH6 = RTL (SC middle for 0.6 s, stays on in SC down). CH11 = AUTOLAND (0.5 s after SC down). CH9 middle = GPS height.
 #       CH5 (arm) and CH7 (fence) come from logic on the radio, see "x40_v5_22_radio_setup": arming only in FBWA; fence off below 8 m with less than 25 % throttle, on the landing switch, and while the GPS alert is on.
-#   JH. Fence 180 m (v5.21: 235): at 24 m/s with 8 m/s wind the aircraft goes 98 .. 108 m past it, so it stays inside the 300 m visual ring.
-#       Keep the flight-controller fence 140 m inside any legal boundary.
+#       Update 2026-12-23: with the first radio setup SC middle -> down fell back to FBWA after 0.3 s (CH6 going low resets the mode); see L12 .. L14 in the radio setup.
+#   JH. Fence 180 m (v5.21: 235). Update 2026-12-23: FENCE_ACTION 0, the fence only warns; nothing turns the aircraft back except the pilot.
+#       The radio script x40s23.lua says "fence, turn back" at 150 m, earlier when the aircraft is fast. Turning back within 3 s of the voice, 55 % throttle,
+#       surface wind up to 5 m/s: 286 m at most (300 m visual ring). 5 s: 336 m. 70 % throttle: 315 / 373 m. Keep the fence 140 m inside any legal boundary.
+#       The height fence (41 m) also only warns ("too high, descend" from 36 m). To get the automatic return back set FENCE_ACTION 1.
 #   Speed limit: AIRSPEED_MAX 26 (automatic modes). 30 m/s is the never-exceed speed until the linkage check in JA 5 is passed and logged.
 #
 # ---- v5.21 header (where it differs from the items above, v5.22 applies) ----
@@ -299,7 +302,7 @@ RC_OVERRIDE_TIME,0
 RC3_MIN,988                # rev3 FE: ELRS / CRSF throttle low (EdgeTX -100 %)
 RC3_MAX,2113               # rev3 FE: full stick 2012 us -> (2012-988)/(2113-988) = 91 % in MANUAL; re-enter after RC calibration
 RC5_OPTION,153             # arm / disarm switch
-RC6_OPTION,4               # RTL switch
+RC6_OPTION,4               # RTL switch; must stay high while CH11 is high (radio logic L13)
 RC7_OPTION,11              # v5.17 CQ: Fence Enable/Disable override switch (safety escape hatch for FENCE_OPTIONS bit 0)
 RC11_OPTION,183            # v5.22 JF: AUTOLAND switch (MAVLink overrides stay blocked by RC_OPTIONS bit 1) (v5.21: 46)
 FLTMODE_CH,12              # ELRS hybrid switch channel
@@ -330,7 +333,7 @@ LEVEL_ROLL_LIMIT,5         # rev2 EF: explicit (ArduPlane default)
 # ---- geofence (GF-02..GF-06, simulation-verified in v5.17 for Plane 4.7) ----
 FENCE_ENABLE,1
 FENCE_TYPE,7               # max altitude + circle + inclusion/exclusion polygons
-FENCE_ACTION,1             # RTL
+FENCE_ACTION,0             # v5.22 update 2026-12-23: 1 (RTL) -> 0 (report only): the mode changes only when the pilot changes it. x40s23.lua on the radio says "fence, turn back"
 FENCE_ALT_MAX,41           # rev3 FG: worst overshoot 16.5 m (MANUAL-limit climb 16.5 m/s) + 1.5 m baro -> 59.0 m < 60 m
 FENCE_ALT_MAX_TP,1         # v5.17 CQ: explicit Above Home reference frame
 FENCE_MARGIN,5             # vertical margin warning at 36 m (2*5 < 41 pre-arm rule)

@@ -117,30 +117,30 @@ component,rev2 EA: ballast-bay hatch magnet pairs x4,1.76,,-356.0,-239.0,12.0
 component,rev2 EB: lateral ballast (steel/lead adhesive weight),8.3,,-361.0,-239.0,7.0
 component,elevon servo ES08MA II inner L,12.0,,-410.0,-228.0,3.7
 component,elevon servo ES08MA II outer L,12.0,,-472.0,-228.0,3.7
-component,elevon linkage inner L: ball links + 2 mm rod + horn,2.7,,-423.0,-265.0,-5.0
-component,elevon linkage outer L: ball links + 2 mm rod + horn,2.7,,-485.0,-265.0,-5.0
+component,elevon linkage inner L: 1.5 mm music wire + horn + collar,2.9,,-423.0,-265.0,-5.0
+component,elevon linkage outer L: 1.5 mm music wire + horn + collar,2.9,,-485.0,-265.0,-5.0
 component,motor_mount PA6-CF L,6.81,,-120.0,-389.0,48.5
 component,motor screws M3x16 + inserts L,2.6,,-120.0,-404.0,49.5
-component,outer servo extension lead L,3.8,,-235.0,-172.0,9.0
+component,outer servo extension lead 45 cm L,4.7,,-235.0,-172.0,9.0
 component,magnet pair 5x1.5 @(-390.5;-228),0.44,,-390.5,-228.0,-2.0
 component,magnet pair 5x1.5 @(-429.5;-228),0.44,,-429.5,-228.0,-2.0
 component,magnet pair 5x1.5 @(-452.5;-228),0.44,,-452.5,-228.0,-2.0
 component,magnet pair 5x1.5 @(-491.5;-228),0.44,,-491.5,-228.0,-2.0
 component,elevon servo ES08MA II inner R,12.0,,410.0,-228.0,3.7
 component,elevon servo ES08MA II outer R,12.0,,472.0,-228.0,3.7
-component,elevon linkage inner R: ball links + 2 mm rod + horn,2.7,,423.0,-265.0,-5.0
-component,elevon linkage outer R: ball links + 2 mm rod + horn,2.7,,485.0,-265.0,-5.0
+component,elevon linkage inner R: 1.5 mm music wire + horn + collar,2.9,,423.0,-265.0,-5.0
+component,elevon linkage outer R: 1.5 mm music wire + horn + collar,2.9,,485.0,-265.0,-5.0
 component,motor_mount PA6-CF R,6.81,,120.0,-389.0,48.5
 component,motor screws M3x16 + inserts R,2.6,,120.0,-404.0,49.5
-component,outer servo extension lead R,3.8,,235.0,-172.0,9.0
+component,outer servo extension lead 45 cm R,4.7,,235.0,-172.0,9.0
 component,magnet pair 5x1.5 @(390.5;-228),0.44,,390.5,-228.0,-2.0
 component,magnet pair 5x1.5 @(429.5;-228),0.44,,429.5,-228.0,-2.0
 component,magnet pair 5x1.5 @(452.5;-228),0.44,,452.5,-228.0,-2.0
 component,magnet pair 5x1.5 @(491.5;-228),0.44,,491.5,-228.0,-2.0
 component,main gear coil 2.5 turns D22,13.0,,-86.0,-46.0,-32.0
 component,main gear coil 2.5 turns D22,13.0,,86.0,-46.0,-32.0
-component,rod guide + 2 wheel collars @-421,2.3,,-421.0,-266.0,-4.0
-component,rod guide + 2 wheel collars @-483,2.3,,-483.0,-266.0,-4.0
-component,rod guide + 2 wheel collars @421,2.3,,421.0,-266.0,-4.0
-component,rod guide + 2 wheel collars @483,2.3,,483.0,-266.0,-4.0
+component,rod guide + 2 wheel collars @-421,2.7,,-421.0,-271.0,-4.0
+component,rod guide + 2 wheel collars @-483,2.7,,-483.0,-271.0,-4.0
+component,rod guide + 2 wheel collars @421,2.7,,421.0,-271.0,-4.0
+component,rod guide + 2 wheel collars @483,2.7,,483.0,-271.0,-4.0
 component,servo rail capacitor 1000 uF 16 V,2.0,,18.0,40.0,14.0

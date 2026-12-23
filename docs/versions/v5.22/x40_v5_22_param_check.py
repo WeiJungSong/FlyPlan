@@ -1,7 +1,7 @@
-"""X-40 v5.22 checks (all v5.21 checks that still apply + v5.22 JA..JL).
+"""X-40 v5.22 checks (all v5.21 checks that still apply + v5.22 JA..JL + the changes of 2026-12-23).
 Usage:
   python3 x40_v5_22_param_check.py x40_v5_22_arduplane_baseline.param \
-          [x40s22.lua] [x40_pi_stall_logger_v5_22.py] [x40_ground_telemetry_v5_22.py] [x40_rc_airframe_v5_22_parametric.scad]
+          [x40s23.lua] [x40_pi_stall_logger_v5_22.py] [x40_ground_telemetry_v5_22.py] [x40_rc_airframe_v5_22_parametric.scad]
 """
 import os
 import sys, json, re
@@ -117,6 +117,11 @@ chk('HJ TKOFF_THR_MAX 70..83, STEER2SRV_P 6..12, STEER2SRV_I 0.5..3', 70 <= p.ge
 chk('HE TECS_SINK_MIN 2.5..3.5, TECS_RLL2THR 3..7', 2.5 <= p.get('TECS_SINK_MIN', 2) <= 3.5 and 3 <= p.get('TECS_RLL2THR', 10) <= 7, (p.get('TECS_SINK_MIN'), p.get('TECS_RLL2THR')))
 chk('HF PTCH_LIM_MAX_DEG <= 18 and PTCH2SRV_RMAX_UP <= 35', p.get('PTCH_LIM_MAX_DEG', 20) <= 18 and p.get('PTCH2SRV_RMAX_UP', 99) <= 35, (p.get('PTCH_LIM_MAX_DEG'), p.get('PTCH2SRV_RMAX_UP')))
 chk('JH fence 180 m, warning 30 m before it, FENCE_OPTIONS bit 0 off', p.get('FENCE_RADIUS') == 180 and p.get('FENCE_MARGIN_XY') == 30 and int(p.get('FENCE_OPTIONS', 1)) & 1 == 0, (p.get('FENCE_RADIUS'), p.get('FENCE_MARGIN_XY'), p.get('FENCE_OPTIONS')))
+chk('JH 2026-12-23: the fence only warns, FENCE_ACTION 0 (1 = automatic RTL)', p.get('FENCE_ACTION') == 0, p.get('FENCE_ACTION'))
+chk('JE 2026-12-23: AUTOLAND_WP_ALT 24, TECS_APPR_SMAX 3', (p.get('AUTOLAND_WP_ALT'), p.get('TECS_APPR_SMAX')) == (24, 3), (p.get('AUTOLAND_WP_ALT'), p.get('TECS_APPR_SMAX')))
+if len(sys.argv) > 2:
+    d = re.search(r'local FAR_M, RADIUS_M = ([\d.]+), ([\d.]+)', lua); h = re.search(r'local HIGH_M = ([\d.]+)', lua)
+    chk('JH radio script warns at FENCE_RADIUS - FENCE_MARGIN_XY and at FENCE_ALT_MAX - FENCE_MARGIN', d and h and (float(d[1]), float(d[2]), float(h[1])) == (p['FENCE_RADIUS'] - p['FENCE_MARGIN_XY'], p['FENCE_RADIUS'], p['FENCE_ALT_MAX'] - p['FENCE_MARGIN']), (d and d.groups(), h and h[1]))
 chk('JA four elevon outputs: S1 77, S2 78, S7 77, S8 78', [p.get('SERVO%d_FUNCTION' % i) for i in (1, 2, 7, 8)] == [77, 78, 77, 78])
 chk('JE radio loss and low battery land by themselves (FS_LONG_ACTN 5, BATT_FS_*_ACT 7)', (p.get('FS_LONG_ACTN'), p.get('BATT_FS_LOW_ACT'), p.get('BATT_FS_CRT_ACT')) == (5, 7, 7))
 chk('target 03 TKOFF_THR_DELAY 20 (2 s)', p.get('TKOFF_THR_DELAY') == 20)
