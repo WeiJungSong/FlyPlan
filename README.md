@@ -3,7 +3,7 @@
 X-40 Nightmare 1,000 mm 級遙控固定翼的設計、模擬、列印、採購與法規資料，依版本演進整理成 Git 歷史。
 資料來源：Google Drive《飛行計劃》。本倉庫為私人倉庫。
 
-## 最新版本一覽：X-40 v5.18 rev3
+## 最新版本一覽：X-40 v5.21（下方外觀與電路圖目前為 v5.18 rev3）
 
 ### 最新 3D 外觀圖（v5.18 rev3）
 
@@ -39,8 +39,10 @@ X-40 Nightmare 1,000 mm 級遙控固定翼的設計、模擬、列印、採購�
 | `simulator-v5.14` | v5.14 全 3D 組裝與 CFD 擬真飛行模擬器 |
 | `v5.15` ～ `v5.18`、`v5.18-rev2`、`v5.18-rev3` | X-40 v5.15 以後各版本與 v5.18 修訂版（2026-12-21 補入） |
 | `docs-standards-2026-12-21` | 《X40 產品標準》v1.1 |
+| `v5.18-rev3.1`、`v5.18-rev3.2` | v5.18 rev3 後續修訂（油門／偏航參數與 CG 前移至 y = 0 mm） |
+| `v5.19` ～ `v5.21` | X-40 v5.19 升版、v5.20 飛控與滿舵修正、v5.21 實秤配重與首飛空速計基準（2026-12-23 補入，v5.22 之前） |
 
-目前最新的 X-40 版本是 **v5.18 rev3**。v5.15 先前依 MW 指示暫不納入；2026-12-21 MW 指示同步「目前飛行計劃所有新增的東西」，因此 v5.15 起至 v5.18 rev3 已全部補入。
+目前倉庫已同步至 **v5.21**（嚴格排除 v5.22 及之後內容）。2026-12-23 補入 v5.18 rev3.1、v5.18 rev3.2、v5.19、v5.20、v5.21 設計與驗證檔、v5.18 crash beta 模擬器、v5.20 實景／iOS 原生模擬器及相關文件。
 
 ## 目錄
 
@@ -65,11 +67,11 @@ FlyPlan/
 │   ├── versions/      每版改進說明、報告、圖表
 │   ├── images/        README 用圖：v5.18 rev3 3D 外觀圖、電路與航電架構圖
 │   ├── law/           法規核實報告、官方資料 sources_2026-12-19/、更新前備份 backup/
-│   ├── requirements/  飛控系統需求清單
+│   ├── requirements/  飛控系統需求清單、v5.20 自主導航擴充方案草稿
 │   ├── manufacturing/ 機體 3D 列印規格與台灣列印服務比較
 │   │                  ＋機殼自印 3D 印表機台灣比較（深度擴充版）與 backup/ 深度擴充前備份
 │   ├── standards/     X40 產品標準（現行 v1.1）與 backup/ v1.0 備份
-│   └── procurement/   v5.0 採購 BOM、v5.14 台灣採購表（每分頁一個 CSV）
+│   └── procurement/   v5.0 採購 BOM、v5.14 與 v5.20 台灣採購表（每分頁一個 CSV）
 ├── archive/
 │   └── grok_v1/       2026-09 開源 VR FPV 專案，原結構保存
 └── simulator/         3D 模擬器，依機體版本分子資料夾（對應 Drive「3D模擬器/vX.XX」）
@@ -77,9 +79,11 @@ FlyPlan/
     │                  ＋使用與驗證說明、驗證與查核報告、地面打轉分析報告（.md）與驗證腳本 zip
     │   ├── 舊版封存_archive/  sim-v1.0.0 ～ sim-v1.2.3 舊版 HTML
     │   └── iOS版_sim_v1.3.0/  iOS App：Xcode 專案 zip（含 r2）、原始碼_Source/、執行檔_Build/
-    └── v5.18/         sim-v1.4.0（rev2）、實景版 sim-v1.4.1／v1.4.2（rev2）、sim-v1.4.1（rev3）、
-                       整合版 sim-v1.4.3（rev3＋實景，目前最新）與說明文件
-        └── iOS版_…/   v5.18rev3 sim-v1.4.1、v5.18rev2 sim-v1.4.2 實景、v5.18rev3 sim-v1.4.3 實景 三套 iOS App
+    ├── v5.18/         sim-v1.4.0（rev2）、實景版 sim-v1.4.1／v1.4.2（rev2）、sim-v1.4.1（rev3）、
+    │                  整合版 sim-v1.4.3（rev3＋實景）、crash beta sim-v1.5.0 與撞擊物理報告 PDF
+    │   └── iOS版_…/   v5.18rev3 sim-v1.4.1、v5.18rev2 sim-v1.4.2 實景、v5.18rev3 sim-v1.4.3 實景 三套 iOS App
+    └── v5.20/         實景版 sim-v1.6.0 ～ sim-v1.6.4（離線 HTML＋各版 iOS Xcode 專案）、實景 3D 材質與建模資料包
+        └── iOS原生版_…/  sim-v2.0.0、sim-v2.0.1 原生 iOS（C 物理核心＋SceneKit）Xcode 專案
 ```
 
 ## 整理規則

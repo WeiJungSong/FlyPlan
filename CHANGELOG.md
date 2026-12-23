@@ -57,5 +57,22 @@ FlyPlan 版本演進摘要（每版詳細變更見對應 commit message；以 ta
 | 51 | （無新 tag） | 2026-12-21 | simulator: Add iOS app for v5.18 rev2 real-field simulator sim-v1.4.2 |
 | 52 | （無新 tag） | 2026-12-21 | simulator: Add v5.18 rev3 real-field integrated simulator sim-v1.4.3 and its iOS app |
 | 53 | （無新 tag） | 2026-12-21 | docs: Update README and CHANGELOG for v5.15–v5.18 rev3, simulators and documents added 2026-12-21 |
+| 54 | （無新 tag） | 2026-12-21 | docs: Add v5.18 rev3 3D appearance and electrical architecture images to README |
+| 55 | （無新 tag） | 2026-12-21 | simulator: Add v5.18 rev3 crash physics beta simulator sim-v1.5.0 and report |
+| 56 | v5.18-rev3.1 | 2026-12-21 | v5.18 rev3.1: Lower RUDD_DT_GAIN to 8, set THR_SLEWRATE 50 and expose CRUISE on FLTMODE5 |
+| 57 | v5.18-rev3.2 | 2026-12-21 | v5.18 rev3.2: Shift CG target forward to y=0 mm (SM 8.22%), move SCAD dimples and raise TKOFF_GND_PITCH to 6.5 |
+| 58 | v5.19 | 2026-12-21 | v5.19: Promote v5.18 rev3.2 CG/stability baseline and package unified v5.19 scripts |
+| 59 | v5.20 | 2026-12-21 | v5.20: Set MIXING_GAIN 1.0, YAW2SRV_DAMP 0.5, RLL_RATE_FF 0.15, pitch rate cap 45 deg/s and 6-char Lua x40s20.lua |
+| 60 | （無新 tag） | 2026-12-21 | simulator: Add v5.20 real-field simulator sim-v1.6.0 and its iOS Xcode project |
+| 61 | （無新 tag） | 2026-12-21 | simulator: Add v5.20 real-field simulator sim-v1.6.1 and its iOS Xcode project |
+| 62 | （無新 tag） | 2026-12-21 | simulator: Add v5.20 real-field simulator sim-v1.6.2 and its iOS Xcode project |
+| 63 | （無新 tag） | 2026-12-21 | simulator: Add v5.20 real-field simulator sim-v1.6.3, real-field 3D assets and iOS Xcode project |
+| 64 | （無新 tag） | 2026-12-21 | simulator: Add v5.20 real-field simulator sim-v1.6.4 and its iOS Xcode project |
+| 65 | （無新 tag） | 2026-12-22 | docs: Add v5.20 flight-controller programmability guide and Taiwan procurement sheet |
+| 66 | （無新 tag） | 2026-12-22 | simulator: Add v5.20 native iOS flight simulator sim-v2.0.0 Xcode project |
+| 67 | （無新 tag） | 2026-12-22 | simulator: Add v5.20 native iOS flight simulator sim-v2.0.1 Xcode project |
+| 68 | （無新 tag） | 2026-12-22 | docs: Add X40 v5.20 autonomous navigation and autopilot expansion draft |
+| 69 | v5.21 | 2026-12-22 | v5.21: Add measured mass/CG workflow, retune airspeeds & YAW2SRV_DAMP 0.3, enable ARSPD_USE and RC_FS_TIMEOUT 0.4 |
+| 70 | （無新 tag） | 2026-12-23 | docs: Update README and CHANGELOG for v5.18 rev3.1–v5.21, simulators and documents |
 
 備註：v5.15 先前依 MW 指示暫不納入；2026-12-21 依 MW「同步所有新增的東西」指示補入（第 32 列）。
