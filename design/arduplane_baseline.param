@@ -1,5 +1,5 @@
-# X-40 v5.18 rev3.2 ArduPlane baseline (SpeedyBee F405 Wing, Plane 4.7.x) - rev3.2 of v5.18
-# rev3.2 CG & stability convergence fixes on top of rev3.1 (verified in 6-DoF SIM v1.4.1 & 2000-trial Monte Carlo):
+# X-40 v5.19 ArduPlane baseline (SpeedyBee F405 Wing, Plane 4.7.x) (promoted from v5.18 rev3.2)
+# v5.19 CG & stability convergence fixes (building on v5.18 rev3) (verified in 6-DoF SIM v1.4.1 & 2000-trial Monte Carlo):
 #   FO. CG target shifted forward to y = 0.0 mm (SM = 8.22 %, safe operating band -3.6..+2.0 mm / SM 7.5-8.6 %):
 #       - Standard rev3 build (gear + P50B 308 g @ y=370 + Pi Zero 2 W): add +12.8 g adhesive steel/lead nose ballast
 #         at y = +420 mm (nose bay floor behind VTX heat shield) -> AUW 1505.9 g, CG [0.00, 0.00, 11.61] mm, SM 8.22 %.
@@ -52,7 +52,7 @@
 #       needs 90.7 %). Motor 23.8 A / 335 W (X2212 KV1400: 28 A 15 s, 365 W), battery 44.3 A. Re-enter RC3_MAX after
 #       every radio calibration and check SERVO3/4 = 1910 us at full stick in MANUAL (bench, props off).
 #   FF. Overspeed: FBWA at THR_MAX reaches 34.0 m/s (rev2 30.8), MANUAL full stick 35.5 m/s; ArduPlane limits airspeed
-#       only in auto-throttle modes. Radio script x40st3_1.lua (FAST >= 24 m/s tone, OVERSPEED >= 26 m/s haptic,
+#       only in auto-throttle modes. Radio script x40st519.lua (FAST >= 24 m/s tone, OVERSPEED >= 26 m/s haptic,
 #       ASPD_FAULT pitot-blocked alert) and Pi logger rev3.1 (FC-log annotation). Hold <= 26 m/s (AIRSPEED_MAX);
 #       use CRUISE (FLTMODE5) for cruise.
 #   FG. Vertical fence: best steady climb at the MANUAL limit is 16.5 m/s (rev2 at 100 %: 14.8 m/s; the v5.18 DD case
@@ -92,7 +92,7 @@
 #       (FENCE_OPTIONS bit 2); the RTL action happens at the fence line itself. FENCE_MARGIN_XY range is 0..50 m (60 was
 #       out of range). The v5.17 turn-back simulation (up to 62.2 m past the trigger point at 16 m/s + 5 m/s tailwind)
 #       therefore applies beyond the fence line: FENCE_RADIUS 300 -> 235 (300 m VLOS ring - 65 m), and every inclusion
-#       polygon must be drawn >= 65 m inside the legal boundary (x40_ground_telemetry_v5_18_rev3_1.py --legal checks it).
+#       polygon must be drawn >= 65 m inside the legal boundary (x40_ground_telemetry_v5_19.py --legal checks it).
 #       FENCE_MARGIN_XY 60 -> 40 (early warning only).
 #   DD. Vertical fence: the propulsion model gives 12.3 m/s climb at THR_MAX 90 % (MANUAL, full pack) and 8.9 m/s in an
 #       FBWA zoom from 26 m/s; simulated overshoot after the altitude breach is up to 12.4 m. With 1.5 m baro error,
@@ -106,13 +106,13 @@
 #       ~20 %), BATT_CRT_VOLT 13.2 (3.30 V/cell ~9 %), BATT_ARM_VOLT 15.2 (3.80 V/cell ~60 %), BATT_CAPACITY 4200 -> 4000
 #       (usable at 10-30 A), so BATT_LOW_MAH 1050 / BATT_CRT_MAH 420 fire at ~26 % / ~10 % real charge.
 #   DG. Pi Zero 2 W STATUSTEXT is written to the FC dataflash log only (GCS_MAVLINK::handle_statustext); it is not shown
-#       on the DJI OSD. Pilot stall alert = radio script x40st3_1.lua (haptic + tones). OSD shows ASPEED / ASPD1.
+#       on the DJI OSD. Pilot stall alert = radio script x40st519.lua (haptic + tones). OSD shows ASPEED / ASPD1.
 #
 # ---- serial ports (ArduPilot default UART order for SpeedyBeeF405WING) ----
 SERIAL1_PROTOCOL,23        # UART1: ELRS / CRSF receiver
 SERIAL2_PROTOCOL,16        # ESC telemetry (UART2 as normal UART: BRD_ALT_CONFIG 1; set -1 if no TLM wire)
 SERIAL3_PROTOCOL,5         # UART3: GPS (Foxeer M10Q-250 or Matek M10Q-5883; compass on I2C)
-SERIAL4_PROTOCOL,2         # UART4: MAVLink2 to Raspberry Pi Zero 2 W (x40_pi_stall_logger_v5_18_rev3_1.py: FC-log + crash log)
+SERIAL4_PROTOCOL,2         # UART4: MAVLink2 to Raspberry Pi Zero 2 W (x40_pi_stall_logger_v5_19.py: FC-log + crash log)
 SERIAL4_BAUD,921
 SERIAL5_PROTOCOL,42        # UART5 (DJI connector): DisplayPort OSD to DJI O4 Air Unit Pro (12V BEC on F405 Wing / VBAT on Wing Mini)
 SERIAL5_BAUD,115           # DisplayPort 115.2 kbaud
