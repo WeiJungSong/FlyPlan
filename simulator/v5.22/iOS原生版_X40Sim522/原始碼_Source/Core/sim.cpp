@@ -32,7 +32,7 @@ struct X40Core {
     // damage
     int crash = 0, crash_part = -1; double crash_v = 0; bool broken = false, inwater = false; double tip_t = 0;
     // radio
-    double rcp[17]; float rq[16][4]; int ri = 0; double lo = 0, hi = 0; int fst = 1; double hd[64]; int hn = 0; bool link = true; double lq = 100, rssi = -40; bool armed_sw = false; int rc_delay = 5; double scT = 0;
+    double rcp[17]; float rq[16][4]; int ri = 0; double lo = 0, hi = 0; int fst = 1; double hd[64]; int hn = 0; bool link = true; double lq = 100, rssi = -40; bool armed_sw = false; int rc_delay = 5; double scT = 0, scD = 0;
     double home[3] = {0,0,0}; int start = 0; double trav[3] = {0,0,0}, wspd = 0; int asl = 0, asz = -1, asr = 0; double asd = 1e9, aslim = 122; double cpu = 0;
     // scripted runs (verification): same event format as the SITL battery
     std::vector<Ev> ev; bool script = false; std::map<std::string, double> Q; std::function<void(X40Core &, double, double *)> pilot; std::function<void(X40Core &, double)> hook; double stk[4] = {0,0,0,0}, s0[4] = {0}, sT[4] = {0}, tS[4] = {0}, rp[4] = {0}; double T0 = 60; double sigw_fix = -1, windN_fix = 0, windE_fix = 0;
@@ -53,7 +53,7 @@ struct X40Core {
         double h = -s.x[2]+0-wd.ground(s.x[1], s.x[0])-hubh(); hd[hn%64] = script ? h : fs.alt_rel; double ht = hn >= 25 ? hd[(hn-25)%64] : hd[hn%64]; hn++; bool L = ht < 8 && r.throttle < .25, H = ht > 12 || r.throttle > .35; lo = L ? lo+.02 : 0; hi = H ? hi+.02 : 0; if (fst && lo > 1) fst = 0; if (!fst && hi > 1.0) fst = 1;
         bool gpsbad = !script && ready && fs.gps_sats < 6;
         rcp[1] = 1500+512*clampd(r.roll*wt_, -1, 1); rcp[2] = 1500+512*clampd(r.pitch, -1, 1); rcp[3] = 988+1024*clampd(r.throttle, 0, 1); rcp[4] = 1500+512*clampd(r.yaw*wt_, -1, 1);
-        rcp[5] = armed_sw ? 2012 : 988; scT = r.sc_auto == 1 ? scT+.02 : 0; rcp[6] = r.sc_auto == 2 || scT > .6 ? 2012 : 988; /* CH6 (RTL) comes 0.6 s after SC reaches the middle and stays on in the AUTOLAND position: if it went low when AUTOLAND starts, ArduPlane would fall back to the mode switch (v5.22 radio setup as published does that) */  rcp[7] = fst && !gpsbad && !r.se_fence_off ? 2012 : 988; rcp[8] = r.s1_knob < 0 ? 2012 : 988; rcp[9] = r.s1_knob > 0 ? 1500 : 1000; rcp[10] = man ? 2012 : 988; rcp[11] = r.sc_auto == 2 ? 2012 : 988; rcp[12] = r.sb_mode == 0 ? 1100 : r.sb_mode == 1 ? 1425 : 1900; for (int i = 13; i < 17; i++) rcp[i] = 1500; }
+        rcp[5] = armed_sw ? 2012 : 988; scT = r.sc_auto == 1 ? scT+.02 : 0; scD = r.sc_auto == 2 ? scD+.02 : 0; rcp[6] = r.sc_auto == 2 || scT > .6 ? 2012 : 988; /* CH6 (RTL) comes 0.6 s after SC reaches the middle and stays on in the AUTOLAND position: if it went low when AUTOLAND starts, ArduPlane would fall back to the mode switch (the first v5.22 radio setup did that) */  rcp[7] = fst && !gpsbad && !r.se_fence_off ? 2012 : 988; rcp[8] = r.s1_knob < 0 ? 2012 : 988; rcp[9] = r.s1_knob > 0 ? 1500 : 1000; rcp[10] = man ? 2012 : 988; rcp[11] = scD > .5 ? 2012 : 988; /* CH11 (AUTOLAND) 0.5 s after CH6, so that the order in which the receiver delivers the auxiliary channels does not matter (radio setup 2026-12-23, L12..L14) */ rcp[12] = r.sb_mode == 0 ? 1100 : r.sb_mode == 1 ? 1425 : 1900; for (int i = 13; i < 17; i++) rcp[i] = 1500; }
     double hubh() const { return (-ac.wheel_z+ac.cgz)*.001; }
     /* wakes of whatever stands upwind (embankment, trees, buildings), slope wind, thermals: engineering estimates, off in verification runs */
     void terrainWind(double E, double N, double alt, double U, double dirTo) {
