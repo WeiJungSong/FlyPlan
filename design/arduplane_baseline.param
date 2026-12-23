@@ -1,3 +1,26 @@
+# X-40 v5.22 ArduPlane baseline (SpeedyBee F405 Wing, Plane 4.7.3) - v5.21 plus the 27 targets of "X40 v5.22 改版目標"
+# Every change below was flown on the real ArduPlane 4.7.3 firmware (SITL) with the X-40 flight model; no flight data yet.
+#   JA. Four elevon panels, one servo each (single servo or linkage failure no longer loses the aircraft):
+#         S1 inner left (77)   S2 inner right (78)   S7 outer left (77)   S8 outer right (78)   S5 rudder   S6 nose wheel
+#       Linkage 2.25 : 1 (servo arm 8 mm, control horn 18 mm). Travel per panel 24 deg up / 12 deg down, neutral 3 deg up.
+#       BENCH (props off): 1. SERVOn_TRIM: sticks centred in FBWA, wings level -> trailing edge 3 deg UP, inner and outer panel in line.
+#         2. MANUAL (CH10), full back stick -> set SERVOn_MIN/MAX so that each panel shows 24 deg up. Full forward -> 12 deg down.
+#         3. Set the two wheel collars on each push rod so that the panel stops at 25.5 deg up and 13.4 deg down (about 0.5 mm of rod travel
+#            after each endpoint). They are the mechanical stops for a servo that runs away; without them the aircraft cannot be landed then.
+#         4. SERVOn_REVERSED until back stick raises all four trailing edges and right stick raises the two right ones.
+#         5. Stiffness and play: servo powered, 100 g hung on the trailing edge of a panel: 1.4 mm at most; free play 0.3 mm at most.
+#       RLL_RATE_I / PTCH_RATE_I 0.4: with 0.15 the integrator took over too late when a panel jammed. After AutoTune check that both
+#       are still >= 0.3 and set PTCH2SRV_RMAX_UP / _DN back to 35 / 45.
+#   JE. Radio loss (3 s) and low battery -> AUTOLAND: the firmware lands on the take-off line, in the take-off direction, at the take-off point.
+#       In the first 3 s of a radio loss the aircraft holds height with level wings (FS_SHORT_ACTN 4). Below 10 m it climbs straight ahead before it turns (AUTOLAND_CLIMB 10).
+#       Needs 100 m clear before and after that point. Without a stored take-off direction it falls back to RTL.
+#   JF. Default mode FBWA. CH12: low FBWA, middle TAKEOFF, high CRUISE. CH10 high = MANUAL. CH6 = RTL. CH11 = AUTOLAND. CH9 middle = GPS height.
+#       CH5 (arm) and CH7 (fence) come from logic on the radio, see "x40_v5_22_radio_setup": arming only in FBWA; fence off below 8 m with less than 25 % throttle, on the landing switch, and while the GPS alert is on.
+#   JH. Fence 180 m (v5.21: 235): at 24 m/s with 8 m/s wind the aircraft goes 98 .. 108 m past it, so it stays inside the 300 m visual ring.
+#       Keep the flight-controller fence 140 m inside any legal boundary.
+#   Speed limit: AIRSPEED_MAX 26 (automatic modes). 30 m/s is the never-exceed speed until the linkage check in JA 5 is passed and logged.
+#
+# ---- v5.21 header (where it differs from the items above, v5.22 applies) ----
 # X-40 v5.21 ArduPlane baseline (SpeedyBee F405 Wing, Plane 4.7.x) - review of v5.20 (aerodynamics / mechanism / motors / electrics / flight control)
 # v5.21 changes (simulated with x40fs.c, results in x40_v5_21_verification.json; the control laws in that simulator are ported
 # from the ArduPlane 4.7.3 source; it is not the ArduPilot SITL binary):
@@ -175,8 +198,8 @@ OSD_MSG_TIME,5             # v5.17 CR: 5 s hold for ArduPilot messages (fence / 
 MSP_OPTIONS,8              # v5.17 CR: bit 0=0 full DisplayPort, bit 3=1 iNAV font table for DJI N3 (set 0 if garbled)
 #
 # ---- outputs ----
-SERVO1_FUNCTION,77         # S1 elevon left    (PWM group 1: S1, S2)
-SERVO2_FUNCTION,78         # S2 elevon right
+SERVO1_FUNCTION,77         # v5.22 JA: S1 = elevon INNER LEFT (v5.21: 77)
+SERVO2_FUNCTION,78         # v5.22 JA: S2 = elevon INNER RIGHT (v5.21: 78)
 SERVO3_FUNCTION,73         # S3 ESC left  (throttle left)   PWM group 2 (S3, S4): isolated for DShot300
 SERVO4_FUNCTION,74         # S4 ESC right (throttle right)
 SERVO5_FUNCTION,21         # S5 rudder servo (PWM group 3: S5-S7, 50 Hz)
@@ -189,14 +212,14 @@ MIXING_GAIN,1.0            # v5.20 GA: full elevon throw for pure pitch / roll (
 MIXING_OFFSET,0            # v5.20 GA: explicit default (no differential)
 RLL2SRV_TCONST,0.5         # explicit default
 RLL_RATE_FF,0.15           # v5.20 GC: identified ideal 0.12-0.16 with MIXING_GAIN 1.0 (default 0.345)
-RLL_RATE_P,0.08            # v5.20 GC: default kept
-RLL_RATE_I,0.15            # v5.20 GC: default kept
+RLL_RATE_P,0.12            # v5.22 JA: 0.08 -> 0.12 (v5.21: 0.08)
+RLL_RATE_I,0.4             # v5.22 JA: 0.15 -> 0.4: takes over the load of a jammed panel in time (single-panel failure study) (v5.21: 0.15)
 RLL_RATE_D,0               # v5.20 GC: default kept
 RLL_RATE_IMAX,0.666        # v5.20 GC: default kept
 PTCH2SRV_TCONST,0.5        # explicit default
 PTCH_RATE_FF,0.345         # v5.20 GC: default kept (ideal 0.37 with MIXING_GAIN 1.0)
-PTCH_RATE_P,0.04           # v5.20 GC: default kept
-PTCH_RATE_I,0.15           # v5.20 GC: default kept
+PTCH_RATE_P,0.08           # v5.22 JA: 0.04 -> 0.08 (v5.21: 0.04)
+PTCH_RATE_I,0.4            # v5.22 JA: 0.15 -> 0.4, as roll (v5.21: 0.15)
 PTCH_RATE_D,0              # v5.20 GC: default kept
 PTCH_RATE_IMAX,0.666       # v5.20 GC: default kept
 PTCH2SRV_RMAX_UP,35        # v5.21 HF: 45 -> 35 (no wing-panel stall with full pull + full roll at 15 m/s)
@@ -231,18 +254,18 @@ AIRSPEED_MIN,14            # v5.21 HB: AP_Int16 in Plane 4.7.3 - 13.5 was stored
 AIRSPEED_CRUISE,17         # v5.21 HB: 1.4 x stall at 1.72 kg; model 35 min to 20 % charge
 AIRSPEED_MAX,26
 SCALING_SPEED,16
-TRIM_THROTTLE,48           # v5.21 HB: model 43 / 49 / 52 % for level 17 m/s at 100 / 50 / 25 % charge (1.72 kg); confirm with CTUN.ThO
+TRIM_THROTTLE,50           # v5.22 JG: 1.81 kg (v5.21: 48)
 THROTTLE_NUDGE,0           # v5.21 HE: default 1 raises the RTL / LOITER / TAKEOFF target speed up to AIRSPEED_MAX when the throttle stick is above 50 %
 TECS_SINK_MIN,3            # v5.21 HE: idle sink in the model 2.2 m/s at 14 and 3.3 m/s at 17 m/s (default 2)
 TECS_RLL2THR,5             # v5.21 HE: model needs +5 % throttle at 45 deg bank (default 10 overspeeds the loiter)
 ARSPD_TYPE,1
 ARSPD_RATIO,1.63           # v5.21 HD: 2 / air density = an ideal pitot tube; the default 2 shows about 10 % too much. Check: 20 mm water column (196 Pa) must show 18 m/s; ARSPD_AUTOCAL refines it in flight
 ARSPD_USE,1                # v5.21 HD: use the sensor from flight 1 AFTER the ground pressure check (improvement notes HD). Not passed: set 0 and fly only in wind <= 3 m/s
-ARSPD_AUTOCAL,1
+ARSPD_AUTOCAL,0            # v5.22 target 08: ratio drifted 1.56-1.83; calibrate with a water column (v5.21: 1)
 ARSPD_OPTIONS,11           # SpeedMismatchDisable + AllowSpeedMismatchRecovery + UseEkf3Consistency
-ARSPD_WIND_MAX,10
-ARSPD_WIND_WARN,7
-AHRS_WIND_MAX,10
+ARSPD_WIND_MAX,15          # v5.22 target 07 (v5.21: 10)
+ARSPD_WIND_WARN,12         # v5.22 target 07 (v5.21: 7)
+AHRS_WIND_MAX,20           # v5.22 target 07 (v5.21: 10)
 #
 # ---- battery: SpeedyBee F405 Wing / Wing Mini PDB, 4S1P Molicel P50B (rev3 FB) ----
 BATT_MONITOR,4
@@ -258,16 +281,16 @@ BATT_CRT_VOLT,13.2         # v5.18 DF: 3.30 V/cell resting (~9 %)
 BATT_ARM_VOLT,15.2         # v5.18 DF: refuse to arm below 3.80 V/cell (~60 %)
 BATT_LOW_MAH,1260
 BATT_CRT_MAH,500
-BATT_FS_LOW_ACT,1          # RTL
-BATT_FS_CRT_ACT,1          # RTL
+BATT_FS_LOW_ACT,7          # v5.22 target 05: AUTOLAND, else RTL (v5.21: 1)
+BATT_FS_CRT_ACT,7          # v5.22 target 05: AUTOLAND, else RTL (v5.21: 1)
 #
 # ---- RC / GCS failsafe and override lock ----
 THR_FAILSAFE,1
 THR_FS_VALUE,950
 RC_FS_TIMEOUT,0.4          # v5.21 HA: 1.0 -> 0.4 s (held stick after link loss in MANUAL)
-FS_SHORT_ACTN,0
-FS_LONG_ACTN,1             # RTL
-FS_LONG_TIMEOUT,5
+FS_SHORT_ACTN,4            # v5.22 target 21: first 3 s of radio loss in FBWB = wings level, height held; 0 (CIRCLE) banked 10-15 deg next to the ground on final (v5.21: 0)
+FS_LONG_ACTN,5             # v5.22 target 05: AUTOLAND (v5.21: 1)
+FS_LONG_TIMEOUT,3          # v5.22 target 05: 5 -> 3 s, earlier AUTOLAND (v5.21: 5)
 FS_GCS_ENABL,0             # loss of video / MAVLink link must not change flight mode
 RC_OPTIONS,8994           # v5.18 DB: bits 1 ignore MAVLink overrides, 5 throttle-zero arming check (default), 8 CRSF passthrough, 9 suppress CRSF rate msg, 13 ELRS 420k
 RSSI_TYPE,3                # ReceiverProtocol (CRSF/ELRS RSSI & LQ)
@@ -277,15 +300,15 @@ RC3_MAX,2113               # rev3 FE: full stick 2012 us -> (2012-988)/(2113-988
 RC5_OPTION,153             # arm / disarm switch
 RC6_OPTION,4               # RTL switch
 RC7_OPTION,11              # v5.17 CQ: Fence Enable/Disable override switch (safety escape hatch for FENCE_OPTIONS bit 0)
-RC11_OPTION,46             # RC override enable switch: keep CH11 fixed LOW in EdgeTX
+RC11_OPTION,183            # v5.22 JF: AUTOLAND switch (MAVLink overrides stay blocked by RC_OPTIONS bit 1) (v5.21: 46)
 FLTMODE_CH,12              # ELRS hybrid switch channel
-FLTMODE1,0                 # rev2 EE: MANUAL (3-pos switch low)
-FLTMODE2,0                 # MANUAL
+FLTMODE1,5                 # v5.22 JF: switch low = FBWA (default mode) (v5.21: 0)
+FLTMODE2,5                 # v5.22 JF: FBWA (v5.21: 0)
 FLTMODE3,13                # TAKEOFF
 FLTMODE4,13                # rev2 EE: TAKEOFF (3-pos switch middle)
-FLTMODE5,7                 # rev3.1 FM: CRUISE (enforces AIRSPEED_MAX 26 m/s; selectable via 6-pos/sub-switch)
-FLTMODE6,5                 # rev2 EE: FBWA (3-pos switch high)
-INITIAL_MODE,0             # rev2 EE: boot in MANUAL
+FLTMODE5,7                 # v5.22 CRUISE (v5.21: 7)
+FLTMODE6,7                 # v5.22 JF: switch high = CRUISE (v5.21: 5)
+INITIAL_MODE,5             # v5.22 JF: boot in FBWA (v5.21: 0)
 #
 # ---- RTL / loiter / takeoff (steerable tricycle gear) ----
 COMPASS_MOTCT,2
@@ -299,7 +322,7 @@ TKOFF_ROTATE_SPD,14
 TKOFF_LVL_PITCH,8          # v5.17 rev3: VLM liftoff AoA=5.7 deg @ 14 m/s; 8 deg gives 36.8 mm prop clearance (vs 12.5 mm @ 10 deg old gear)
 TKOFF_GND_PITCH,6.5        # rev3.2 FP: tuned for CG y=0.0 mm (SM 8.22 %); 30.5 m liftoff, XW6 0/24 (10.0 deg), XW8 8/24
 TKOFF_ALT,30               # rev2 EF: below FENCE_ALT_MAX 41 - 2 x FENCE_MARGIN and RTL_ALTITUDE 31 (rev3)
-TKOFF_DIST,150             # rev2 EF: takeoff loiter point; 150 + WP_LOITER_RAD 50 = 200 m < FENCE_RADIUS 235
+TKOFF_DIST,70              # v5.22 target 09/25: climb-out and loiter stay within 150 m (v5.21: 150)
 TKOFF_LVL_ALT,5            # rev2 EF: wings held within LEVEL_ROLL_LIMIT below 5 m
 LEVEL_ROLL_LIMIT,5         # rev2 EF: explicit (ArduPlane default)
 #
@@ -310,10 +333,10 @@ FENCE_ACTION,1             # RTL
 FENCE_ALT_MAX,41           # rev3 FG: worst overshoot 16.5 m (MANUAL-limit climb 16.5 m/s) + 1.5 m baro -> 59.0 m < 60 m
 FENCE_ALT_MAX_TP,1         # v5.17 CQ: explicit Above Home reference frame
 FENCE_MARGIN,5             # vertical margin warning at 36 m (2*5 < 41 pre-arm rule)
-FENCE_MARGIN_XY,95         # v5.21 HG: 40 -> 95 m = simulated crossing distance at <= 20 m/s with <= 8 m/s tailwind (product standard GF-02). Parameter page suggests 0-50; the 4.7.3 source does not clamp it
-FENCE_OPTIONS,5            # bit 0 no mode change until breach cleared (RC7 override), bit 2 margin-breach notify
+FENCE_MARGIN_XY,30         # v5.22 target 09: warning at 150 m (v5.21: 95)
+FENCE_OPTIONS,4            # v5.22 bit 0 off: with it on, a radio loss after a fence breach ends in RTL without landing (Autoland denied, in fence recovery) (v5.21: 5)
 FENCE_AUTOENABLE,3         # auto-enable on arming
-FENCE_RADIUS,235           # v5.18 DC: 300 m VLOS ring minus 65 m turn-back overshoot
+FENCE_RADIUS,180           # v5.22 target 25: 300 m visual ring minus the 120 m that the aircraft travels past the fence at 24 m/s with 8 m/s tail wind (v5.21: 235)
 FENCE_RET_ALT,31           # rev3 FG: matches RTL_ALTITUDE
 BRD_SD_FENCE,2             # kB of microSD for fence storage
 #
@@ -338,3 +361,31 @@ OSD1_LINK_Q_EN,1
 OSD1_MESSAGE_EN,1          # ArduPilot messages (fence, margin, failsafe); Pi STATUSTEXT does not appear here
 OSD1_ESCTEMP_EN,1
 OSD1_ESCAMPS_EN,1
+
+
+# ---- added in v5.22 ----
+SERVO7_FUNCTION,77         # v5.22 JA: S7 = elevon OUTER LEFT (TIM8; other timer and connector than S1)
+SERVO8_FUNCTION,78         # v5.22 JA: S8 = elevon OUTER RIGHT (TIM2)
+RC10_OPTION,51             # v5.22 JF: MANUAL only while this switch is held high; low returns to the mode switch
+RC9_OPTION,90              # v5.22 target 10: EKF source set; low = normal, middle = GPS height
+EK3_SRC2_POSXY,3           # v5.22 target 10: second source set, GPS
+EK3_SRC2_VELXY,3           # v5.22 target 10
+EK3_SRC2_VELZ,3            # v5.22 target 10
+EK3_SRC2_POSZ,3            # v5.22 target 10: GPS height
+EK3_SRC2_YAW,1             # v5.22 target 10: compass
+ARSPD_WIND_GATE,8          # v5.22 target 07: EKF gate; 5 dropped a good sensor after take-off in wind
+TECS_PITCH_MIN,-8          # v5.22 target 04: limits the dive when the airspeed reading drops to zero
+TECS_APPR_SMAX,2.2         # v5.22 target 05: Plane 4.7.3 aims at 0 m for about 2 s after the base-leg loiter; this limits the dive
+TECS_LAND_ARSPD,15         # v5.22 target 05
+TECS_LAND_SINK,0.5         # v5.22 target 05
+AUTOLAND_WP_ALT,16         # v5.22 target 05: 16 m at the final way-point = about 11 m high 100 m before the take-off point
+AUTOLAND_WP_DIST,160       # v5.22 target 05: 110-140 m gave touch-downs up to 80 m short; the circuit goes out to 250 m, the fence does not interrupt AUTOLAND
+AUTOLAND_CLIMB,10          # v5.22 target 21: below 10 m climb straight ahead first, then turn; without it 1 of 12 radio losses on final ended in a crash
+LAND_FLARE_ALT,3           # v5.22 target 05
+LAND_FLARE_SEC,1           # v5.22 target 05: 2 s flared too early while still sinking
+LAND_PITCH_DEG,4           # v5.22 target 05: main wheels first
+LAND_DISARMDELAY,5         # v5.22 target 05: motors locked 5 s after touch-down
+TKOFF_OPTIONS,1            # v5.22 target 19
+TKOFF_THR_MIN,40           # v5.22 target 19
+TKOFF_THR_DELAY,20         # v5.22 target 03: 2.0 s from arming to throttle
+STICK_MIXING,0             # v5.22 target 16

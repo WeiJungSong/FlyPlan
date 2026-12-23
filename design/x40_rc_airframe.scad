@@ -1,3 +1,28 @@
+// X-40 v5.22 parametric airframe (v5.21 plus the mechanical part of the 27 targets in "X40 v5.22 改版目標")
+//   Print again (geometry changed): C3, I2_R, I3_L, I3_R, I4_R, M1_R, M2_L, M2_R, T1_R, T2_R, fin_L, fin_R, cover_rx, cover_rx_L,
+//     cover_elevon_servo_R. New: elevon_in_R, elevon_out_R, cover_elevon_servo2_R, elevon_horn_in / _out, rod_guide_in / _out,
+//     motor_mount. No longer used: elevon_R, motor_firewall. *_R parts also mirrored (X = -1) for the left side.
+//     Unchanged from v5.20 / v5.21: C1, C2, C4, C5, I1_R, rudder_R, gear_clamp_R, all other covers and small parts.
+//   JA. Elevon split at x = 460 mm: inner panel 341..460, outer panel 460..592 mm, one ES08MA II each (S1 / S2 inner L / R, S7 / S8 outer L / R).
+//       Do not buy the "HV" version of the servo: at 6 V it has only 1.4 kg cm.
+//   JB. Servo bay 12.4 mm clear height for the 11.5 mm wide servo. In v5.21 the bay left 10.0 mm: the servo did not fit under the cover.
+//       Outer servo 62 mm outboard of the inner one, lead through a 7 mm channel into the inner bay; extension about 350 mm per side.
+//   JC. Linkage 2.25 : 1: servo arm 8 mm, printed control horn (PA6-CF) 18 mm below the hinge axis, 1.5 mm steel rod 63.9 mm hole to hole,
+//       Z-bend or ball link, 2.2 mm inboard of the horn plane. Servo arm at right angles to the rod at 5 deg elevon up.
+//       rod_guide (PA6-CF, bonded to the lower skin at y = -266) and two 2 mm wheel collars on the rod: travel stops 25.5 deg up / 13.4 deg down.
+//       Acceptance: 100 g on the trailing edge of a panel moves it 1.4 mm at most (3 N m/rad); free play 0.3 mm at most.
+//   JD. motor_mount (PA6-CF or PETG-CF): spigot 22 mm OD bonded 24 mm deep into the nacelle (epoxy, Tg 60 C or more), 3 mm flange, 7 mm stand-offs,
+//       4 x M3 heat-set inserts in the flange. Ti-6Al-4V screws M3 x 16 (steel conducts 7 times more heat into the bond). No insert in LW-PLA any more.
+//       Prop plane stays at y = -445 with a 36 mm motor + adapter stack (fixed APC 7x5E); measure yours and change motor_standoff if it differs.
+//   JE. Main legs 3.5 mm music wire with a coil of 2.5 turns, mean diameter 22 mm, just outside the clamp exit (coil axis fore-aft, load closes the coil).
+//       Calculated wire stress at 2.5 m/s on one wheel 1430 MPa (yield about 1500); v5.21 straight 3 mm leg: 2000 MPa already at 1.5 m/s.
+//   JH. Washout 2.8 -> 4.5 deg, thickness of the outer wing 9.2..10 -> 11.5 %.
+//   JK. Drooped leading edge outboard of x = 200..280 mm: 2.5 % chord over the front 20 % of the chord.
+//       CFD: flow stays attached at the leading edge, CL at 16 deg 0.59 -> 0.67. Reversed flow on the outer wing at 13 deg 76 -> 61 % (target 30 % not reached).
+//   JI. Antenna, coax and Bowden grooves moved with the new wing surface. Nose ballast slabs 2.5 x 20.5 x 19.5 mm, 2 x 11.3 g at most.
+//   Print: white LW-PLA (or LW-ASA for I4_R, which holds the hot motor mount), single wall 0.032 g/cm2, infill 1.5 % (v5.21: 2 %).
+//   Mass model: printed parts 777 g, all-up 1784 g with 19.7 g nose ballast, CG y = -2.0 mm (allowed -5 .. +5). Limit 1850 g.
+// ============================================================================
 // X-40 v5.21 parametric airframe (review of v5.20: aerodynamics / mechanism / motors / electrics / flight control)
 //   v5.21 changes printed geometry: NONE. Print set = x40_v5_20_print_parts.zip (41 STL). Changed: the landing-gear wire /
 //   wheel data in this file, the print specification and the balance procedure.
@@ -259,9 +284,9 @@
 /* [Build Selection] */
 // "all" (print-ready assembly), "outer" (aero outer mold), "main_body",
 // center parts "C1".."C5", right-side parts "I1_R".."I4_R", "M1_R", "M2_R",
-// "T1_R", "T2_R", "elevon_R", "fin_R", "rudder_R",
+// "T1_R", "T2_R", "elevon_in_R", "elevon_out_R", "elevon_horn_in", "elevon_horn_out", "rod_guide_in", "rod_guide_out", "fin_R", "rudder_R",
 // covers "cover_nose", "cover_avionics", "cover_fc", "cover_esc_R",
-// "cover_servo", "cover_elevon_servo_R", "cover_steer", "vtx_heat_shield_tray", "airspeed_mount", "airspeed_tray", "motor_firewall".  Mirror *_R parts (X = -1) for left.
+// "cover_servo", "cover_elevon_servo_R", "cover_elevon_servo2_R", "cover_steer", "vtx_heat_shield_tray", "airspeed_mount", "airspeed_tray", "motor_mount".  Mirror *_R parts (X = -1) for left.
 part = "all";
 include_bays    = true;  // bays, hatches, tunnels, spar channels, CG dimples
 show_elevon_gap = true;  // 3-sided elevon gap + LE bevel
@@ -271,8 +296,12 @@ show_rudder_gap = true;  // rudder hinge gap + root relief
 /* [Airfoil & Twist] */
 camber_max     = 0.015;
 reflex_xr      = 0.76;
+droop_max      = 0.025;   // v5.22 JK: drooped leading edge of the outer wing (x chord), over the front droop_u of the chord
+droop_u        = 0.20;
+droop_x0       = 200;     // ramp start / end (mm from the centre line)
+droop_x1       = 280;
 root_incidence = 0.0;
-washout_deg    = 2.8;
+washout_deg    = 4.5;    // v5.22 JH: 2.8 -> 4.5
 twist_start_x  = 160;
 n_af           = 40;
 
@@ -281,9 +310,10 @@ n_af           = 40;
 elevon_hinge_y = -295;   // 65 mm elevon chord
 elevon_x_in    = 341;
 elevon_x_out   = 592;
+elevon_x_mid   = 460;    // v5.22 JA: split; gap elevon_gap wide centred here. Inner panel x 341..460, outer panel x 460..592
 elevon_gap     = 1.5;
-elevon_up_max  = 30;     // bevel sized for this swing; v5.20 GA: ArduPlane SERVO1/2 endpoints = 25 deg up / 20 deg down (MIXING_GAIN 1.0)
-elevon_dn_max  = 20;
+elevon_up_max  = 30;   // v5.22: endpoints SERVO1/2/7/8 = 24 up / 12 down;     // bevel sized for this swing; v5.20 GA: ArduPlane SERVO1/2 endpoints = 25 deg up / 20 deg down (MIXING_GAIN 1.0)
+elevon_dn_max  = 17;     // v5.22 JA: endpoint 12 down, mechanical stops on the push rod at 25.5 up / 13.4 down
 bevel_margin   = 3;      // deg
 
 
@@ -302,6 +332,7 @@ motor_stack     = 44;     // v5.3: 44 mm for X2212 + 7x4 folding hub; set ~36 mm
 motor_bolt_a    = 16;     // v4.5: cross-mount hole spacing (check against your motor)
 motor_bolt_b    = 19;
 motor_bolt_d    = 4.2;    // v4.6: M3 brass heat-set insert pocket (set 2.6 for direct M3 tap into PETG)
+motor_mount_od  = 22; motor_mount_id = 18.4; motor_mount_l = 24; motor_mount_fl = 3; motor_standoff = 7;   // v5.22 JD: PA6-CF mount: spigot bonded 24 mm deep, 3 mm flange, 7 mm stand-offs
 firewall_t      = 2.0;    // v4.7: PETG/G10 firewall plate on the nacelle face (face moved forward by firewall_t)
 motor_center_d  = 8;
 
@@ -333,13 +364,14 @@ pitot_d = 6.2;  pitot_y0 = 452;  // v5.1: 4 mm solid wall ahead of VTX pocket (y
 ant_coax_d = 1.13;   // v5.12 AW: antenna coax outer diameter (measure the antenna; slot = d - 0.1, bore = d + 0.1)
 pack_len = 74.0;   // v5.11 AT: measured length (y) of the finished 2 x 2 21700 pack, mm
 /* [Landing gear] */
-gear_wire_d   = 3.0;     // music wire
+gear_wire_d   = 3.5;     // v5.22 JE: music wire 3.0 -> 3.5 mm
 gear_y_main   = -46;     // main-leg plane (38 mm behind maiden CG)
 gear_x_in     = 28;      // v5.1: inner end of spanwise groove (100% inside C3 x=-80..80)
+gear_coil_n   = 2.5; gear_coil_d = 22;   // v5.22 JE: 2.5 turn coil, mean diameter 22 mm, axis along y, just outside the clamp exit
 gear_x_out    = 74;      // v5.1: outer exit inside C3; 3 mm wire splays out to wheel x=+-106.5
 gear_tang_y   = -30;     // forward end of the anti-rotation tang
 gear_groove_a = 2.0;     // groove band above the bottom surface (clamp seat 0..2)
-gear_groove_b = 5.2;
+gear_groove_b = 5.7;     // v5.22 JE: +0.5 mm for the 3.5 mm wire
 gear_clamp_t  = 2.0;
 gear_clamp_screws = [[40, -52], [70, -52], [52, -39.5]];   // v5.1: all 3 M3 inserts inside C3 (min 7.9 mm wall to x=80 seam)
 nose_pivot    = [0, 202];  // v5.5 X: shifted 3 mm aft for 8.0 mm hub/wrench drop-in access through steer hatch (y=148..210)
@@ -348,15 +380,17 @@ nose_tube_d   = 4.2;
 main_wheel_d = 55; nose_wheel_d = 45; nose_trail = 15;
 static_attitude = 1.5;   // v5.21 HI: deg nose-up on the ground (v5.20: 4)
 z_main_contact = -130;   // v5.17 rev3: +10 mm leg height -> prop strike 13.12 deg, 36.8 mm clearance at 8 deg rotation
-eservo_x = 420; eservo_y = -228; eservo_w = 32; eservo_l = 34; eservo_h = 13; eservo_z = 1.5;   // v4.5: 9 g servo on its side, shaft outboard
+eservo_x = 410; eservo2_x = 472;   // v5.22 JA: inner / outer elevon servo (horn plane = servo x + 13)
+eservo_y = -228; eservo_w = 32; eservo_l = 34; eservo_h = 17.4; eservo_z = 3.7;   // v5.22 JB: bay top z 12.4 (v5.21 8.0): 12.4 mm clear above the 2.5 mm cover for the 11.5 mm wide servo
+//    // v4.5: 9 g servo on its side, shaft outboard
 eservo_shaft_y = -233;   // horn slot centre in bottom cover
 rudder_tube_d = 3.2;      // Bowden outer tube OD
 rudder_tube_bore = 3.8;   // v4.7: channel bore (0.3 mm radial clearance on the curve)
 main_spar_d = 8.2;  aft_spar_d = 6.2;
 main_spar_len = 460;  aft_spar_len = 1100;  aft_spar_z = 1;   // v4.6: aft spar extended 980 -> 1100 mm (x=+-550) across M/T wingtip seam x=500
 rudder_servo_y = -120; // v4.6: shifted 5 mm forward so rear magnet clears C3/C4 split at y=-142
-nose_ballast_w = 2.3; nose_ballast_l = 14.0; nose_ballast_h = 16.8;   // v5.20 GG: lead slab (6.13 g each), reference only; v5.21 HB: fit only if x40_v5_21_mass_cg.py asks for it
-nose_ballast_xc = 7.75; nose_ballast_yc = 439.0; nose_ballast_z0 = 25.05;  // v5.20 GG: on the C1 nose-hatch floor beside the riser
+nose_ballast_w = 2.5; nose_ballast_l = 20.5; nose_ballast_h = 19.5;   // v5.20 GG: lead slab (11.2 g each at full size, trim to the grams that x40_v5_22_mass_cg.py asks for), reference only
+nose_ballast_xc = 7.95; nose_ballast_yc = 435.75; nose_ballast_z0 = 25.05;  // v5.20 GG: on the C1 nose-hatch floor beside the riser
 cg_dimple_x = 95;   cg_dimple_y = -1.0;  cg_dimple_z = -27.2;  cg_dimple_r = 2.5; // v5.19 FO: SM 8.03% (clear of I2/I3 y=2.0 seam); balance at dimple or +1 mm fwd (y=0.0, SM 8.22%)
 
 
@@ -378,19 +412,19 @@ ST = [
 [160, 140.5, 0.04, 554.1, 0.1046],
 [200, 104.7, 0.35, 506.7, 0.1038],
 [240, 68.9, 0.65, 459.3, 0.1029],
-[280, 33.1, 0.96, 412.0, 0.1018],
-[320, -2.6, 1.27, 364.6, 0.1005],
-[345, -25.0, 1.50, 335.0, 0.1000],
-[370, -41.1, 1.13, 318.9, 0.0992],
-[400, -60.3, 0.73, 299.7, 0.0985],
-[430, -79.6, 0.33, 280.4, 0.0977],
-[460, -98.8, -0.08, 261.1, 0.0970],
-[490, -118.1, -0.48, 241.8, 0.0963],
-[520, -137.3, -0.88, 222.6, 0.0953],
-[550, -156.6, -1.28, 203.3, 0.0942],
-[580, -175.8, -1.70, 184.0, 0.0932],
-[600, -188.7, -1.95, 171.2, 0.0923],
-[608, -193.8, -2.06, 166.1, 0.0921]
+[280, 33.1, 0.96, 412.0, 0.1050],
+[320, -2.6, 1.27, 364.6, 0.1095],
+[345, -25.0, 1.50, 335.0, 0.1125],
+[370, -41.1, 1.13, 318.9, 0.1150],
+[400, -60.3, 0.73, 299.7, 0.1150],
+[430, -79.6, 0.33, 280.4, 0.1150],
+[460, -98.8, -0.08, 261.1, 0.1150],
+[490, -118.1, -0.48, 241.8, 0.1150],
+[520, -137.3, -0.88, 222.6, 0.1150],
+[550, -156.6, -1.28, 203.3, 0.1150],
+[580, -175.8, -1.70, 184.0, 0.1150],
+[600, -188.7, -1.95, 171.2, 0.1150],
+[608, -193.8, -2.06, 166.1, 0.1150]
 ];
 X_TIP = 608;
 
@@ -399,18 +433,20 @@ X_TIP = 608;
 function naca_t(u, t) = 5*t*(0.2969*sqrt(u) - 0.1260*u - 0.3516*u*u + 0.2843*u*u*u - 0.1036*u*u*u*u);
 function cam_raw(u, xr) = u*(1-u)*(xr-u);
 function cam_max(xr) = max([for (i=[0:200]) cam_raw(i/200, xr)]);
-function camber(u) = camber_max * cam_raw(u, reflex_xr) / cam_max(reflex_xr);
+CAM_MAX = cam_max(reflex_xr);   // v5.22: cached (renders about 20x faster)
+function droop(x) = droop_max * min(1, max(0, (abs(x) - droop_x0)/(droop_x1 - droop_x0)));   // v5.22 JK
+function camber(u, dr = 0) = camber_max * cam_raw(u, reflex_xr) / CAM_MAX - dr*pow(max(0, 1 - u/droop_u), 2);
 function cosu(i) = (1 - cos(180*i/n_af))/2;
 function incidence(x) = root_incidence - washout_deg * min(1, max(0, (abs(x)-twist_start_x)/(X_TIP-twist_start_x)));
 
 
-function af_loop(t) = concat(
-    [for (i=[n_af:-1:0]) let(u=cosu(i)) [u, camber(u) + naca_t(u,t)]],
-    [for (i=[1:n_af-1]) let(u=cosu(i)) [u, camber(u) - naca_t(u,t)]]);
+function af_loop(t, dr = 0) = concat(
+    [for (i=[n_af:-1:0]) let(u=cosu(i)) [u, camber(u, dr) + naca_t(u,t)]],
+    [for (i=[1:n_af-1]) let(u=cosu(i)) [u, camber(u, dr) - naca_t(u,t)]]);
 
 
 function station_pts(s, sx) = let(
-    c = s[3], inc = incidence(sx), loop = af_loop(s[4]))
+    c = s[3], inc = incidence(sx), loop = af_loop(s[4], droop(sx)))
     [for (p = loop) let(dy = -p[0]*c, dz = p[1]*c)
         [sx, s[1] + dy*cos(inc) - dz*sin(inc), s[2] + dy*sin(inc) + dz*cos(inc)]];
 
@@ -482,7 +518,7 @@ module skids() {
 // Surface helpers (for hinge-axis placement)
 function st_col(x, k) = lookup(abs(x), [for (r = ST) [r[0], r[k]]]);
 function surf_z(x, y, sgn) = let(c = st_col(x,3), u = (st_col(x,1) - y)/c, t = st_col(x,4),
-    inc = incidence(x), dz = (camber(u) + sgn*naca_t(u,t))*c, dy = -u*c)
+    inc = incidence(x), dz = (camber(u, droop(x)) + sgn*naca_t(u,t))*c, dy = -u*c)
     st_col(x,2) + dy*sin(inc) + dz*cos(inc);
 function hinge_zc(x) = (surf_z(x, elevon_hinge_y, 1) + surf_z(x, elevon_hinge_y, -1))/2;
 ZC_IN  = hinge_zc(elevon_x_in);
@@ -539,6 +575,8 @@ HATCHES = [   // [x, y, w, l, z_floor, side, name, ledge_x, ledge_y]  (v4.6: 7 m
   [0, rudder_servo_y, 13, 34, 7.5, 1, "servo",          7, 3], // v5.17 rev3: 34 mm slot lets 32 mm ES08MA II ears seat at z=7.5 (horn at z=17 Bowden height)
   [ eservo_x, eservo_y, eservo_w, eservo_l, eservo_z, -1, "elevon_servo_R", 7, 3],
   [-eservo_x, eservo_y, eservo_w, eservo_l, eservo_z, -1, "elevon_servo_L", 7, 3],
+  [ eservo2_x, eservo_y, eservo_w, eservo_l, eservo_z, -1, "elevon_servo2_R", 7, 3],   // v5.22 JA: outer panel servos
+  [-eservo2_x, eservo_y, eservo_w, eservo_l, eservo_z, -1, "elevon_servo2_L", 7, 3],
   [356, -239, 52, 26, 14, 1, "rx", 7, 3],                   // v5.13 AY: ELRS receiver (right only)
   [-356, -239, 52, 26, 14, 1, "rx_L", 7, 3]                 // v5.18 rev2 EA: mirrored ballast bay hatch (left)
 ];
@@ -584,8 +622,8 @@ module cover(name) {
                 if (name == "esc_R" || name == "esc_L")
                     for (dy = [-24, -19, 19, 24]) translate([h[0], h[1] + dy, 0]) cube([18, 2.5, 600], center = true);
                 // elevon servo horn slot (servo shaft outboard)
-                if (name == "elevon_servo_R" || name == "elevon_servo_L")
-                    translate([h[0] + sign(h[0])*13, eservo_shaft_y, 0]) cube([4, 20, 600], center = true);
+                if (name == "elevon_servo_R" || name == "elevon_servo_L" || name == "elevon_servo2_R" || name == "elevon_servo2_L")
+                    { translate([h[0] + sign(h[0])*13, eservo_shaft_y, 0]) cube([4, 20, 600], center = true); rod_slots(); }   // v5.22 JC: rod
             }
             if (name == "nose") nose_tray_stop();   // v5.9 AN
         }
@@ -593,21 +631,28 @@ module cover(name) {
 
 
 function axis_z(y) = prop_hub_z - (y - prop_plane_y)*tan(thrust_tilt);
-module motor_mount_holes(s) {
-    translate([s*nacelle_x, motor_y, axis_z(motor_y)]) rotate([-90 - thrust_tilt, 0, 0]) translate([0, 0, -13]) {
-        // v4.7: firewall sits on the full face (no recess); M3 heat-set insert pockets 8.5 mm deep
-        for (p = [[motor_bolt_a/2, 0], [-motor_bolt_a/2, 0], [0, motor_bolt_b/2], [0, -motor_bolt_b/2]])
-            translate([p[0], p[1], 0]) cylinder(h = 1 + 8.5, d = motor_bolt_d, $fn = 20);
-        cylinder(h = 1 + 7, d = motor_center_d, $fn = 24);
-    }
+module motor_frame(s) { translate([s*nacelle_x, motor_face_y, axis_z(motor_face_y)]) rotate([-90 - thrust_tilt, 0, 0]) children(); }   // +z = forward along the thrust axis, z 0 = nacelle face
+module motor_mount_holes(s) {   // v5.22 JD: one bore for the spigot (no inserts in LW-PLA any more)
+    motor_frame(s) translate([0, 0, -1]) cylinder(h = motor_mount_l + 1.5, d = motor_mount_od + 0.3, $fn = 48);
 }
-module motor_firewall_disc() {
-    // Printable 2.0 mm PETG/ABS/CF-Nylon heat-insulating firewall (print 2x, M3 clearance holes)
+module motor_mount() {
+    // v5.22 JD: print 2x in PA6-CF (or PC / ASA; HDT >= 100 C), flange down, 100 % infill. Bond the spigot with 30 min epoxy.
+    //           Motor screws M3 x 16 stainless go through the stand-offs into M3 x 4 heat-set inserts from the FORWARD side of the flange:
+    //           pull-out loads the insert against the flange. Motor base at y = -409, prop plane at y = -445 with the 36 mm fixed-prop stack.
     difference() {
-        cylinder(h = firewall_t, d = 29.4, $fn = 40);
-        for (p = [[motor_bolt_a/2, 0], [-motor_bolt_a/2, 0], [0, motor_bolt_b/2], [0, -motor_bolt_b/2]])
-            translate([p[0], p[1], -1]) cylinder(h = firewall_t + 2, d = 3.3, $fn = 18);
-        translate([0, 0, -1]) cylinder(h = firewall_t + 2, d = motor_center_d, $fn = 24);
+        union() {
+            cylinder(h = motor_mount_fl, d = 31.4, $fn = 64);
+            translate([0, 0, motor_mount_fl]) cylinder(h = motor_mount_l, d = motor_mount_od, $fn = 64);
+            for (p = [[motor_bolt_a/2, 0], [-motor_bolt_a/2, 0], [0, motor_bolt_b/2], [0, -motor_bolt_b/2]]) translate([p[0], p[1], -motor_standoff]) cylinder(h = motor_standoff + 0.01, d = 7.2, $fn = 28);
+        }
+        translate([0, 0, motor_mount_fl + 3]) cylinder(h = motor_mount_l, d = motor_mount_id, $fn = 48);
+        translate([0, 0, -1]) cylinder(h = 20, d = motor_center_d, $fn = 24);
+        for (p = [[motor_bolt_a/2, 0], [-motor_bolt_a/2, 0], [0, motor_bolt_b/2], [0, -motor_bolt_b/2]]) {
+            translate([p[0], p[1], -motor_standoff - 1]) cylinder(h = 30, d = 3.3, $fn = 20);
+            translate([p[0], p[1], 1.6]) cylinder(h = 6, d = 4.2, $fn = 20);        // insert pocket, opens into the spigot bore
+        }
+        for (a = [45, 135, 225, 315]) rotate([0, 0, a]) translate([12.2, 0, -1]) cylinder(h = motor_mount_fl + 2, d = 3.2, $fn = 16);   // cooling / drain holes outside the spigot
+        translate([0, 0, motor_mount_fl + 12 + 20]) rotate([0, 0, 45]) cube([40, 1.2, 40], center = true);   // two slits: epoxy keys, lets the spigot fit a slightly small bore
     }
 }
 
@@ -622,7 +667,8 @@ MAGNETS = [
   [ 101.5, 82, 1], [ 138.5, 82, 1], [ 101.5, 118, 1], [ 138.5, 118, 1],    // ESC_R (4x)
   [-101.5, 82, 1], [-138.5, 82, 1], [-101.5, 118, 1], [-138.5, 118, 1],    // ESC_L (4x)
   [ 10.0, rudder_servo_y, 1], [-10.0, rudder_servo_y, 1],                 // v5.17 rev3: rudder servo magnets on 7 mm side ledges (clears 34 mm ear slot & C3/C4 seam)
-  [ 400.5, eservo_y, -1], [ 439.5, eservo_y, -1], [-400.5, eservo_y, -1], [-439.5, eservo_y, -1], // elevon servo (bottom)
+  [ eservo_x - 19.5, eservo_y, -1], [ eservo_x + 19.5, eservo_y, -1], [-eservo_x + 19.5, eservo_y, -1], [-eservo_x - 19.5, eservo_y, -1], // elevon servo (bottom)
+  [ eservo2_x - 19.5, eservo_y, -1], [ eservo2_x + 19.5, eservo_y, -1], [-eservo2_x + 19.5, eservo_y, -1], [-eservo2_x - 19.5, eservo_y, -1], // v5.22 JA
   [326.5, -231, 1], [326.5, -247, 1], [385.5, -231, 1], [385.5, -247, 1],  // v5.13 AY: rx hatch (4x); ANT1/ANT2 coax pass between them
   [-326.5, -231, 1], [-326.5, -247, 1], [-385.5, -231, 1], [-385.5, -247, 1] // v5.18 rev2 EA: ballast-bay hatch (4x, mirror)
 ];
@@ -716,7 +762,9 @@ module bays() {
     // rudder servo
     translate([0, rudder_servo_y, 4]) cube([13, 24, 24], center = true);
     // elevon servos (bottom access)
-    for (s = [-1,1]) translate([s*eservo_x, eservo_y, eservo_z]) cube([eservo_w, eservo_l, eservo_h], center = true);
+    for (s = [-1,1], ex = [eservo_x, eservo2_x]) translate([s*ex, eservo_y, eservo_z]) cube([eservo_w, eservo_l, eservo_h], center = true);
+    for (s = [-1,1]) hull() for (ex = [eservo_x, eservo2_x]) translate([s*ex, eservo_y - 6, 7]) sphere(d = 7, $fn = 12);   // v5.22 JA: outer servo lead -> inner bay
+    horn_slots(); rod_slots();
 
 
     // internal wiring tunnels (closed top)
@@ -757,7 +805,7 @@ module bays() {
         [263.36, -271.34, 1.98], [268.07, -275.18, 1.67], [272.53, -279.31, 1.46], [276.72, -283.73, 1.40],
         [280.58, -288.42, 1.56], [284.10, -293.37, 2.00], [287.22, -298.53, 2.77], [289.95, -303.86, 3.86],
         [292.27, -309.31, 5.27], [294.20, -314.82, 6.96], [295.77, -320.39, 8.85], [297.00, -326.00, 10.86],
-        [297.71, -329.70, 12.20]
+        [297.71, -329.70, 12.20], [298.45, -333.70, 13.65], [299.20, -338.00, 15.25]   // v5.22 JI: exit through the thicker wing
     ];
     for (s = [-1,1]) for (i = [0:len(BOWDEN_PTS)-2]) {
         pA = [s*BOWDEN_PTS[i][0],   BOWDEN_PTS[i][1],   BOWDEN_PTS[i][2]];
@@ -777,11 +825,11 @@ module bays() {
 module elevon_cuts() {
     ye = elevon_hinge_y - elevon_gap/2;
     a_up = 90 - elevon_up_max - bevel_margin;
-    a_dn = 90 - elevon_dn_max - bevel_margin;
+    a_dn = 90 - elevon_dn_max - 1.0;   
     for (s = [-1,1]) {
         translate([s*(elevon_x_in + elevon_x_out)/2, elevon_hinge_y, 0])
             cube([elevon_x_out - elevon_x_in, elevon_gap, 80], center = true);
-        for (xe = [elevon_x_in, elevon_x_out])
+        for (xe = [elevon_x_in, elevon_x_mid, elevon_x_out])
             translate([s*xe, elevon_hinge_y - 60, 0]) cube([elevon_gap, 120, 80], center = true);
         // bevel wedges (top & bottom) removed from the elevon nose
         for (k = [[a_up, 1], [a_dn, -1]]) hull() {
@@ -793,8 +841,47 @@ module elevon_cuts() {
         }
     }
 }
+module elevon_panel_region(s, x0, x1) { translate([s > 0 ? x0 : -x1, -700, -30]) cube([x1 - x0, 700 + elevon_hinge_y, 80]); }   // v5.22 JA
+// v5.22 JC: control horns (print 2 + 2, PA6-CF or PETG-CF, flat on the plate). Horn hole 18 mm below the hinge axis, servo-arm hole 8 mm = 2.25 : 1 (v5.21 1.6 : 1): a servo that runs to any angle cannot move a panel more than 26 deg from the linkage neutral
+horn_t = 2.4; horn_arm = 18; horn_hole_d = 2.0;
+function horn_x(k) = (k == 0 ? eservo_x : eservo2_x) + 13;
+module horn_plate(k, grow = 0) {   // plate in the y-z plane at x = horn_x(k); the tab goes 7 mm into the elevon
+    x = horn_x(k); zh = hinge_zc(x); y0 = elevon_hinge_y;
+    translate([x - (horn_t + grow)/2, 0, 0]) rotate([90, 0, 90]) linear_extrude(height = horn_t + grow) offset(delta = grow/2)
+        polygon([[y0 - 5.5, surf_z(x, y0 - 5.5, -1) + 7], [y0 - 21, surf_z(x, y0 - 21, -1) + 5], [y0 - 21, surf_z(x, y0 - 21, -1) - 0.6], [y0 - 3.4, zh - horn_arm - 3.4], [y0 + 1.5, zh - horn_arm - 3.4], [y0 + 3.4, zh - horn_arm - 1.0], [y0 + 3.0, zh - horn_arm + 2.6], [y0 - 5.5, surf_z(x, y0 - 5.5, -1) - 0.6]]);
+}
+// v5.22 JC: travel stop for a servo that runs away. A slotted PA6-CF guide is bonded to the lower skin; two 2 mm wheel collars (set screw + thread
+// locker) on the push rod, one on each side of the guide, are set on the bench so that the panel stops 1 .. 1.5 deg after each endpoint
+// (24 deg up / 12 deg down -> stops at about 25.5 / 13.4 deg).
+// Without stops the panel can reach 31 deg up or 21 deg down; the other three panels cannot land the aircraft then (simulation on ArduPlane 4.7.3).
+guide_y = -266; guide_t = 3; guide_w = 14;
+module rod_guide(k) { x = horn_x(k) - 2.2; zs = surf_z(x, guide_y, -1);
+    difference() {
+        union() {
+            translate([x - guide_w/2, guide_y - guide_t/2, zs - 9.5]) cube([guide_w, guide_t, 11]);
+            intersection() { translate([x - 12, guide_y - 12, -40]) cube([24, 24, 80]); translate([0, 0, -1.4]) main_body(); } }
+        main_body();
+        rod_slot(k, 2.6);
+        for (e = [-1, 1]) translate([x - 3.6, guide_y + (e > 0 ? guide_t/2 : -20), -30]) cube([7.2, 20 - (e > 0 ? guide_t/2 : guide_t/2), 60]); } }   // room for the collars
+module elevon_horn(k) {
+    x = horn_x(k); zh = hinge_zc(x);
+    difference() {
+        union() { horn_plate(k);
+            intersection() { translate([x - 6, elevon_hinge_y - 22, -40]) cube([12, 15.5, 80]); difference() { translate([0, 0, -1.4]) main_body(); main_body(); } } }   // 1.4 mm flange glued on the lower skin
+        translate([x - 10, elevon_hinge_y, zh - horn_arm]) rotate([0, 90, 0]) cylinder(h = 20, d = horn_hole_d, $fn = 20);
+    }
+}
+// v5.22 JC: push rod (1.5 mm steel, Z-bend, hole to hole 63.9 mm) runs 2.2 mm inboard of the horn plane; envelope for -24 .. +15 deg with 1 mm clearance
+rod_env = [[-25.5, -51.5], [-15, -22.8], [-5, 0], [7, 27.4], [15, 48.5]];   // [elevon deg, servo arm deg]
+module rod_slot(k, dr = 3.5) { x = horn_x(k) - 2.2; zh = hinge_zc(x); zs = 6.55;
+    for (e = rod_env) hull() {
+        translate([x, elevon_hinge_y + horn_arm*sin(e[0]), zh - horn_arm*cos(e[0])]) sphere(d = dr, $fn = 12);
+        translate([x, eservo_shaft_y + 8*sin(e[1]), zs - 8*cos(e[1])]) sphere(d = dr, $fn = 12); } }
+module collar_pocket(k) { x = horn_x(k) - 2.2; translate([x - 3.6, -283, -30]) cube([7.2, 31.5, 30 + 2.0]); }   // wheel collars, 5 mm diameter
+module rod_slots() { for (s = [-1, 1], k = [0, 1]) mirror([s < 0 ? 1 : 0, 0, 0]) { rod_slot(k); collar_pocket(k); } }
+module horn_slots() { for (s = [-1, 1], k = [0, 1]) mirror([s < 0 ? 1 : 0, 0, 0]) horn_plate(k, 0.25); }
 module elevon_region(s) {
-    translate([s > 0 ? elevon_x_in : -elevon_x_out, -700, -30]) cube([elevon_x_out - elevon_x_in, 700 + elevon_hinge_y, 70]);
+    translate([s > 0 ? elevon_x_in : -elevon_x_out, -700, -30]) cube([elevon_x_out - elevon_x_in, 700 + elevon_hinge_y, 80]);
 }
 
 
@@ -915,11 +1002,11 @@ module battery_spacer_rear() {
 }
 ANT1_EL = [[[321.332, -335.500, 44.474], [327.273, -335.500, 43.639]], [[321.749, -335.500, 47.445], [327.691, -335.500, 46.610]], [[322.167, -335.500, 50.415], [328.108, -335.500, 49.580]], [[322.584, -335.500, 53.386], [328.526, -335.500, 52.551]], [[323.002, -335.500, 56.357], [328.943, -335.500, 55.522]], [[323.419, -335.500, 59.328], [329.361, -335.500, 58.493]], [[323.837, -335.500, 62.299], [329.778, -335.500, 61.464]], [[324.254, -335.500, 65.269], [330.196, -335.500, 64.434]], [[324.672, -335.500, 68.240], [330.614, -335.500, 67.405]], [[325.089, -335.500, 71.211], [331.031, -335.500, 70.376]], [[325.507, -335.500, 74.182], [331.449, -335.500, 73.347]], [[325.924, -335.500, 77.153], [331.866, -335.500, 76.318]], [[326.342, -335.500, 80.123], [332.284, -335.500, 79.288]], [[326.760, -335.500, 83.094], [332.701, -335.500, 82.259]], [[327.177, -335.500, 86.065], [333.119, -335.500, 85.230]], [[327.595, -335.500, 89.036], [333.536, -335.500, 88.201]], [[328.012, -335.500, 92.007], [333.954, -335.500, 91.172]], [[328.430, -335.500, 94.977], [334.371, -335.500, 94.142]], [[328.847, -335.500, 97.948], [334.789, -335.500, 97.113]], [[329.265, -335.500, 100.919], [335.206, -335.500, 100.084]], [[329.682, -335.500, 103.890], [335.624, -335.500, 103.055]], [[330.100, -335.500, 106.861], [336.041, -335.500, 106.026]], [[330.517, -335.500, 109.831], [336.459, -335.500, 108.996]]];
 ANT1_COAX = [[[327.475, -330.500, 76.935], [331.436, -330.500, 76.378]], [[327.500, -329.666, 76.931], [331.461, -329.666, 76.375]], [[327.524, -328.832, 76.928], [331.486, -328.832, 76.371]], [[327.549, -327.998, 76.924], [331.510, -327.998, 76.368]], [[327.574, -327.165, 76.921], [331.535, -327.165, 76.364]], [[327.598, -326.331, 76.917], [331.559, -326.331, 76.361]], [[327.623, -325.497, 76.914], [331.584, -325.497, 76.357]], [[327.627, -324.663, 76.913], [331.588, -324.663, 76.357]], [[327.581, -323.829, 76.920], [331.542, -323.829, 76.363]], [[327.196, -321.252, 74.505], [331.157, -321.252, 73.949]], [[326.864, -318.854, 72.532], [330.825, -318.854, 71.976]], [[326.587, -316.634, 71.000], [330.548, -316.634, 70.444]], [[326.364, -314.593, 69.910], [330.325, -314.593, 69.353]], [[326.195, -312.732, 69.260], [330.156, -312.732, 68.704]], [[326.080, -311.049, 69.052], [330.041, -311.049, 68.495]], [[325.816, -309.854, 67.070], [329.777, -309.854, 66.513]], [[325.141, -306.812, 62.023], [329.102, -306.812, 61.467]], [[324.467, -303.769, 56.977], [328.428, -303.769, 56.421]], [[323.793, -300.727, 51.931], [327.754, -300.727, 51.374]], [[323.119, -297.685, 46.885], [327.080, -297.685, 46.328]], [[322.445, -294.643, 41.839], [326.406, -294.643, 41.282]], [[321.770, -291.601, 36.793], [325.731, -291.601, 36.236]], [[321.096, -288.559, 31.746], [325.057, -288.559, 31.190]], [[320.422, -285.517, 26.700], [324.383, -285.517, 26.143]], [[319.748, -282.475, 21.654], [323.709, -282.475, 21.097]], [[319.074, -279.432, 16.608], [323.035, -279.432, 16.051]]];
-ANT2_EL = [[[337.000, -275.000, 13.239], [337.000, -275.000, 19.239]], [[340.000, -275.000, 13.239], [340.000, -275.000, 19.239]], [[343.000, -275.000, 13.239], [343.000, -275.000, 19.239]], [[346.000, -275.000, 13.239], [346.000, -275.000, 19.239]], [[349.000, -275.000, 13.239], [349.000, -275.000, 19.239]], [[352.000, -275.000, 13.239], [352.000, -275.000, 19.239]], [[355.000, -275.000, 13.239], [355.000, -275.000, 19.239]], [[358.000, -275.000, 13.239], [358.000, -275.000, 19.239]], [[361.000, -275.000, 13.239], [361.000, -275.000, 19.239]], [[364.000, -275.000, 13.239], [364.000, -275.000, 19.239]], [[367.000, -275.000, 13.239], [367.000, -275.000, 19.239]], [[370.000, -275.000, 13.239], [370.000, -275.000, 19.239]], [[373.000, -275.000, 13.239], [373.000, -275.000, 19.239]], [[376.000, -275.000, 13.239], [376.000, -275.000, 19.239]], [[379.000, -275.000, 13.239], [379.000, -275.000, 19.239]], [[382.000, -275.000, 13.239], [382.000, -275.000, 19.239]], [[385.000, -275.000, 13.239], [385.000, -275.000, 19.239]], [[388.000, -275.000, 13.239], [388.000, -275.000, 19.239]], [[391.000, -275.000, 13.239], [391.000, -275.000, 19.239]], [[394.000, -275.000, 13.239], [394.000, -275.000, 19.239]], [[397.000, -275.000, 13.239], [397.000, -275.000, 19.239]], [[400.000, -275.000, 13.239], [400.000, -275.000, 19.239]], [[403.000, -275.000, 13.239], [403.000, -275.000, 19.239]]];
-ANT2_COAX = [[[370.0, -271.0, 14.181], [370.0, -271.0, 18.281]], [[370.0, -267.0, 14.561], [370.0, -267.0, 18.661]], [[363.0, -264.0, 14.873], [363.0, -264.0, 18.973]], [[355.0, -261.0, 15.205], [355.0, -261.0, 19.305]], [[347.0, -258.5, 15.490], [347.0, -258.5, 19.590]], [[343.0, -256.5, 13.323], [343.0, -256.5, 19.823]], [[343.0, -254.0, 13.568], [343.0, -254.0, 20.068]], [[343.0, -251.0, 13.861], [343.0, -251.0, 20.361]]]; // v5.14 BD: routed into inboard wiring bay (x 343)
-ANT1_WING_COAX = [[[319.074, -279.432, 13.720], [319.074, -279.432, 17.820]], [[321.778, -276.156, 14.023], [321.778, -276.156, 18.123]], [[324.481, -272.880, 14.322], [324.481, -272.880, 18.422]], [[327.185, -269.604, 14.620], [327.185, -269.604, 18.720]], [[329.889, -266.328, 14.915], [329.889, -266.328, 19.015]], [[332.593, -263.052, 15.204], [332.593, -263.052, 19.304]], [[335.296, -259.776, 15.496], [335.296, -259.776, 19.596]], [[338.000, -256.500, 13.392], [338.000, -256.500, 19.892]], [[338.000, -254.000, 13.638], [338.000, -254.000, 20.138]], [[338.000, -251.000, 13.931], [338.000, -251.000, 20.431]]]; // v5.14 BE: open wing-top coax groove (replaces closed 3.2 mm elbow hole)
+ANT2_EL = [[[337.0, -275.0, 17.281], [337.0, -275.0, 23.281]], [[340.0, -275.0, 17.281], [340.0, -275.0, 23.281]], [[343.0, -275.0, 17.281], [343.0, -275.0, 23.281]], [[346.0, -275.0, 17.281], [346.0, -275.0, 23.281]], [[349.0, -275.0, 17.281], [349.0, -275.0, 23.281]], [[352.0, -275.0, 17.281], [352.0, -275.0, 23.281]], [[355.0, -275.0, 17.281], [355.0, -275.0, 23.281]], [[358.0, -275.0, 17.281], [358.0, -275.0, 23.281]], [[361.0, -275.0, 17.281], [361.0, -275.0, 23.281]], [[364.0, -275.0, 17.281], [364.0, -275.0, 23.281]], [[367.0, -275.0, 17.281], [367.0, -275.0, 23.281]], [[370.0, -275.0, 17.281], [370.0, -275.0, 23.281]], [[373.0, -275.0, 17.281], [373.0, -275.0, 23.281]], [[376.0, -275.0, 17.281], [376.0, -275.0, 23.281]], [[379.0, -275.0, 17.281], [379.0, -275.0, 23.281]], [[382.0, -275.0, 17.281], [382.0, -275.0, 23.281]], [[385.0, -275.0, 17.281], [385.0, -275.0, 23.281]], [[388.0, -275.0, 17.281], [388.0, -275.0, 23.281]], [[391.0, -275.0, 17.281], [391.0, -275.0, 23.281]], [[394.0, -275.0, 17.281], [394.0, -275.0, 23.281]], [[397.0, -275.0, 17.281], [397.0, -275.0, 23.281]], [[400.0, -275.0, 17.281], [400.0, -275.0, 23.281]], [[403.0, -275.0, 17.281], [403.0, -275.0, 23.281]]];   // v5.22 JI
+ANT2_COAX = [[[370.0, -271.0, 18.81], [370.0, -271.0, 22.91]], [[370.0, -267.0, 19.187], [370.0, -267.0, 23.287]], [[363.0, -264.0, 19.368], [363.0, -264.0, 23.468]], [[355.0, -261.0, 19.544], [355.0, -261.0, 23.644]], [[347.0, -258.5, 19.665], [347.0, -258.5, 23.765]], [[343.0, -256.5, 17.422], [343.0, -256.5, 23.922]], [[343.0, -254.0, 17.662], [343.0, -254.0, 24.162]], [[343.0, -251.0, 17.948], [343.0, -251.0, 24.448]]];   // v5.22 JI // v5.14 BD: routed into inboard wiring bay (x 343)
+ANT1_WING_COAX = [[[319.074, -279.432, 17.458], [319.074, -279.432, 21.558]], [[321.778, -276.156, 17.804], [321.778, -276.156, 21.904]], [[324.481, -272.88, 18.145], [324.481, -272.88, 22.245]], [[327.185, -269.604, 18.485], [327.185, -269.604, 22.585]], [[329.889, -266.328, 18.82], [329.889, -266.328, 22.92]], [[332.593, -263.052, 19.148], [332.593, -263.052, 23.248]], [[335.296, -259.776, 19.478], [335.296, -259.776, 23.578]], [[338.0, -256.5, 17.412], [338.0, -256.5, 23.912]], [[338.0, -254.0, 17.651], [338.0, -254.0, 24.151]], [[338.0, -251.0, 17.937], [338.0, -251.0, 24.437]]];   // v5.22 JI // v5.14 BE: open wing-top coax groove (replaces closed 3.2 mm elbow hole)
 ANT1_J = [328.318, -335.500, 76.816];  ANT1_N = [0.99027, 0, -0.13917];  ANT1_E1 = [0.13917, 0, 0.99027];
-ANT2_J = [370.000, -275.000, 15.402];
+ANT2_J = [370.000, -275.000, 20.032];   // v5.22 JI
 rx_pocket = [330, -252, 4, 52, 26, 10];   // v5.15 CA (was 46)   // v5.13 AY: x0, y0, z0, dx, dy, dz
 ant_el_bore = 3.8;  ant_coax_bore = 1.8;  crsf_d = 6.8;  // v5.14 BF: 6.8 mm clears JST-GH 4-pin plug without de-pinning
 module groove_chain(P, d) {   // open groove: each entry = [inner centre, point outside the skin]
@@ -975,6 +1062,7 @@ module gear_preview() {
         p4 = [s*101.0, gear_y_main, z_axle_main];
         p5 = [s*123.0, gear_y_main, z_axle_main];
         wire(p1, p2); wire(p2, p3); wire(p3, p4); wire(p4, p5);
+        translate([s*(gear_x_out + 12), gear_y_main + 5, p3[2] - gear_coil_d/2 - 1]) rotate([90, 0, 0]) difference() { cylinder(h = gear_coil_n*gear_wire_d + 1, d = gear_coil_d + gear_wire_d, $fn = 32); translate([0, 0, -1]) cylinder(h = 20, d = gear_coil_d - gear_wire_d, $fn = 32); }   // v5.22 JE coil
         translate([s*112.0, gear_y_main, z_axle_main]) rotate([0, 90, 0]) cylinder(h = 18, d = main_wheel_d, center = true, $fn = 40);
     }
     q0 = [0, nose_pivot[1], -10]; q1 = [0, nose_pivot[1], z_axle_nose + 17]; q2 = [0, y_nose_contact, z_axle_nose]; q3 = [20, y_nose_contact, z_axle_nose];
@@ -1000,7 +1088,12 @@ module cell(c) { translate([c[1], c[3], -300]) cube([c[2] - c[1], c[4] - c[3], 6
 if (part == "all") full_airframe_v5_15();
 else if (part == "outer") outer();
 else if (part == "main_body") main_body();
-else if (part == "elevon_R") intersection() { full_airframe_v5_15(); elevon_region(1); }
+else if (part == "elevon_in_R")  intersection() { full_airframe_v5_15(); elevon_panel_region(1, elevon_x_in, elevon_x_mid); }    // v5.22 JA
+else if (part == "elevon_out_R") intersection() { full_airframe_v5_15(); elevon_panel_region(1, elevon_x_mid, elevon_x_out); }   // v5.22 JA
+else if (part == "elevon_horn_in")  elevon_horn(0);   // v5.22 JC
+else if (part == "elevon_horn_out") elevon_horn(1);   // v5.22 JC
+else if (part == "rod_guide_in")  rod_guide(0);   // v5.22 JC
+else if (part == "rod_guide_out") rod_guide(1);   // v5.22 JC
 else if (part == "rudder_R") intersection() { full_airframe_v5_15(); rudder_region(1); }
 else if (part == "fin_R")    intersection() { full_airframe_v5_15(); fin_skin_region(1); }
 else if (part == "cover_nose")           difference() {   // v5.6 AC: lip trimmed where the skin overhangs it (v5.4 U)
@@ -1012,6 +1105,7 @@ else if (part == "cover_fc")             cover("fc");
 else if (part == "cover_esc_R")          cover("esc_R");
 else if (part == "cover_servo")          cover("servo");
 else if (part == "cover_elevon_servo_R") cover("elevon_servo_R");
+else if (part == "cover_elevon_servo2_R") cover("elevon_servo2_R");   // v5.22 JA
 else if (part == "cover_steer")          cover("steer");
 else if (part == "cover_rx")             cover("rx");
 else if (part == "cover_rx_L")           cover("rx_L");   // v5.18 rev2 EA
@@ -1026,7 +1120,7 @@ else if (part == "battery_spacer_front") battery_spacer_front();
 else if (part == "battery_spacer_rear")  battery_spacer_rear();
 else if (part == "antenna_clip_R")       antenna_clip(1);
 else if (part == "antenna_clip_L")       antenna_clip(-1);
-else if (part == "motor_firewall")       motor_firewall_disc();
+else if (part == "motor_mount")          motor_mount();          // v5.22 JD (replaces motor_firewall)
 else if (part == "gear_clamp_R")         gear_clamp(1);
 else if (part == "camera_seat")          camera_seat();
 else if (part == "gear_preview")         gear_preview();

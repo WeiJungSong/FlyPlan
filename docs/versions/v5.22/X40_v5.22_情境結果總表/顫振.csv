@@ -1,0 +1,11 @@
+情況,對稱 顫振速度 m/s,反對稱 顫振速度 m/s
+K 6 per panel (target),90 以上,90 以上
+K 3 per panel (acceptance limit),90 以上,90 以上
+K 1.5,90 以上,86
+inside play K 0.05,32,50
+inside play + 4 g per panel,42,68
+inside play + 6 g per panel,54,82
+one linkage off (outer),40,60
+one linkage off (inner),90 以上,90 以上
+outer off + 4 g per panel,50,74
+"50C (E x0.55), K 3",90 以上,90 以上
