@@ -74,5 +74,20 @@ FlyPlan 版本演進摘要（每版詳細變更見對應 commit message；以 ta
 | 68 | （無新 tag） | 2026-12-22 | docs: Add X40 v5.20 autonomous navigation and autopilot expansion draft |
 | 69 | v5.21 | 2026-12-22 | v5.21: Add measured mass/CG workflow, retune airspeeds & YAW2SRV_DAMP 0.3, enable ARSPD_USE and RC_FS_TIMEOUT 0.4 |
 | 70 | （無新 tag） | 2026-12-23 | docs: Update README and CHANGELOG for v5.18 rev3.1–v5.21, simulators and documents |
+| 71 | （無新 tag） | 2026-12-22 | docs: Add X40 v5.22 revision targets and v5.21 full SITL results (64 of 258 scenarios failing) |
+| 72 | （無新 tag） | 2026-12-22 | v5.22: Split elevons into four panels with one servo each, default to FBWA and add AUTOLAND on radio loss and low battery |
+| 73 | （無新 tag） | 2026-12-23 | simulator: Add v5.22 native iOS flight simulator X40Sim522 with embedded ArduPlane 4.7.3 |
+| 74 | （無新 tag） | 2026-12-23 | v5.22: Raise AUTOLAND_WP_ALT to 24 m and TECS_APPR_SMAX to 3 m/s to clear trees at the Sanchong field |
+| 75 | （無新 tag） | 2026-12-23 | simulator: Update X40Sim522 to the new AUTOLAND parameters and add its verification report |
+| 76 | （無新 tag） | 2026-12-23 | docs: Add v5.22 elevon linkage study and v2 horn and rod guide parts (1.5 mm music wire, no ball links) |
+| 77 | （無新 tag） | 2026-12-23 | simulator: Fix eight X40Sim522 issues (controls layout, stall/overspeed alerts, crash damage, HUD, RTL and landing logic, engine failure) |
+| 78 | v5.22 | 2026-12-23 | v5.22: Make the fence warn only, fix the RTL/AUTOLAND switch logic, add x40s23.lua and adopt the v2 elevon linkage |
+| 79 | （無新 tag） | 2026-12-23 | simulator: Sync X40Sim522 with the 2026-12-23 aircraft files (warn-only fence, L12–L14 switch logic, x40s23 voice rules) |
+| 80 | （無新 tag） | 2026-12-23 | docs: Update X40 product standards to v1.5 (v5.22 weight, warn-only fence, AUTOLAND clearance, ground tests) and keep v1.1 backup |
+| 81 | （無新 tag） | 2026-12-23 | docs: Add v5.22 Taiwan procurement sheet and battery alternatives comparison |
+| 82 | （無新 tag） | 2026-12-23 | simulator: Add X40Sim522 scene data, restore script and file guide, refresh process data |
+| 83 | （無新 tag） | 2026-12-23 | docs: Update README and CHANGELOG for v5.22, X40Sim522 simulator and product standards v1.5 |
 
 備註：v5.15 先前依 MW 指示暫不納入；2026-12-21 依 MW「同步所有新增的東西」指示補入（第 32 列）。
+
+備註：v5.22 初版（第 72 列）、AUTOLAND 參數（第 74 列）與實機修正（第 78 列）依修改順序分開提交；tag `v5.22` 標在第 78 列，與 Drive「X40 v5.22」資料夾的現行設計檔一致。

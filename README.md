@@ -3,7 +3,10 @@
 X-40 Nightmare 1,000 mm 級遙控固定翼的設計、模擬、列印、採購與法規資料，依版本演進整理成 Git 歷史。
 資料來源：Google Drive《飛行計劃》。本倉庫為私人倉庫。
 
-## 最新版本一覽：X-40 v5.21（下方外觀與電路圖目前為 v5.18 rev3）
+## 最新版本一覽：X-40 v5.22（下方外觀與電路圖目前為 v5.18 rev3）
+
+v5.22 的改動、飛行限制與首飛前 9 項地面測試見 `docs/versions/v5.22/X40 v5.22 改版說明.md`；全部為設計、計算與模擬，實飛未核實。
+下方兩張圖沒有畫出 v5.22 的改動：升降副翼改為每側兩片、共四顆舵機（內片 S1／S2、外片 S7／S8），馬達座、主輪腳與外翼也已更改。
 
 ### 最新 3D 外觀圖（v5.18 rev3）
 
@@ -41,8 +44,11 @@ X-40 Nightmare 1,000 mm 級遙控固定翼的設計、模擬、列印、採購�
 | `docs-standards-2026-12-21` | 《X40 產品標準》v1.1 |
 | `v5.18-rev3.1`、`v5.18-rev3.2` | v5.18 rev3 後續修訂（油門／偏航參數與 CG 前移至 y = 0 mm） |
 | `v5.19` ～ `v5.21` | X-40 v5.19 升版、v5.20 飛控與滿舵修正、v5.21 實秤配重與首飛空速計基準（2026-12-23 補入，v5.22 之前） |
+| `v5.22` | X-40 v5.22：四片升降副翼、預設 FBWA、失聯與低電壓自動降落；tag 標在 2026-12-23 實機修正版（圍欄只警告、連桿 v2） |
 
-目前倉庫已同步至 **v5.21**（嚴格排除 v5.22 及之後內容）。2026-12-23 補入 v5.18 rev3.1、v5.18 rev3.2、v5.19、v5.20、v5.21 設計與驗證檔、v5.18 crash beta 模擬器、v5.20 實景／iOS 原生模擬器及相關文件。
+目前倉庫已同步至 **v5.22**（2026-12-23 11:09 台北時間的 Drive 內容）。v5.22 依修改順序分成多個 commit：2026-12-22 初版、AUTOLAND 參數、連桿 v2、實機修正；較早的狀態用 `git log -- design/` 查看，實機只用 tag `v5.22` 之後的檔案。
+
+2026-12-23 先前補入 v5.18 rev3.1、v5.18 rev3.2、v5.19、v5.20、v5.21 設計與驗證檔、v5.18 crash beta 模擬器、v5.20 實景／iOS 原生模擬器及相關文件。
 
 ## 目錄
 
@@ -70,8 +76,8 @@ FlyPlan/
 │   ├── requirements/  飛控系統需求清單、v5.20 自主導航擴充方案草稿
 │   ├── manufacturing/ 機體 3D 列印規格與台灣列印服務比較
 │   │                  ＋機殼自印 3D 印表機台灣比較（深度擴充版）與 backup/ 深度擴充前備份
-│   ├── standards/     X40 產品標準（現行 v1.1）與 backup/ v1.0 備份
-│   └── procurement/   v5.0 採購 BOM、v5.14 與 v5.20 台灣採購表（每分頁一個 CSV）
+│   ├── standards/     X40 產品標準（現行 v1.5）與 backup/ v1.0、v1.1 備份
+│   └── procurement/   v5.0 採購 BOM、v5.14、v5.20 與 v5.22 台灣採購表（每分頁一個 CSV）
 ├── archive/
 │   └── grok_v1/       2026-09 開源 VR FPV 專案，原結構保存
 └── simulator/         3D 模擬器，依機體版本分子資料夾（對應 Drive「3D模擬器/vX.XX」）
@@ -82,8 +88,11 @@ FlyPlan/
     ├── v5.18/         sim-v1.4.0（rev2）、實景版 sim-v1.4.1／v1.4.2（rev2）、sim-v1.4.1（rev3）、
     │                  整合版 sim-v1.4.3（rev3＋實景）、crash beta sim-v1.5.0 與撞擊物理報告 PDF
     │   └── iOS版_…/   v5.18rev3 sim-v1.4.1、v5.18rev2 sim-v1.4.2 實景、v5.18rev3 sim-v1.4.3 實景 三套 iOS App
-    └── v5.20/         實景版 sim-v1.6.0 ～ sim-v1.6.4（離線 HTML＋各版 iOS Xcode 專案）、實景 3D 材質與建模資料包
-        └── iOS原生版_…/  sim-v2.0.0、sim-v2.0.1 原生 iOS（C 物理核心＋SceneKit）Xcode 專案
+    ├── v5.20/         實景版 sim-v1.6.0 ～ sim-v1.6.4（離線 HTML＋各版 iOS Xcode 專案）、實景 3D 材質與建模資料包
+    │   └── iOS原生版_…/  sim-v2.0.0、sim-v2.0.1 原生 iOS（C 物理核心＋SceneKit）Xcode 專案
+    └── v5.22/
+        └── iOS原生版_X40Sim522/  內嵌 ArduPlane 4.7.3 的原生 iOS 模擬器：App 與韌體原始碼 zip、原始碼_Source/、
+                           場景資料/（23 個分割檔）、還原工具與檔案說明、驗證報告
 ```
 
 ## 整理規則
@@ -99,3 +108,6 @@ FlyPlan/
 - v5.16 沒有改機體（沿用 v5.15 的 SCAD 與模型），只更新參數與軟體。v5.17、v5.18 資料夾各自附帶的腳本、Lua、驗證 zip 與舊版歸檔放在 `docs/versions/<版本>/`；v5.18 的 rev2、rev3 文件分別放在 `docs/versions/v5.18_rev2/`、`docs/versions/v5.18_rev3/`。
 - v5.18 資料夾沒有提供整機、外形與起落架預覽 STL，因此這三個檔在 v5.18 起的快照中移除（可由 tag v5.17 取回）；v5.17 沒有提供 simulation_results，同樣移除（可由 tag v5.16 取回）。v5.18 的驗證結果檔 `x40_v5_18_verification.json` 依慣例存為 `sim/simulation_results.json`。
 - iOS 版模擬器依 Drive 原結構保存 Xcode 專案 zip、原始碼、說明與編譯執行檔（未簽章）。
+- v5.22 資料夾的 tools.zip、radio.zip 以解壓後的檔案存放（`docs/versions/v5.22/` 與其 `radio/`），過程資料 zip 依 Drive 原檔放在 `docs/versions/v5.22/過程資料/`；Drive「舊版勿用」的檔案即歷史 commit 中的較早狀態，不另存一份。
+- v5.22 模擬器 X40Sim522 的完整專案由 app zip、firmware zip 與 `場景資料/` 的 23 個分割檔組成，用同資料夾的 `X40Sim522_restore.sh` 組回，步驟見 `X40Sim522 檔案說明.md`。`原始碼_Source/` 只供看差異與歷史，不含 `model.bin`、`break.bin` 與場景資料，不能單獨編譯。約 1.2 GB 的原始地圖圖磚與樹木原始模型沒有收錄。
+- Drive「v5.22 改版目標／過程資料」的 v5.21 原始軌跡、飛控日誌與 CFD 網格／流場分割檔（約 133 MB）未收錄，保留在 Drive；結果彙整與圖檔已收錄在 `docs/versions/v5.22/改版目標/`。
