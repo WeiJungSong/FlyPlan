@@ -87,6 +87,7 @@ FlyPlan 版本演進摘要（每版詳細變更見對應 commit message；以 ta
 | 81 | （無新 tag） | 2026-12-23 | docs: Add v5.22 Taiwan procurement sheet and battery alternatives comparison |
 | 82 | （無新 tag） | 2026-12-23 | simulator: Add X40Sim522 scene data, restore script and file guide, refresh process data |
 | 83 | （無新 tag） | 2026-12-23 | docs: Update README and CHANGELOG for v5.22, X40Sim522 simulator and product standards v1.5 |
+| 84 | （無新 tag） | 2026-12-23 | simulator: Update X40Sim522 validation report (warnings, engine-out and crash tests) and process data |
 
 備註：v5.15 先前依 MW 指示暫不納入；2026-12-21 依 MW「同步所有新增的東西」指示補入（第 32 列）。
 
