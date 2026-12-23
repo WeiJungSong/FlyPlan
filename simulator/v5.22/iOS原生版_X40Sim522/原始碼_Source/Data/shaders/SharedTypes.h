@@ -1,0 +1,34 @@
+// Data layouts shared by Swift and Metal.
+#pragma once
+#include <simd/simd.h>
+#ifndef __METAL_VERSION__
+#include <stdint.h>
+typedef uint16_t ushort_t;
+#else
+typedef ushort ushort_t;
+#endif
+typedef struct {
+    simd_float4x4 vp, invVP;            // camera-relative world (x east, y north, z up) <-> clip, reversed infinite depth
+    simd_float4x4 sh[4];                // camera-relative world -> shadow map (xyz 0..1); 0 aircraft, 1..3 cascades
+    simd_float4 shPar[4];               // x metres covered, y texel size (uv), z depth range m, w normal offset m
+    simd_float4 cam;                    // xyz position, w time s
+    simd_float4 sun, sunCol;            // direction to the sun; illuminance (rgb), w = cloud shadow strength
+    simd_float4 ambUp, ambHor, ambGnd;  // sky radiance averages
+    simd_float4 fog;                    // x extinction 1/m at ground, y 1/scale height, z exposure, w visibility m
+    simd_float4 view;                   // x width y height (pixels) z pixels per radian w 1 = FPV camera
+    simd_float4 hgt;                    // near raster: x offset m, y range m;  far raster: z offset, w range
+    simd_float4 rw, rw2;                // runway: e, n, sin, cos;  half length, half width, paved, -
+    simd_float4 wind;                   // x east y north m/s, z gust, w cloud coverage
+    simd_float4 ac;                     // aircraft position, w = 1 when visible
+    simd_float4 sky;                    // x blend between the two cloud panoramas, y cloud base m, z cloud top m, w sun disc
+    simd_float4 pilot;                  // xyz pilot position (grass is trodden here), w grass quality
+    simd_float4 cloudOff;               // xy drift of the cloud field, z shadow scale
+} FrameU;
+typedef struct { simd_float4 posSize; simd_float4 lod; } TerrainInst;                // corner e,n, cell size, level;  morph start, end
+typedef struct { simd_float4x4 m; simd_float4 tint; } NodeU;                         // aircraft part -> camera-relative world
+typedef struct { simd_float4 orgScale; } ChunkU;                                     // chunk origin (camera relative), scale
+typedef struct { simd_float4 rgbRough; simd_float4 par; } MatU;
+typedef struct { simd_float4 col; simd_float4 par; } ZoneU;                           // rgb a; x kind, y limit alt, z flash, w x-ray pass
+typedef struct { simd_float4 c; simd_float4 r; } TreeTypeU;                           // impostor centre xyz (trunk foot = 0), radius; height, crown
+typedef struct { simd_float4 p; simd_float4 q; } PatchU;                              // grass patch: e, n, size, seed; blades, height scale, width scale
+typedef struct { simd_float4 a, b, c, d, e; } PostU;
