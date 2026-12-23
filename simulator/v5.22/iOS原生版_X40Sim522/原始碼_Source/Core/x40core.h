@@ -67,6 +67,13 @@ void x40_snapshot(X40Core *, double t, X40Snap *out);                           
 int  x40_zone_count(X40Core *); int x40_zone(X40Core *, int i, X40Zone *out);
 float x40_ground(X40Core *, float e, float n); int x40_surface(X40Core *, float e, float n); float x40_top(X40Core *, float e, float n);
 int  x40_design_set(X40Core *, const char *name, double value); int x40_design_get(X40Core *, const char *name, double *value);
+/* crash: the airframe breaks into bodies (list, meshes and part names in break.json of the aircraft) */
+enum { X40_ACT_CHECK = 1, X40_ACT_REPAIR = 2, X40_ACT_REPLACE = 3 };             /* printed part + REPLACE = print again */
+enum { X40_WHY_PIECES = 1, X40_WHY_CRUSHED, X40_WHY_JOINT, X40_WHY_SHOCK, X40_WHY_BENT, X40_WHY_BROKEN, X40_WHY_HIT, X40_WHY_TORN_OFF, X40_WHY_CRACK, X40_WHY_GEARS, X40_WHY_WET };
+typedef struct { int part, action, reason; float value, dist; } X40Damage;       /* value: pieces, mm, joints, g, deg, N; dist: m from the biggest piece */
+int  x40_break_info(X40Core *, int *nbody, int *main_body, double *t0, double *length, int *finished);   /* 0: no crash; length grows while it is computed */
+int  x40_break_pose(X40Core *, double since, float *out, int nbody);              /* 11 floats per body: E N up, quaternion w x y z (aircraft x right y fwd z up -> E N up), crush plane n d (aircraft axes) */
+int  x40_break_report(X40Core *, X40Damage *out, int cap);
 int  x40_record(X40Core *, const char *csv_path);                               /* NULL stops */
 #ifdef __cplusplus
 }

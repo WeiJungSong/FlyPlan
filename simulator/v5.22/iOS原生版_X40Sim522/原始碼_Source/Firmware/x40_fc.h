@@ -34,6 +34,7 @@ typedef struct {
     char mode_name[16];
     int can_arm;            /* the pre-arm checks pass */
     int nav_resets;         /* number of completed x40fc_reset_nav() calls */
+    int mode_reason;        /* why the present mode was entered: ArduPlane ModeReason (1 mode switch, 3 radio failsafe, 4 battery, 10 fence, 53 RTL / AUTOLAND / MANUAL switch) */
 } X40FcState;
 void x40fc_get(X40FcState *out);
 /* STATUSTEXT queue: returns 1 and copies one message (severity 0..7) */

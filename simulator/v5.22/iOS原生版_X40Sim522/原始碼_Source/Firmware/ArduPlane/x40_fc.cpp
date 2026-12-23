@@ -64,7 +64,7 @@ void x40fc_loop_hook(void) {
     static uint32_t last; uint32_t now = AP_HAL::millis(); if (now - last < 20) { return; } last = now;
     X40FcState s; memset(&s, 0, sizeof s); s.ms = now;
     s.mode = int(plane.control_mode->mode_number()); strncpy(s.mode_name, plane.control_mode->name(), sizeof(s.mode_name)-1);
-    s.can_arm = AP_Notify::flags.pre_arm_check; s.nav_resets = nav_done;
+    s.can_arm = AP_Notify::flags.pre_arm_check; s.nav_resets = nav_done; s.mode_reason = int(plane.control_mode_reason);
     s.armed = hal.util->get_soft_armed(); s.flying = plane.is_flying();
     s.roll = plane.ahrs.get_roll_deg(); s.pitch = plane.ahrs.get_pitch_deg(); s.yaw = plane.ahrs.get_yaw_deg();
     s.nav_roll = plane.nav_roll_cd*0.01f; s.nav_pitch = plane.nav_pitch_cd*0.01f;

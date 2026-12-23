@@ -25,7 +25,8 @@ typedef struct {
     simd_float4 cloudOff;               // xy drift of the cloud field, z shadow scale
 } FrameU;
 typedef struct { simd_float4 posSize; simd_float4 lod; } TerrainInst;                // corner e,n, cell size, level;  morph start, end
-typedef struct { simd_float4x4 m; simd_float4 tint; } NodeU;                         // aircraft part -> camera-relative world
+typedef struct { simd_float4x4 m; simd_float4 tint, crush; } NodeU;                  // aircraft part -> camera-relative world; tint.x highlight, tint.w 2 = wreck; crush: plane (n, d) that flattens the part
+typedef struct { simd_float4 p, c; } PuffU;                                          // dust and chips of a crash: xyz relative to the camera, size; rgb, alpha (negative size = hard chip)
 typedef struct { simd_float4 orgScale; } ChunkU;                                     // chunk origin (camera relative), scale
 typedef struct { simd_float4 rgbRough; simd_float4 par; } MatU;
 typedef struct { simd_float4 col; simd_float4 par; } ZoneU;                           // rgb a; x kind, y limit alt, z flash, w x-ray pass

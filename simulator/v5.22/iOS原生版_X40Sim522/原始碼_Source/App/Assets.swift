@@ -57,7 +57,7 @@ struct ZoneInfo { var name: String, rule: String; var kind: Int; var limit: Floa
 final class FieldAssets {
     let id: String, name: String, place: String; let dir: URL; let near: RasterI, far: RasterI; let hNear, hFar, pa, pb, pc, pd, pe, mat, wa, wb, paint: MTLTexture
     let bldV: MTLBuffer, bldI: MTLBuffer; let bldIOffset: Int; var chunks: [Chunk] = []; let trees: MTLBuffer; var cells: [TreeCell] = []; let treeArr: [TreeInst]; let wires: MTLBuffer; let wireSeg: Int
-    let rw: F4, rw2: F4; let rwHdg: Float; let pilot: F2, sock: F2; var zones: [ZoneInfo] = []; var starts: [String] = []; var notes: [String] = []; let alt0: Float; var zmin: [[Float]] = [], zmax: [[Float]] = []; let latlon: (Double, Double)
+    let rw: F4, rw2: F4; let rwHdg: Float; let pilot: F2, sock: F2; var zones: [ZoneInfo] = []; var starts: [String] = [], startPos: [F2] = []; var notes: [String] = []; let alt0: Float; var zmin: [[Float]] = [], zmax: [[Float]] = []; let latlon: (Double, Double)
     static let nOff: Float = -60, nRange: Float = 655.35, fOff: Float = -60, fRange: Float = 6553.5
     func ground(_ e: Float, _ n: Float) -> Float { max(abs(e), abs(n)) < 1535 ? near.at(e, n) : far.at(e, n) }
     init?(_ dir: URL, _ dev: MTLDevice) {
@@ -74,22 +74,36 @@ final class FieldAssets {
         let r = j["runway"] as? [String: Any] ?? [:]; rwHdg = num(r["hdg"]); let h = rwHdg * .pi / 180; rw = F4(num(r["e"]), num(r["n"]), sin(h), cos(h)); rw2 = F4(num(r["len"]) / 2, num(r["wid"]) / 2, num(r["mat"]) == 6 ? 1 : 0, 0); let pl = nums(j["pilot"]), so = nums(j["windsock"]); pilot = F2(pl[0], pl[1]); sock = F2(so[0], so[1]); alt0 = num(j["alt0"]); let o = j["origin"] as? [NSNumber] ?? [25, 121]; latlon = (o[0].doubleValue, o[1].doubleValue)
         for z in (j["zones"] as? [[String: Any]] ?? []) { let q = nums(z["p"]); var p: [F2] = []; for i in 0..<(q.count / 2) { p.append(F2(q[2 * i], q[2 * i + 1])) }; if p.count < 3 { continue }; var lo = p[0], hi = p[0]; for v in p { lo = simd_min(lo, v); hi = simd_max(hi, v) }; zones.append(ZoneInfo(name: z["name"] as? String ?? "", rule: z["rule"] as? String ?? "", kind: Int(num(z["kind"])), limit: num(z["limit"]), p: p, lo: lo, hi: hi)) }
         notes = j["notes"] as? [String] ?? []
-        for s in (j["starts"] as? [[String: Any]] ?? []) { starts.append(s["name"] as? String ?? "?") }
+        for s in (j["starts"] as? [[String: Any]] ?? []) { starts.append(s["name"] as? String ?? "?"); startPos.append(F2(num(s["e"]), num(s["n"]))) }
         // bounds of the terrain quadtree (levels 3...9: node size 256 m ... 16 km) from a coarse sampling
         let base = 128; var mn = [Float](repeating: 1e9, count: base * base), mx = [Float](repeating: -1e9, count: base * base); for y in 0..<base { for x in 0..<base { var a: Float = 1e9, b: Float = -1e9; for v in 0...5 { for u in 0...5 { let e = -16384 + (Float(x) + Float(u) / 5) * 256, n = -16384 + (Float(y) + Float(v) / 5) * 256; let h = ground(e, n); a = min(a, h); b = max(b, h) } }; mn[y * base + x] = a - 8; mx[y * base + x] = b + 8 } }
         zmin = [mn]; zmax = [mx]; var n = base; while n > 1 { let m = n / 2; var a = [Float](repeating: 0, count: m * m), b = a; for y in 0..<m { for x in 0..<m { let i = 2 * y * n + 2 * x; let p = zmin.last!, q = zmax.last!; a[y * m + x] = min(min(p[i], p[i + 1]), min(p[i + n], p[i + n + 1])); b[y * m + x] = max(max(q[i], q[i + 1]), max(q[i + n], q[i + n + 1])) } }; zmin.append(a); zmax.append(b); n = m }
     }
 }
+/// crash model of the aircraft: rigid pieces (break.json / break.bin), in aircraft axes
+final class BreakAssets {
+    struct Part { var id = "", name = "", printed = false; var g: Float = 0; var stl = "" }; struct Body { var part = 0, i0 = 0, ni = 0; var c = F3(); var m: Float = 0 }
+    var parts: [Part] = [], bodies: [Body] = []; let vb: MTLBuffer, ib: MTLBuffer; var extra: [(Int, MatU)] = []
+    init?(_ dir: URL, _ dev: MTLDevice) { let j = json(dir.appendingPathComponent("break.json")); let nv = Int(num(j["nv"])), ni = Int(num(j["ni"])); guard nv > 0, let d = try? Data(contentsOf: dir.appendingPathComponent("break.bin")), d.count >= nv * 28 + ni * 4 else { return nil }
+        vb = d.withUnsafeBytes { dev.makeBuffer(bytes: $0.baseAddress!, length: nv * 28, options: .storageModeShared)! }; ib = d.withUnsafeBytes { dev.makeBuffer(bytes: $0.baseAddress! + nv * 28, length: ni * 4, options: .storageModeShared)! }
+        for p in (j["parts"] as? [[String: Any]] ?? []) { parts.append(Part(id: p["id"] as? String ?? "", name: p["name"] as? String ?? "", printed: p["kind"] as? String == "print", g: num(p["g"]), stl: p["stl"] as? String ?? "")) }
+        for b in (j["bodies"] as? [[String: Any]] ?? []) { let c = nums(b["c"]); bodies.append(Body(part: Int(num(b["part"])), i0: Int(num(b["i0"])), ni: Int(num(b["ni"])), c: F3(c[0], c[1], c[2]), m: num(b["m"]))) }
+        for m in (j["materials"] as? [[String: Any]] ?? []) { let c = nums(m["rgb"]); extra.append((Int(num(m["id"])), MatU(rgbRough: F4(c[0], c[1], c[2], num(m["rough"])), par: F4(num(m["metal"]), 0, 0, 0)))) } }
+}
+/// speed and angle-of-attack limits of the airframe (aircraft.json "limits")
+struct Limits { var stall: Float = 12, alphaWarn: Float = 11.5, alphaStall: Float = 14, max: Float = 26, ne: Float = 30 }
 final class AircraftAssets {
     struct Node { var id: String, kind: String; var ch = 0; var a = F3(), b = F3(); var r: Float = 0; var i0 = 0, ni = 0; var steer = "" }
-    var nodes: [Node] = []; var mats: [MatU] = []; let vb: MTLBuffer, ib: MTLBuffer; let cg: F3; var camPos = F3(0, 0.505, 0.03); var camPitch: Float = 0; var camFov: Float = 117; var name = "", version = ""
+    var nodes: [Node] = []; var mats: [MatU] = [], mats0: [MatU] = []; var limits = Limits(); let brk: BreakAssets?; let vb: MTLBuffer, ib: MTLBuffer; let cg: F3; var camPos = F3(0, 0.505, 0.03); var camPitch: Float = 0; var camFov: Float = 117; var name = "", version = ""
     init?(_ dir: URL, _ dev: MTLDevice) {
-        let j = json(dir.appendingPathComponent("visual.json")); let nv = Int(num(j["nv"])), ni = Int(num(j["ni"])); guard nv > 0, let d = try? Data(contentsOf: dir.appendingPathComponent("model.bin")), d.count >= nv * 28 + ni * 4 else { return nil }
+        let j = json(dir.appendingPathComponent("visual.json")); let nv = Int(num(j["nv"])), ni = Int(num(j["ni"])); brk = BreakAssets(dir, dev); guard nv > 0, let d = try? Data(contentsOf: dir.appendingPathComponent("model.bin")), d.count >= nv * 28 + ni * 4 else { return nil }
         vb = d.withUnsafeBytes { dev.makeBuffer(bytes: $0.baseAddress!, length: nv * 28, options: .storageModeShared)! }; ib = d.withUnsafeBytes { dev.makeBuffer(bytes: $0.baseAddress! + nv * 28, length: ni * 4, options: .storageModeShared)! }; let c = nums(j["cg"]); cg = F3(c[0], c[1], c[2])
         for n in (j["nodes"] as? [[String: Any]] ?? []) { var q = Node(id: n["id"] as? String ?? "", kind: n["kind"] as? String ?? "body"); q.ch = Int(num(n["ch"])); let a = nums(n["a"]), b = nums(n["b"]); if a.count == 3 { q.a = F3(a[0], a[1], a[2]) }; if b.count == 3 { q.b = F3(b[0], b[1], b[2]) }; q.r = num(n["r"]); q.i0 = Int(num(n["i0"])); q.ni = Int(num(n["ni"])); q.steer = n["steer"] as? String ?? ""; nodes.append(q) }
-        for m in (j["materials"] as? [[String: Any]] ?? []) { let c = nums(m["rgb"]); mats.append(MatU(rgbRough: F4(c[0], c[1], c[2], num(m["rough"])), par: F4(num(m["metal"]), 0, 0, 0))) }; while mats.count < 16 { mats.append(MatU(rgbRough: F4(0.5, 0.5, 0.5, 0.6), par: F4())) }
-        let aj = json(dir.appendingPathComponent("aircraft.json")); name = aj["name"] as? String ?? ""; version = aj["version"] as? String ?? ""; if let c = aj["camera"] as? [String: Any] { let p = nums(c["pos"]); if p.count == 3 { camPos = F3(p[0], p[1], p[2]) / 1000 }; camPitch = num(c["pitch"]); camFov = num(c["fov"]) }
+        for m in (j["materials"] as? [[String: Any]] ?? []) { let c = nums(m["rgb"]); mats.append(MatU(rgbRough: F4(c[0], c[1], c[2], num(m["rough"])), par: F4(num(m["metal"]), 0, 0, 0))) }; while mats.count < 16 { mats.append(MatU(rgbRough: F4(0.5, 0.5, 0.5, 0.6), par: F4())) }; for (i, m) in brk?.extra ?? [] where i < 16 { mats[i] = m }; mats0 = mats
+        let aj = json(dir.appendingPathComponent("aircraft.json")); name = aj["name"] as? String ?? ""; version = aj["version"] as? String ?? ""; if let c = aj["camera"] as? [String: Any] { let p = nums(c["pos"]); if p.count == 3 { camPos = F3(p[0], p[1], p[2]) / 1000 }; camPitch = num(c["pitch"]); camFov = num(c["fov"]) }; if let l = aj["limits"] as? [String: Any] { limits = Limits(stall: num(l["v_stall"]), alphaWarn: num(l["alpha_warn"]), alphaStall: num(l["alpha_stall"]), max: num(l["v_max"]), ne: num(l["v_ne"])) }
     }
+    /// colours of the printed parts: main, accent, covers (sRGB hex, nil = as delivered)
+    func paint(_ c: [Int?]) { for (k, i) in [0, 1, 6].enumerated() { var m = mats0[i]; if k < c.count, let h = c[k] { func l(_ s: Int) -> Float { powf(Float((h >> s) & 255) / 255, 2.2) }; m.rgbRough = F4(l(16), l(8), l(0), m.rgbRough.w) }; mats[i] = m } }
 }
 final class SharedAssets {
     let fac, impA, impN, veg, groundA, groundN, noise, waves, cloud: MTLTexture; let vegV, vegI: MTLBuffer; var vegTypes: [(v0: Int, i0: Int, ni: Int)] = []; var treeU: [TreeTypeU] = []; var groundU: [F4] = []
