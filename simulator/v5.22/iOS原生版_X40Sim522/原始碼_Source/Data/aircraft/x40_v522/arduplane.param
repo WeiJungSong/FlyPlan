@@ -13,7 +13,8 @@
 #       are still >= 0.3 and set PTCH2SRV_RMAX_UP / _DN back to 35 / 45.
 #   JE. Radio loss (3 s) and low battery -> AUTOLAND: the firmware lands on the take-off line, in the take-off direction, at the take-off point.
 #       In the first 3 s of a radio loss the aircraft holds height with level wings (FS_SHORT_ACTN 4). Below 10 m it climbs straight ahead before it turns (AUTOLAND_CLIMB 10).
-#       Needs 100 m clear before and after that point. Without a stored take-off direction it falls back to RTL.
+#       Update 2026-12-23 (AUTOLAND_WP_ALT 24, TECS_APPR_SMAX 3): needs 130 m clear ahead of that point, 100 m behind it and 40 m to each side; behind it nothing
+#       higher than 6 m at 60 m or 12 m at 100 m. Wind up to 5 m/s, no tailwind: with 2.5 m/s tailwind it rolls to 170 m. Without a stored take-off direction it falls back to RTL.
 #   JF. Default mode FBWA. CH12: low FBWA, middle TAKEOFF, high CRUISE. CH10 high = MANUAL. CH6 = RTL. CH11 = AUTOLAND. CH9 middle = GPS height.
 #       CH5 (arm) and CH7 (fence) come from logic on the radio, see "x40_v5_22_radio_setup": arming only in FBWA; fence off below 8 m with less than 25 % throttle, on the landing switch, and while the GPS alert is on.
 #   JH. Fence 180 m (v5.21: 235): at 24 m/s with 8 m/s wind the aircraft goes 98 .. 108 m past it, so it stays inside the 300 m visual ring.
@@ -375,10 +376,10 @@ EK3_SRC2_POSZ,3            # v5.22 target 10: GPS height
 EK3_SRC2_YAW,1             # v5.22 target 10: compass
 ARSPD_WIND_GATE,8          # v5.22 target 07: EKF gate; 5 dropped a good sensor after take-off in wind
 TECS_PITCH_MIN,-8          # v5.22 target 04: limits the dive when the airspeed reading drops to zero
-TECS_APPR_SMAX,2.2         # v5.22 target 05: Plane 4.7.3 aims at 0 m for about 2 s after the base-leg loiter; this limits the dive
+TECS_APPR_SMAX,3           # v5.22 update 2026-12-23: 2.2 -> 3, needed for the steeper approach (with 2.2 it touched down up to 93 m long in 2.5 m/s tailwind). Plane 4.7.3 aims at 0 m for about 2 s after the base-leg loiter; this limits the dive
 TECS_LAND_ARSPD,15         # v5.22 target 05
 TECS_LAND_SINK,0.5         # v5.22 target 05
-AUTOLAND_WP_ALT,16         # v5.22 target 05: 16 m at the final way-point = about 11 m high 100 m before the take-off point
+AUTOLAND_WP_ALT,24         # v5.22 update 2026-12-23: 16 -> 24, 14 .. 19 m high 100 m before the take-off point (was 8 .. 14 m); clears the 10 m trees at the Sanchong field
 AUTOLAND_WP_DIST,160       # v5.22 target 05: 110-140 m gave touch-downs up to 80 m short; the circuit goes out to 250 m, the fence does not interrupt AUTOLAND
 AUTOLAND_CLIMB,10          # v5.22 target 21: below 10 m climb straight ahead first, then turn; without it 1 of 12 radio losses on final ended in a crash
 LAND_FLARE_ALT,3           # v5.22 target 05
