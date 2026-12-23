@@ -1,3 +1,25 @@
+# X-40 v5.18 rev3.1 ArduPlane baseline (SpeedyBee F405 Wing, Plane 4.7.x) - rev3.1 of v5.18
+# rev3.1 audit & simulation fixes on top of rev3 (all verified in SIM v1.4.1 / propulsion / Lua / Python selftests):
+#   FK. RUDD_DT_GAIN 15 -> 8: in MANUAL full stick (91 %) + full rudder, RUDD_DT_GAIN 15 added +7.5 % -> 98.5 %
+#       on the outer/live motor (~25.7 A, above the rev3 23.8 A motor-current limit) and pushed 12 m/s one-engine-out
+#       rudder demand to 33.0 deg (> 30 deg limit). RUDD_DT_GAIN 8 caps MANUAL + full rudder at 95.0 % (FBWA at 87.0 %).
+#   FL. THR_SLEWRATE 50 (explicit, Plane default 100 %/s): ramps throttle to TKOFF_THR_MAX (62 %) in 1.24 s instead
+#       of an instantaneous step, eliminating ESC startup inrush spikes and abrupt nose-down pitch kick on TAKEOFF engage.
+#   FM. FLTMODE5 5 -> 7 (CRUISE): exposes CRUISE directly so the pilot can enforce AIRSPEED_MAX (26 m/s) in cruise
+#       without risking 34.0-35.5 m/s overspeed (where ES08MA II @ 6.0 V elevon hinge-moment SF drops to 0.59-0.64).
+#       3-position CH12 switch mapping (FLTMODE1 MANUAL / FLTMODE4 TAKEOFF / FLTMODE6 FBWA) is unchanged; 6-pos / sub-switch
+#       selects CRUISE on slot 5.
+#   FN. Hardware / bench electrical & ESC safety notes (not ArduPilot parameters; verify on bench before Flight 1):
+#       - VTX power (DJI O4 Air Unit Pro: 7.4-26.4 V input, 13.5 W min / ~15-16 W peak at 4K120 + high TX):
+#         * SpeedyBee F405 Wing (full size): set VTX BEC jumper to 12 V (1.13-1.33 A -> 26-37 % margin below 1.8 A BEC
+#           limit; 9 V draws 1.67-1.78 A = 93-99 % of BEC rating and risks thermal brownout).
+#         * SpeedyBee F405 Wing Mini: keep Vv jumper on VBAT (default, 4S 13.2-16.8 V); NEVER select 5V/6V BEC.
+#       - ESC Stop Brake: enable Damped Light / Motor Stop Brake in BLHeli32 / AM32 configurator (raises landing
+#         prop-strike sink-rate threshold from 0.95/1.25 m/s to 1.65/1.50 m/s and improves glide L/D from 4.49 to 5.46).
+#       - Flight 1 (ARSPD_USE = 0): TAKEOFF rotates on GPS ground speed 14 m/s; in a 3 m/s tailwind, rotation airspeed
+#         is only 11.0 m/s (= AIRSPEED_STALL). Perform Flight 1 takeoff strictly upwind or in MANUAL until ARSPD_USE = 1.
+#
+# ---- rev3 header (unchanged items) ----
 # X-40 v5.18 rev3 ArduPlane baseline (SpeedyBee F405 Wing, Plane 4.7.x) - rev3 of v5.18
 # rev3 changes (simulated in SIM v1.4.1 and the v5.18 propulsion model, see "X40 v5.18 rev3 改進說明"):
 #   FA. Counter-rotating props: left APC 7x5E (CCW seen from the front), right APC 7x5EP (CW seen from the front), both
@@ -16,8 +38,9 @@
 #       needs 90.7 %). Motor 23.8 A / 335 W (X2212 KV1400: 28 A 15 s, 365 W), battery 44.3 A. Re-enter RC3_MAX after
 #       every radio calibration and check SERVO3/4 = 1910 us at full stick in MANUAL (bench, props off).
 #   FF. Overspeed: FBWA at THR_MAX reaches 34.0 m/s (rev2 30.8), MANUAL full stick 35.5 m/s; ArduPlane limits airspeed
-#       only in auto-throttle modes. Radio script x40st3.lua (FAST >= 24 m/s tone, OVERSPEED >= 26 m/s haptic) and Pi
-#       logger rev3 (FC-log annotation). Hold <= 26 m/s (AIRSPEED_MAX, verified envelope); use CRUISE for cruise.
+#       only in auto-throttle modes. Radio script x40st3_1.lua (FAST >= 24 m/s tone, OVERSPEED >= 26 m/s haptic,
+#       ASPD_FAULT pitot-blocked alert) and Pi logger rev3.1 (FC-log annotation). Hold <= 26 m/s (AIRSPEED_MAX);
+#       use CRUISE (FLTMODE5) for cruise.
 #   FG. Vertical fence: best steady climb at the MANUAL limit is 16.5 m/s (rev2 at 100 %: 14.8 m/s; the v5.18 DD case
 #       used 12.3 m/s although THR_MAX does not limit MANUAL). Overshoot 16.5 m -> FENCE_ALT_MAX 45 -> 41
 #       (41 + 16.5 + 1.5 m baro = 59.0 m < 60 m), margin warning at 36 m, RTL_ALTITUDE / FENCE_RET_ALT 35 -> 31.
@@ -41,8 +64,8 @@
 #       TKOFF_ALT 30 (default 50 is above FENCE_ALT_MAX 45), TKOFF_DIST 150 (loiter circle 50 m stays < FENCE_RADIUS 235),
 #       TKOFF_LVL_ALT 5, LEVEL_ROLL_LIMIT 5 (explicit default).
 #   Procedure: arm in MANUAL with throttle at zero, line up, switch to TAKEOFF: throttle goes to TKOFF_THR_MAX (rev3: 62 %)
-#   at once, the nose wheel holds the runway heading (GROUND_STEER_ALT 5, STEER2SRV_*), rotation starts at
-#   TKOFF_ROTATE_SPD 14 m/s, climb at TKOFF_LVL_PITCH 8 deg to TKOFF_ALT, then loiter; switch to MANUAL to fly.
+#   at THR_SLEWRATE (50 %/s = 1.24 s ramp), the nose wheel holds the runway heading (GROUND_STEER_ALT 5, STEER2SRV_*),
+#   rotation starts at TKOFF_ROTATE_SPD 14 m/s, climb at TKOFF_LVL_PITCH 8 deg to TKOFF_ALT, then loiter; switch to MANUAL.
 #   TAKEOFF needs a GPS fix and a home position.
 #
 # Based on: X-40 v5.18 ArduPlane baseline (review of v5.17 rev3/rev3.1)
@@ -55,7 +78,7 @@
 #       (FENCE_OPTIONS bit 2); the RTL action happens at the fence line itself. FENCE_MARGIN_XY range is 0..50 m (60 was
 #       out of range). The v5.17 turn-back simulation (up to 62.2 m past the trigger point at 16 m/s + 5 m/s tailwind)
 #       therefore applies beyond the fence line: FENCE_RADIUS 300 -> 235 (300 m VLOS ring - 65 m), and every inclusion
-#       polygon must be drawn >= 65 m inside the legal boundary (x40_ground_telemetry_v5_18.py --legal checks it).
+#       polygon must be drawn >= 65 m inside the legal boundary (x40_ground_telemetry_v5_18_rev3_1.py --legal checks it).
 #       FENCE_MARGIN_XY 60 -> 40 (early warning only).
 #   DD. Vertical fence: the propulsion model gives 12.3 m/s climb at THR_MAX 90 % (MANUAL, full pack) and 8.9 m/s in an
 #       FBWA zoom from 26 m/s; simulated overshoot after the altitude breach is up to 12.4 m. With 1.5 m baro error,
@@ -69,15 +92,15 @@
 #       ~20 %), BATT_CRT_VOLT 13.2 (3.30 V/cell ~9 %), BATT_ARM_VOLT 15.2 (3.80 V/cell ~60 %), BATT_CAPACITY 4200 -> 4000
 #       (usable at 10-30 A), so BATT_LOW_MAH 1050 / BATT_CRT_MAH 420 fire at ~26 % / ~10 % real charge.
 #   DG. Pi Zero 2 W STATUSTEXT is written to the FC dataflash log only (GCS_MAVLINK::handle_statustext); it is not shown
-#       on the DJI OSD. Pilot stall alert = radio script x40stl.lua (haptic + tones). OSD shows ASPEED / ASPD1.
+#       on the DJI OSD. Pilot stall alert = radio script x40st3_1.lua (haptic + tones). OSD shows ASPEED / ASPD1.
 #
 # ---- serial ports (ArduPilot default UART order for SpeedyBeeF405WING) ----
 SERIAL1_PROTOCOL,23        # UART1: ELRS / CRSF receiver
 SERIAL2_PROTOCOL,16        # ESC telemetry (UART2 as normal UART: BRD_ALT_CONFIG 1; set -1 if no TLM wire)
 SERIAL3_PROTOCOL,5         # UART3: GPS (Foxeer M10Q-250 or Matek M10Q-5883; compass on I2C)
-SERIAL4_PROTOCOL,2         # UART4: MAVLink2 to Raspberry Pi Zero 2 W (x40_pi_stall_logger_v5_18.py: FC-log annotation + crash log)
+SERIAL4_PROTOCOL,2         # UART4: MAVLink2 to Raspberry Pi Zero 2 W (x40_pi_stall_logger_v5_18_rev3_1.py: FC-log + crash log)
 SERIAL4_BAUD,921
-SERIAL5_PROTOCOL,42        # UART5 (DJI connector): DisplayPort OSD to DJI O4 Air Unit Pro
+SERIAL5_PROTOCOL,42        # UART5 (DJI connector): DisplayPort OSD to DJI O4 Air Unit Pro (12V BEC on F405 Wing / VBAT on Wing Mini)
 SERIAL5_BAUD,115           # DisplayPort 115.2 kbaud
 SERIAL6_PROTOCOL,-1        # UART6: on-board wireless module off in flight
 OSD_TYPE,5                 # MSP DisplayPort
@@ -95,7 +118,7 @@ SERVO6_FUNCTION,26         # S6 GroundSteering: steerable nose gear (EMAX ES08MA
 SERVO6_MIN,1300
 SERVO6_TRIM,1500
 SERVO6_MAX,1700
-RUDD_DT_GAIN,15
+RUDD_DT_GAIN,8             # rev3.1 FK: caps MANUAL+full-rudder motor at 95.0 % (vs 98.5 % @ 15) and reduces OEI rudder saturation
 GROUND_STEER_ALT,5
 STEER2SRV_P,4
 STEER2SRV_I,0.1
@@ -106,6 +129,7 @@ STEER2SRV_DRTSPD,5
 STEER2SRV_DRTFCT,2.0
 STEER2SRV_DRTMIN,300
 THR_MAX,83                 # rev3 FC: thrust >= rev2 THR_MAX 90 at all speeds; model 36.7 A battery (full pack), P50B 60 A continuous
+THR_SLEWRATE,50            # rev3.1 FL: 50 %/s ramp (1.24 s to 62 % TAKEOFF throttle), avoids inrush & pitch-down kick
 #
 # ---- airspeed (MS4525DO on I2C) ----
 AIRSPEED_STALL,11.0
@@ -116,7 +140,7 @@ AIRSPEED_MAX,26
 SCALING_SPEED,16
 TRIM_THROTTLE,45          # rev3 FD: model 41-49 % for level 16 m/s (APC 7x5E); confirm with CTUN.ThO
 ARSPD_TYPE,1
-ARSPD_USE,0                # MAIDEN SAFETY: keep 0 on Flight 1 while ARSPD_AUTOCAL=1 calibrates ratio; set to 1 on Flight 2
+ARSPD_USE,0                # MAIDEN SAFETY: keep 0 on Flight 1 while ARSPD_AUTOCAL=1 calibrates ratio; set to 1 on Flight 2 (Flight 1 upwind/MANUAL only!)
 ARSPD_AUTOCAL,1
 ARSPD_OPTIONS,11           # SpeedMismatchDisable + AllowSpeedMismatchRecovery + UseEkf3Consistency
 ARSPD_WIND_MAX,10
@@ -158,12 +182,12 @@ RC6_OPTION,4               # RTL switch
 RC7_OPTION,11              # v5.17 CQ: Fence Enable/Disable override switch (safety escape hatch for FENCE_OPTIONS bit 0)
 RC11_OPTION,46             # RC override enable switch: keep CH11 fixed LOW in EdgeTX
 FLTMODE_CH,12              # ELRS hybrid switch channel
-FLTMODE1,0                 # rev2 EE: MANUAL (switch low)
+FLTMODE1,0                 # rev2 EE: MANUAL (3-pos switch low)
 FLTMODE2,0                 # MANUAL
 FLTMODE3,13                # TAKEOFF
-FLTMODE4,13                # rev2 EE: TAKEOFF (switch middle)
-FLTMODE5,5                 # FBWA
-FLTMODE6,5                 # rev2 EE: FBWA (switch high); CRUISE (7) can replace FLTMODE3 / FLTMODE5 on a 6-position switch
+FLTMODE4,13                # rev2 EE: TAKEOFF (3-pos switch middle)
+FLTMODE5,7                 # rev3.1 FM: CRUISE (enforces AIRSPEED_MAX 26 m/s; selectable via 6-pos/sub-switch)
+FLTMODE6,5                 # rev2 EE: FBWA (3-pos switch high)
 INITIAL_MODE,0             # rev2 EE: boot in MANUAL
 #
 # ---- RTL / loiter / takeoff (steerable tricycle gear) ----
