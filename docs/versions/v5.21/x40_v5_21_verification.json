@@ -1,0 +1,3271 @@
+{
+ "version": "X-40 v5.21 verification (review of v5.20)",
+ "date": "2026-12-22",
+ "status": "simulation only - no flight data; control laws ported from ArduPlane 4.7.3 source, ArduPilot SITL not run",
+ "mass": {
+  "v520_model_g": 1505.4,
+  "shell_v520_g": 603,
+  "outer_skin_cm2": 13281,
+  "all_wall_cm2": 20334,
+  "solid_volume_cm3": 20792,
+  "cases": {
+   "0.045 g/cm2, no infill": [
+    1831,
+    25.8
+   ],
+   "0.045 g/cm2, 2 % infill": [
+    2097,
+    62
+   ],
+   "0.045 g/cm2, 3 % infill": [
+    2229,
+    81
+   ],
+   "v5.21 spec 0.032 g/cm2, 2 % infill, open y seams": [
+    1710,
+    0
+   ],
+   "0.032 g/cm2, 3 % infill": [
+    1833,
+    8
+   ]
+  },
+  "note": "[AUW g, nose ballast g for CG y = 0; v5.21 spec needs none, CG y +2.7 mm]",
+  "masses_simulated_kg": [
+   1.505,
+   1.72,
+   1.85,
+   1.95
+  ]
+ },
+ "cfd": {
+  "full model 359403 cells, 14 m/s, kOmegaSST": {
+   "a4 b0": {
+    "CL": 0.1853,
+    "CD": 0.0249,
+    "Cm": -0.0098
+   },
+   "a4 b8": {
+    "CL": 0.185,
+    "CY": -0.0595,
+    "Cl": -0.00702,
+    "Cn": 0.01318
+   },
+   "a10 b0 (NOT used: premature separation on the coarse mesh)": {
+    "CL": 0.428,
+    "CD": 0.0806,
+    "Cm": -0.0466
+   }
+  },
+  "refined half model 705944 cells": {
+   "a10": {
+    "CL": 0.503,
+    "CD": 0.054,
+    "Cm": -0.0412
+   },
+   "a13 (mean of iterations 350-450, oscillating +-0.012)": {
+    "CL": 0.5869,
+    "CD": 0.0976,
+    "Cm": -0.0465
+   }
+  },
+  "reference": "CG y 0, z 11.6 mm; S 0.527 m2, b 1.216 m, c 0.528 m"
+ },
+ "battery": {
+  "v5.20": {
+   "A": [
+    0,
+    272
+   ],
+   "B": [
+    77,
+    150
+   ],
+   "C": [
+    16,
+    112
+   ],
+   "D": [
+    43,
+    854
+   ],
+   "E": [
+    0,
+    238
+   ],
+   "F": [
+    0,
+    272
+   ],
+   "G": [
+    50,
+    178
+   ],
+   "H": [
+    85,
+    224
+   ],
+   "I": [
+    2,
+    112
+   ],
+   "J": [
+    0,
+    112
+   ],
+   "K": [
+    73,
+    120
+   ],
+   "L": [
+    1,
+    168
+   ],
+   "M": [
+    4,
+    84
+   ],
+   "total": [
+    351,
+    2896
+   ]
+  },
+  "v5.20_failures": [
+   [
+    "B",
+    "nom172",
+    "hot gain mod V17 s1",
+    "phi98,stall3.8s"
+   ],
+   [
+    "B",
+    "nom172",
+    "hot gain mod V17 s2",
+    "phi75"
+   ],
+   [
+    "B",
+    "nom172",
+    "hot gain mod V17 s3",
+    "depart,phi108,stall4.5s"
+   ],
+   [
+    "B",
+    "nom172",
+    "hot gain mod V17 s4",
+    "phi78"
+   ],
+   [
+    "B",
+    "nom172",
+    "hot gain mod V17 s5",
+    "phi88,stall2.8s"
+   ],
+   [
+    "B",
+    "nom172",
+    "hot gain mod V17 s6",
+    "phi96"
+   ],
+   [
+    "B",
+    "nom172",
+    "hot gain mod V17 s7",
+    "phi96,stall2.6s"
+   ],
+   [
+    "B",
+    "nom172",
+    "hot gain mod V17 s8",
+    "phi83,stall3.0s"
+   ],
+   [
+    "B",
+    "nom172",
+    "hands off MANUAL 4 s -> FBWA",
+    "hloss39"
+   ],
+   [
+    "D",
+    "nom172",
+    "flat spin 250/s V8",
+    "norecover,hloss82"
+   ],
+   [
+    "D",
+    "nom172",
+    "MANUAL full-aft+ail+1+rud 2.5 s -> FBWA",
+    "norecover,hloss83"
+   ],
+   [
+    "D",
+    "nom172",
+    "MANUAL full-aft+ail-1+rud 2.5 s -> FBWA",
+    "norecover,hloss83"
+   ],
+   [
+    "G",
+    "nom172",
+    "RTL full-throttle stick, wind 5 s1",
+    "Vmax27"
+   ],
+   [
+    "G",
+    "nom172",
+    "RTL full-throttle stick, wind 5 s2",
+    "Vmax27"
+   ],
+   [
+    "G",
+    "nom172",
+    "RTL full-throttle stick, wind 8 s1",
+    "Vmax29"
+   ],
+   [
+    "G",
+    "nom172",
+    "RTL full-throttle stick, wind 8 s2",
+    "Vmax27"
+   ],
+   [
+    "G",
+    "nom172",
+    "RTL full-throttle stick, wind 10 s1",
+    "Vmax30"
+   ],
+   [
+    "G",
+    "nom172",
+    "RTL full-throttle stick, wind 10 s2",
+    "Vmax29"
+   ],
+   [
+    "H",
+    "nom172",
+    "mode0 stick r0.5 p0 t0.45",
+    "crash,depart,low-0,mode1"
+   ],
+   [
+    "H",
+    "nom172",
+    "mode0 stick r-1 p0 t0.45",
+    "crash,depart,low-0,mode1"
+   ],
+   [
+    "H",
+    "nom172",
+    "mode0 stick r1 p0.5 t0.6",
+    "crash,depart,low-0,mode1"
+   ],
+   [
+    "H",
+    "nom172",
+    "mode0 stick r0 p-0.5 t0.45",
+    "crash,depart,low-0,mode1"
+   ],
+   [
+    "H",
+    "nom172",
+    "mode0 stick r0 p0 t1",
+    "low8"
+   ],
+   [
+    "K",
+    "nom172",
+    "w-4/0 s1",
+    "crash2,prop,depart"
+   ],
+   [
+    "K",
+    "nom172",
+    "w-4/0 s2",
+    "crash2,prop"
+   ],
+   [
+    "K",
+    "nom172",
+    "w-4/0 s3",
+    "crash2,prop,vz1.5,depart"
+   ],
+   [
+    "K",
+    "nom172",
+    "w-7/0 s1",
+    "crash2,prop,depart"
+   ],
+   [
+    "K",
+    "nom172",
+    "w-7/0 s2",
+    "crash2,tip,prop,depart"
+   ],
+   [
+    "K",
+    "nom172",
+    "w-7/0 s3",
+    "crash2,prop,vz1.9,depart"
+   ],
+   [
+    "K",
+    "nom172",
+    "w-4/3 s1",
+    "crash2,tip,depart"
+   ],
+   [
+    "K",
+    "nom172",
+    "w-4/3 s2",
+    "crash2,prop,depart"
+   ],
+   [
+    "K",
+    "nom172",
+    "w-4/3 s3",
+    "crash2,prop,vz1.6,depart"
+   ],
+   [
+    "K",
+    "nom172",
+    "w0/3 s1",
+    "crash2,prop,depart"
+   ],
+   [
+    "K",
+    "nom172",
+    "w1.5/0 s2",
+    "crash1,prop,depart"
+   ],
+   [
+    "B",
+    "light",
+    "hot gain mod V17 s1",
+    "phi99,stall2.7s"
+   ],
+   [
+    "B",
+    "light",
+    "hot gain mod V17 s2",
+    "phi77,stall2.9s"
+   ],
+   [
+    "B",
+    "light",
+    "hot gain mod V17 s3",
+    "depart,phi108,stall3.7s"
+   ],
+   [
+    "B",
+    "light",
+    "hot gain mod V17 s4",
+    "phi78"
+   ],
+   [
+    "B",
+    "light",
+    "hot gain mod V17 s5",
+    "depart,phi110,stall2.6s"
+   ],
+   [
+    "B",
+    "light",
+    "hot gain mod V17 s6",
+    "phi88"
+   ],
+   [
+    "B",
+    "light",
+    "hot gain mod V17 s7",
+    "phi88"
+   ],
+   [
+    "B",
+    "light",
+    "hot gain mod V17 s8",
+    "phi83,stall3.4s"
+   ],
+   [
+    "B",
+    "light",
+    "hands off MANUAL 4 s -> FBWA",
+    "hloss33"
+   ],
+   [
+    "D",
+    "light",
+    "flat spin 250/s V8",
+    "norecover,hloss78"
+   ],
+   [
+    "G",
+    "light",
+    "RTL full-throttle stick, wind 5 s1",
+    "Vmax27"
+   ],
+   [
+    "G",
+    "light",
+    "RTL full-throttle stick, wind 5 s2",
+    "Vmax27"
+   ],
+   [
+    "G",
+    "light",
+    "RTL full-throttle stick, wind 8 s1",
+    "Vmax29"
+   ],
+   [
+    "G",
+    "light",
+    "RTL full-throttle stick, wind 8 s2",
+    "Vmax28"
+   ],
+   [
+    "G",
+    "light",
+    "RTL full-throttle stick, wind 10 s1",
+    "Vmax30"
+   ],
+   [
+    "G",
+    "light",
+    "RTL full-throttle stick, wind 10 s2",
+    "Vmax29"
+   ],
+   [
+    "H",
+    "light",
+    "mode0 stick r0.5 p0 t0.45",
+    "crash,depart,low-0,mode1"
+   ],
+   [
+    "H",
+    "light",
+    "mode0 stick r-1 p0 t0.45",
+    "crash,depart,low-0,mode1"
+   ],
+   [
+    "H",
+    "light",
+    "mode0 stick r1 p0.5 t0.6",
+    "depart,low-0"
+   ],
+   [
+    "H",
+    "light",
+    "mode0 stick r0 p1 t0.45",
+    "depart"
+   ],
+   [
+    "H",
+    "light",
+    "mode0 stick r0 p-0.5 t0.45",
+    "crash,depart,low-0,mode1"
+   ],
+   [
+    "K",
+    "light",
+    "w-4/0 s1",
+    "crash2,prop,depart"
+   ],
+   [
+    "K",
+    "light",
+    "w-4/0 s2",
+    "crash2,tip,prop,depart"
+   ],
+   [
+    "K",
+    "light",
+    "w-4/0 s3",
+    "crash1,prop,depart"
+   ],
+   [
+    "K",
+    "light",
+    "w-7/0 s1",
+    "crash2,tip,prop,depart"
+   ],
+   [
+    "K",
+    "light",
+    "w-7/0 s3",
+    "crash1,prop,depart"
+   ],
+   [
+    "K",
+    "light",
+    "w-4/3 s1",
+    "crash1,tip,prop,depart"
+   ],
+   [
+    "K",
+    "light",
+    "w-4/3 s2",
+    "crash2,prop,depart"
+   ],
+   [
+    "K",
+    "light",
+    "w-4/3 s3",
+    "crash1,prop,depart"
+   ],
+   [
+    "K",
+    "light",
+    "w0/3 s3",
+    "crash1,prop,depart"
+   ],
+   [
+    "B",
+    "heavy",
+    "hot gain mod V17 s1",
+    "phi97,stall3.8s"
+   ],
+   [
+    "B",
+    "heavy",
+    "hot gain mod V17 s2",
+    "phi78,stall2.6s"
+   ],
+   [
+    "B",
+    "heavy",
+    "hot gain mod V17 s3",
+    "depart,phi109,stall4.9s"
+   ],
+   [
+    "B",
+    "heavy",
+    "hot gain mod V17 s4",
+    "phi81"
+   ],
+   [
+    "B",
+    "heavy",
+    "hot gain mod V17 s5",
+    "phi87"
+   ],
+   [
+    "B",
+    "heavy",
+    "hot gain mod V17 s6",
+    "phi81"
+   ],
+   [
+    "B",
+    "heavy",
+    "hot gain mod V17 s7",
+    "phi89,stall2.6s"
+   ],
+   [
+    "B",
+    "heavy",
+    "hot gain mod V17 s8",
+    "stall2.6s"
+   ],
+   [
+    "B",
+    "heavy",
+    "hands off MANUAL 4 s -> FBWA",
+    "hloss42"
+   ],
+   [
+    "C",
+    "heavy",
+    "roll+1+pull V15",
+    "stall1.9"
+   ],
+   [
+    "C",
+    "heavy",
+    "roll-1+pull V15",
+    "stall1.9"
+   ],
+   [
+    "D",
+    "heavy",
+    "flat spin 250/s V8",
+    "norecover,hloss85"
+   ],
+   [
+    "D",
+    "heavy",
+    "MANUAL full-aft+ail+1+rud 2.5 s -> FBWA",
+    "norecover,hloss85"
+   ],
+   [
+    "D",
+    "heavy",
+    "MANUAL full-aft+ail-1+rud 2.5 s -> FBWA",
+    "norecover,hloss85"
+   ],
+   [
+    "G",
+    "heavy",
+    "RTL full-throttle stick, wind 5 s1",
+    "Vmax27"
+   ],
+   [
+    "G",
+    "heavy",
+    "RTL full-throttle stick, wind 5 s2",
+    "Vmax27"
+   ],
+   [
+    "G",
+    "heavy",
+    "RTL full-throttle stick, wind 8 s1",
+    "Vmax29"
+   ],
+   [
+    "G",
+    "heavy",
+    "RTL full-throttle stick, wind 8 s2",
+    "Vmax28"
+   ],
+   [
+    "G",
+    "heavy",
+    "RTL full-throttle stick, wind 10 s1",
+    "Vmax30"
+   ],
+   [
+    "G",
+    "heavy",
+    "RTL full-throttle stick, wind 10 s2",
+    "Vmax28"
+   ],
+   [
+    "H",
+    "heavy",
+    "mode0 stick r0 p0 t0.45",
+    "low6"
+   ],
+   [
+    "H",
+    "heavy",
+    "mode0 stick r0.5 p0 t0.45",
+    "crash,depart,low-0,mode1"
+   ],
+   [
+    "H",
+    "heavy",
+    "mode0 stick r-1 p0 t0.45",
+    "crash,depart,low-0,mode1"
+   ],
+   [
+    "H",
+    "heavy",
+    "mode0 stick r1 p0.5 t0.6",
+    "crash,depart,low-0,mode1"
+   ],
+   [
+    "H",
+    "heavy",
+    "mode0 stick r0 p-0.5 t0.45",
+    "crash,depart,low-0,mode1"
+   ],
+   [
+    "H",
+    "heavy",
+    "mode0 stick r0 p0 t0.012",
+    "low6"
+   ],
+   [
+    "H",
+    "heavy",
+    "mode0 stick r0 p0 t1",
+    "low5"
+   ],
+   [
+    "K",
+    "heavy",
+    "w-4/0 s1",
+    "crash2,prop,depart"
+   ],
+   [
+    "K",
+    "heavy",
+    "w-4/0 s2",
+    "crash2,tip,prop,depart"
+   ],
+   [
+    "K",
+    "heavy",
+    "w-4/0 s3",
+    "crash1,tip,prop,depart"
+   ],
+   [
+    "K",
+    "heavy",
+    "w-7/0 s1",
+    "crash2,prop,vz1.5,depart"
+   ],
+   [
+    "K",
+    "heavy",
+    "w-7/0 s2",
+    "crash2,prop,depart"
+   ],
+   [
+    "K",
+    "heavy",
+    "w-7/0 s3",
+    "crash2,prop,vz2.3,depart"
+   ],
+   [
+    "K",
+    "heavy",
+    "w-4/3 s1",
+    "crash2,tip,prop,depart"
+   ],
+   [
+    "K",
+    "heavy",
+    "w-4/3 s2",
+    "crash2,depart"
+   ],
+   [
+    "K",
+    "heavy",
+    "w-4/3 s3",
+    "crash1,tip,prop,depart"
+   ],
+   [
+    "B",
+    "max195",
+    "hot gain mod V17 s1",
+    "phi93,stall4.1s"
+   ],
+   [
+    "B",
+    "max195",
+    "hot gain mod V17 s2",
+    "phi82,stall3.3s"
+   ],
+   [
+    "B",
+    "max195",
+    "hot gain mod V17 s3",
+    "depart,phi114,stall4.5s"
+   ],
+   [
+    "B",
+    "max195",
+    "hot gain mod V17 s4",
+    "phi83"
+   ],
+   [
+    "B",
+    "max195",
+    "hands off MANUAL 4 s -> FBWA",
+    "hloss45,V26"
+   ],
+   [
+    "C",
+    "max195",
+    "roll+1+pull V15",
+    "stall3.1"
+   ],
+   [
+    "C",
+    "max195",
+    "roll-1+pull V15",
+    "stall3.1"
+   ],
+   [
+    "C",
+    "max195",
+    "roll+1+pull V17",
+    "stall2.0"
+   ],
+   [
+    "C",
+    "max195",
+    "roll-1+pull V17",
+    "stall2.0"
+   ],
+   [
+    "D",
+    "max195",
+    "flat spin 250/s V8",
+    "norecover,hloss88"
+   ],
+   [
+    "D",
+    "max195",
+    "MANUAL full-aft+ail+1+rud 2.5 s -> FBWA",
+    "norecover,hloss89"
+   ],
+   [
+    "D",
+    "max195",
+    "MANUAL full-aft+ail-1+rud 2.5 s -> FBWA",
+    "norecover,hloss89"
+   ],
+   [
+    "G",
+    "max195",
+    "RTL full-throttle stick, wind 5 s1",
+    "Vmax27"
+   ],
+   [
+    "G",
+    "max195",
+    "RTL full-throttle stick, wind 8 s1",
+    "Vmax29"
+   ],
+   [
+    "G",
+    "max195",
+    "RTL full-throttle stick, wind 10 s1",
+    "Vmax30"
+   ],
+   [
+    "H",
+    "max195",
+    "mode0 stick r0 p0 t0.45",
+    "low4"
+   ],
+   [
+    "H",
+    "max195",
+    "mode0 stick r0.5 p0 t0.45",
+    "crash,depart,low-0,mode1"
+   ],
+   [
+    "H",
+    "max195",
+    "mode0 stick r-1 p0 t0.45",
+    "crash,depart,low-0,mode1"
+   ],
+   [
+    "H",
+    "max195",
+    "mode0 stick r1 p0.5 t0.6",
+    "crash,depart,low-0,mode1"
+   ],
+   [
+    "H",
+    "max195",
+    "mode0 stick r0 p-0.5 t0.45",
+    "crash,depart,low-0,mode1"
+   ],
+   [
+    "H",
+    "max195",
+    "mode0 stick r0 p0 t0.012",
+    "low4"
+   ],
+   [
+    "H",
+    "max195",
+    "mode0 stick r0 p0 t1",
+    "low3"
+   ],
+   [
+    "K",
+    "max195",
+    "w-4/0 s1",
+    "crash1,prop,depart"
+   ],
+   [
+    "K",
+    "max195",
+    "w-7/0 s1",
+    "crash2,prop,depart"
+   ],
+   [
+    "K",
+    "max195",
+    "w-4/3 s1",
+    "crash1,tip,prop,depart"
+   ],
+   [
+    "K",
+    "max195",
+    "w0/3 s1",
+    "crash2,tip,prop,depart"
+   ],
+   [
+    "M",
+    "max195",
+    "TAKEOFF->loiter 70 s w-10 arspd0",
+    "V27"
+   ],
+   [
+    "B",
+    "aft",
+    "hot gain mod V17 s1",
+    "phi98"
+   ],
+   [
+    "B",
+    "aft",
+    "hot gain mod V17 s2",
+    "phi92,stall3.8s"
+   ],
+   [
+    "B",
+    "aft",
+    "hot gain mod V17 s3",
+    "depart,phi116,stall5.3s"
+   ],
+   [
+    "B",
+    "aft",
+    "hot gain mod V17 s4",
+    "phi88"
+   ],
+   [
+    "B",
+    "aft",
+    "hands off MANUAL 4 s -> FBWA",
+    "hloss35"
+   ],
+   [
+    "D",
+    "aft",
+    "flat spin 250/s V8",
+    "norecover,hloss82"
+   ],
+   [
+    "D",
+    "aft",
+    "MANUAL full-aft+ail+1+rud 2.5 s -> FBWA",
+    "norecover,hloss82"
+   ],
+   [
+    "D",
+    "aft",
+    "MANUAL full-aft+ail-1+rud 2.5 s -> FBWA",
+    "norecover,hloss82"
+   ],
+   [
+    "G",
+    "aft",
+    "RTL full-throttle stick, wind 5 s1",
+    "Vmax27"
+   ],
+   [
+    "G",
+    "aft",
+    "RTL full-throttle stick, wind 8 s1",
+    "Vmax29"
+   ],
+   [
+    "G",
+    "aft",
+    "RTL full-throttle stick, wind 10 s1",
+    "Vmax30"
+   ],
+   [
+    "H",
+    "aft",
+    "mode0 stick r0.5 p0 t0.45",
+    "crash,depart,low-0,mode1"
+   ],
+   [
+    "H",
+    "aft",
+    "mode0 stick r-1 p0 t0.45",
+    "crash,depart,low-0,mode1"
+   ],
+   [
+    "H",
+    "aft",
+    "mode0 stick r1 p0.5 t0.6",
+    "crash,depart,low-0,mode1"
+   ],
+   [
+    "H",
+    "aft",
+    "mode0 stick r0 p1 t0.45",
+    "depart"
+   ],
+   [
+    "H",
+    "aft",
+    "mode0 stick r0 p-0.5 t0.45",
+    "crash,depart,low-0,mode1"
+   ],
+   [
+    "K",
+    "aft",
+    "w-4/0 s1",
+    "crash2,prop,depart"
+   ],
+   [
+    "K",
+    "aft",
+    "w-7/0 s1",
+    "crash1,tip,prop,depart"
+   ],
+   [
+    "K",
+    "aft",
+    "w-4/3 s1",
+    "crash2,tip,prop,depart"
+   ],
+   [
+    "K",
+    "aft",
+    "w1.5/0 s1",
+    "crash2,prop,depart"
+   ],
+   [
+    "B",
+    "fwd",
+    "hot gain mod V17 s1",
+    "depart,phi101"
+   ],
+   [
+    "B",
+    "fwd",
+    "hot gain mod V17 s2",
+    "phi86"
+   ],
+   [
+    "B",
+    "fwd",
+    "hot gain mod V17 s3",
+    "phi88,stall2.8s"
+   ],
+   [
+    "B",
+    "fwd",
+    "hands off MANUAL 4 s -> FBWA",
+    "hloss44"
+   ],
+   [
+    "C",
+    "fwd",
+    "roll+1+pull V15",
+    "stall1.0"
+   ],
+   [
+    "C",
+    "fwd",
+    "roll-1+pull V15",
+    "stall1.0"
+   ],
+   [
+    "D",
+    "fwd",
+    "phi180 th75 V9",
+    "hloss66"
+   ],
+   [
+    "D",
+    "fwd",
+    "flat spin 250/s V8",
+    "norecover,hloss83"
+   ],
+   [
+    "D",
+    "fwd",
+    "MANUAL full-aft+ail+1+rud 2.5 s -> FBWA",
+    "norecover,hloss83"
+   ],
+   [
+    "D",
+    "fwd",
+    "MANUAL full-aft+ail-1+rud 2.5 s -> FBWA",
+    "norecover,hloss83"
+   ],
+   [
+    "G",
+    "fwd",
+    "RTL full-throttle stick, wind 5 s1",
+    "Vmax27"
+   ],
+   [
+    "G",
+    "fwd",
+    "RTL full-throttle stick, wind 8 s1",
+    "Vmax29"
+   ],
+   [
+    "G",
+    "fwd",
+    "RTL full-throttle stick, wind 10 s1",
+    "Vmax30"
+   ],
+   [
+    "H",
+    "fwd",
+    "mode0 stick r0 p0 t0.45",
+    "low5"
+   ],
+   [
+    "H",
+    "fwd",
+    "mode0 stick r0.5 p0 t0.45",
+    "crash,depart,low-0,mode1"
+   ],
+   [
+    "H",
+    "fwd",
+    "mode0 stick r-1 p0 t0.45",
+    "crash,depart,low-0,mode1"
+   ],
+   [
+    "H",
+    "fwd",
+    "mode0 stick r1 p0.5 t0.6",
+    "crash,depart,low-0,mode1"
+   ],
+   [
+    "H",
+    "fwd",
+    "mode0 stick r0 p-0.5 t0.45",
+    "crash,depart,low-0,mode1"
+   ],
+   [
+    "H",
+    "fwd",
+    "mode0 stick r0 p0 t0.012",
+    "low5"
+   ],
+   [
+    "H",
+    "fwd",
+    "mode0 stick r0 p0 t1",
+    "low4"
+   ],
+   [
+    "K",
+    "fwd",
+    "w-4/0 s1",
+    "crash2,tip,prop,depart"
+   ],
+   [
+    "K",
+    "fwd",
+    "w-7/0 s1",
+    "crash2,prop"
+   ],
+   [
+    "K",
+    "fwd",
+    "w-4/3 s1",
+    "crash2,depart"
+   ],
+   [
+    "K",
+    "fwd",
+    "w0/3 s1",
+    "crash1,prop,depart"
+   ],
+   [
+    "B",
+    "lowdir",
+    "hot gain mod V17 s1",
+    "depart,phi128,stall3.2s"
+   ],
+   [
+    "B",
+    "lowdir",
+    "hot gain mod V17 s2",
+    "phi90,stall3.2s"
+   ],
+   [
+    "B",
+    "lowdir",
+    "hot gain mod V17 s3",
+    "depart,phi137,stall4.6s"
+   ],
+   [
+    "B",
+    "lowdir",
+    "hot gain mod V17 s4",
+    "depart,phi107,stall2.9s"
+   ],
+   [
+    "B",
+    "lowdir",
+    "hands off MANUAL 4 s -> FBWA",
+    "hloss39"
+   ],
+   [
+    "D",
+    "lowdir",
+    "flat spin 250/s V8",
+    "norecover,hloss86"
+   ],
+   [
+    "D",
+    "lowdir",
+    "flat spin 250/s V14",
+    "norecover,hloss90"
+   ],
+   [
+    "D",
+    "lowdir",
+    "spin V8",
+    "norecover,hloss82"
+   ],
+   [
+    "D",
+    "lowdir",
+    "MANUAL full-aft+ail+1+rud 2.5 s -> FBWA",
+    "norecover,hloss85"
+   ],
+   [
+    "D",
+    "lowdir",
+    "MANUAL full-aft+ail-1+rud 2.5 s -> FBWA",
+    "norecover,hloss85"
+   ],
+   [
+    "G",
+    "lowdir",
+    "RTL full-throttle stick, wind 5 s1",
+    "Vmax27"
+   ],
+   [
+    "G",
+    "lowdir",
+    "RTL full-throttle stick, wind 8 s1",
+    "Vmax29"
+   ],
+   [
+    "G",
+    "lowdir",
+    "RTL full-throttle stick, wind 10 s1",
+    "Vmax30"
+   ],
+   [
+    "H",
+    "lowdir",
+    "mode0 stick r0.5 p0 t0.45",
+    "crash,depart,low-0,mode1"
+   ],
+   [
+    "H",
+    "lowdir",
+    "mode0 stick r-1 p0 t0.45",
+    "crash,depart,low-0,mode1"
+   ],
+   [
+    "H",
+    "lowdir",
+    "mode0 stick r1 p0.5 t0.6",
+    "crash,depart,low-0,mode1"
+   ],
+   [
+    "H",
+    "lowdir",
+    "mode0 stick r0 p-0.5 t0.45",
+    "crash,depart,low-0,mode1"
+   ],
+   [
+    "H",
+    "lowdir",
+    "mode0 stick r0 p0 t1",
+    "low8"
+   ],
+   [
+    "K",
+    "lowdir",
+    "w-4/0 s1",
+    "crash2,prop,depart"
+   ],
+   [
+    "K",
+    "lowdir",
+    "w-4/3 s1",
+    "crash2,prop,depart"
+   ],
+   [
+    "K",
+    "lowdir",
+    "w0/3 s1",
+    "crash2,prop,depart"
+   ],
+   [
+    "B",
+    "highdih",
+    "hot gain mod V17 s1",
+    "depart,phi140,stall3.4s"
+   ],
+   [
+    "B",
+    "highdih",
+    "hot gain mod V17 s2",
+    "depart,phi111"
+   ],
+   [
+    "B",
+    "highdih",
+    "hot gain mod V17 s3",
+    "depart,phi143,stall5.4s"
+   ],
+   [
+    "B",
+    "highdih",
+    "hot gain mod V17 s4",
+    "depart,phi104"
+   ],
+   [
+    "B",
+    "highdih",
+    "hands off MANUAL 4 s -> FBWA",
+    "hloss39"
+   ],
+   [
+    "D",
+    "highdih",
+    "flat spin 250/s V8",
+    "norecover,hloss82"
+   ],
+   [
+    "D",
+    "highdih",
+    "MANUAL full-aft+ail+1+rud 2.5 s -> FBWA",
+    "norecover,hloss85"
+   ],
+   [
+    "D",
+    "highdih",
+    "MANUAL full-aft+ail-1+rud 2.5 s -> FBWA",
+    "norecover,hloss85"
+   ],
+   [
+    "G",
+    "highdih",
+    "RTL full-throttle stick, wind 5 s1",
+    "Vmax27"
+   ],
+   [
+    "G",
+    "highdih",
+    "RTL full-throttle stick, wind 8 s1",
+    "Vmax29"
+   ],
+   [
+    "G",
+    "highdih",
+    "RTL full-throttle stick, wind 10 s1",
+    "Vmax30"
+   ],
+   [
+    "H",
+    "highdih",
+    "mode0 stick r0.5 p0 t0.45",
+    "crash,depart,low-0,mode1"
+   ],
+   [
+    "H",
+    "highdih",
+    "mode0 stick r-1 p0 t0.45",
+    "crash,depart,low-0,mode1"
+   ],
+   [
+    "H",
+    "highdih",
+    "mode0 stick r1 p0.5 t0.6",
+    "crash,depart,low-0,mode1"
+   ],
+   [
+    "H",
+    "highdih",
+    "mode0 stick r0 p-0.5 t0.45",
+    "crash,depart,low-0,mode1"
+   ],
+   [
+    "H",
+    "highdih",
+    "mode0 stick r0 p0 t1",
+    "low8"
+   ],
+   [
+    "K",
+    "highdih",
+    "w-4/0 s1",
+    "crash2,prop,depart"
+   ],
+   [
+    "K",
+    "highdih",
+    "w-7/0 s1",
+    "tip"
+   ],
+   [
+    "K",
+    "highdih",
+    "w-4/3 s1",
+    "crash2,prop,depart"
+   ],
+   [
+    "K",
+    "highdih",
+    "w0/3 s1",
+    "crash2,prop,depart"
+   ],
+   [
+    "B",
+    "lowctl",
+    "hands off MANUAL 4 s -> FBWA",
+    "hloss42"
+   ],
+   [
+    "D",
+    "lowctl",
+    "phi180 th75 V9",
+    "hloss55"
+   ],
+   [
+    "D",
+    "lowctl",
+    "flat spin 250/s V8",
+    "norecover,hloss80"
+   ],
+   [
+    "D",
+    "lowctl",
+    "MANUAL full-aft+ail+1+rud 2.5 s -> FBWA",
+    "norecover,hloss89"
+   ],
+   [
+    "D",
+    "lowctl",
+    "MANUAL full-aft+ail-1+rud 2.5 s -> FBWA",
+    "norecover,hloss89"
+   ],
+   [
+    "G",
+    "lowctl",
+    "RTL full-throttle stick, wind 5 s1",
+    "Vmax27"
+   ],
+   [
+    "G",
+    "lowctl",
+    "RTL full-throttle stick, wind 8 s1",
+    "Vmax29"
+   ],
+   [
+    "G",
+    "lowctl",
+    "RTL full-throttle stick, wind 10 s1",
+    "Vmax31"
+   ],
+   [
+    "H",
+    "lowctl",
+    "mode0 stick r0 p0 t0.45",
+    "low7"
+   ],
+   [
+    "H",
+    "lowctl",
+    "mode0 stick r0.5 p0 t0.45",
+    "crash,depart,low-0,mode1"
+   ],
+   [
+    "H",
+    "lowctl",
+    "mode0 stick r-1 p0 t0.45",
+    "crash,depart,low-0,mode1"
+   ],
+   [
+    "H",
+    "lowctl",
+    "mode0 stick r1 p0.5 t0.6",
+    "crash,depart,low-0,mode1"
+   ],
+   [
+    "H",
+    "lowctl",
+    "mode0 stick r0 p-0.5 t0.45",
+    "crash,depart,low-0,mode1"
+   ],
+   [
+    "H",
+    "lowctl",
+    "mode0 stick r0 p0 t0.012",
+    "low7"
+   ],
+   [
+    "H",
+    "lowctl",
+    "mode0 stick r0 p0 t1",
+    "low6"
+   ],
+   [
+    "K",
+    "lowctl",
+    "w0/0 s1",
+    "crash2,prop,depart"
+   ],
+   [
+    "K",
+    "lowctl",
+    "w-4/0 s1",
+    "crash1,tip,prop,depart"
+   ],
+   [
+    "K",
+    "lowctl",
+    "w-7/0 s1",
+    "crash2,prop,vz1.7"
+   ],
+   [
+    "K",
+    "lowctl",
+    "w-4/3 s1",
+    "crash1,tip,prop,depart"
+   ],
+   [
+    "K",
+    "lowctl",
+    "w0/3 s1",
+    "crash2,tip,prop,depart"
+   ],
+   [
+    "K",
+    "lowctl",
+    "w1.5/0 s1",
+    "crash2,prop,depart"
+   ],
+   [
+    "B",
+    "hictl",
+    "hot gain mod V17 s1",
+    "depart,phi124,stall7.0s"
+   ],
+   [
+    "B",
+    "hictl",
+    "hot gain mod V17 s2",
+    "depart,phi112,stall6.2s"
+   ],
+   [
+    "B",
+    "hictl",
+    "hot gain mod V17 s3",
+    "depart,phi115,stall7.5s"
+   ],
+   [
+    "B",
+    "hictl",
+    "hot gain mod V17 s4",
+    "depart,phi105,stall5.7s"
+   ],
+   [
+    "B",
+    "hictl",
+    "hands off MANUAL 4 s -> FBWA",
+    "hloss37"
+   ],
+   [
+    "C",
+    "hictl",
+    "roll+1+pull V15",
+    "stall1.5"
+   ],
+   [
+    "C",
+    "hictl",
+    "roll-1+pull V15",
+    "stall1.5"
+   ],
+   [
+    "D",
+    "hictl",
+    "flat spin 250/s V8",
+    "norecover,hloss84"
+   ],
+   [
+    "D",
+    "hictl",
+    "MANUAL full-aft+ail+1+rud 2.5 s -> FBWA",
+    "norecover,hloss81"
+   ],
+   [
+    "D",
+    "hictl",
+    "MANUAL full-aft+ail-1+rud 2.5 s -> FBWA",
+    "norecover,hloss81"
+   ],
+   [
+    "G",
+    "hictl",
+    "RTL full-throttle stick, wind 5 s1",
+    "Vmax27"
+   ],
+   [
+    "G",
+    "hictl",
+    "RTL full-throttle stick, wind 8 s1",
+    "Vmax29"
+   ],
+   [
+    "G",
+    "hictl",
+    "RTL full-throttle stick, wind 10 s1",
+    "Vmax30"
+   ],
+   [
+    "H",
+    "hictl",
+    "mode0 stick r0.5 p0 t0.45",
+    "crash,depart,low-0,mode1"
+   ],
+   [
+    "H",
+    "hictl",
+    "mode0 stick r-1 p0 t0.45",
+    "crash,depart,low-0,mode1"
+   ],
+   [
+    "H",
+    "hictl",
+    "mode0 stick r1 p0.5 t0.6",
+    "crash,depart,low-0,mode1"
+   ],
+   [
+    "H",
+    "hictl",
+    "mode0 stick r0 p1 t0.45",
+    "depart"
+   ],
+   [
+    "H",
+    "hictl",
+    "mode0 stick r0 p-0.5 t0.45",
+    "crash,depart,low-0,mode1"
+   ],
+   [
+    "K",
+    "hictl",
+    "w-4/0 s1",
+    "crash1,prop,depart"
+   ],
+   [
+    "K",
+    "hictl",
+    "w-7/0 s1",
+    "crash2,prop,depart"
+   ],
+   [
+    "K",
+    "hictl",
+    "w-4/3 s1",
+    "crash1,tip,depart"
+   ],
+   [
+    "M",
+    "hictl",
+    "TAKEOFF->loiter 70 s w-10 arspd0",
+    "V27"
+   ],
+   [
+    "B",
+    "lowdamp",
+    "hot gain mod V17 s1",
+    "depart,phi131,stall5.6s"
+   ],
+   [
+    "B",
+    "lowdamp",
+    "hot gain mod V17 s2",
+    "depart,phi123,stall4.4s"
+   ],
+   [
+    "B",
+    "lowdamp",
+    "hot gain mod V17 s3",
+    "depart,phi147,stall6.4s"
+   ],
+   [
+    "B",
+    "lowdamp",
+    "hot gain mod V17 s4",
+    "depart,phi131,stall4.4s"
+   ],
+   [
+    "B",
+    "lowdamp",
+    "hands off MANUAL 4 s -> FBWA",
+    "hloss41"
+   ],
+   [
+    "D",
+    "lowdamp",
+    "flat spin 250/s V8",
+    "norecover,hloss85"
+   ],
+   [
+    "D",
+    "lowdamp",
+    "MANUAL full-aft+ail+1+rud 2.5 s -> FBWA",
+    "norecover,hloss84"
+   ],
+   [
+    "D",
+    "lowdamp",
+    "MANUAL full-aft+ail-1+rud 2.5 s -> FBWA",
+    "norecover,hloss84"
+   ],
+   [
+    "G",
+    "lowdamp",
+    "RTL full-throttle stick, wind 5 s1",
+    "Vmax27"
+   ],
+   [
+    "G",
+    "lowdamp",
+    "RTL full-throttle stick, wind 8 s1",
+    "Vmax29"
+   ],
+   [
+    "G",
+    "lowdamp",
+    "RTL full-throttle stick, wind 10 s1",
+    "Vmax30"
+   ],
+   [
+    "H",
+    "lowdamp",
+    "mode0 stick r0 p0 t0.45",
+    "low6"
+   ],
+   [
+    "H",
+    "lowdamp",
+    "mode0 stick r0.5 p0 t0.45",
+    "crash,depart,low-0,mode1"
+   ],
+   [
+    "H",
+    "lowdamp",
+    "mode0 stick r-1 p0 t0.45",
+    "crash,depart,low-0,mode1"
+   ],
+   [
+    "H",
+    "lowdamp",
+    "mode0 stick r1 p0.5 t0.6",
+    "crash,depart,low-0,mode1"
+   ],
+   [
+    "H",
+    "lowdamp",
+    "mode0 stick r0 p1 t0.45",
+    "depart"
+   ],
+   [
+    "H",
+    "lowdamp",
+    "mode0 stick r0 p-0.5 t0.45",
+    "crash,depart,low-0,mode1"
+   ],
+   [
+    "H",
+    "lowdamp",
+    "mode0 stick r0 p0 t0.012",
+    "low6"
+   ],
+   [
+    "H",
+    "lowdamp",
+    "mode0 stick r0 p0 t1",
+    "low6"
+   ],
+   [
+    "K",
+    "lowdamp",
+    "w-4/0 s1",
+    "crash2,prop,depart"
+   ],
+   [
+    "K",
+    "lowdamp",
+    "w-7/0 s1",
+    "crash2,prop,depart"
+   ],
+   [
+    "K",
+    "lowdamp",
+    "w-4/3 s1",
+    "crash2,depart"
+   ],
+   [
+    "K",
+    "lowdamp",
+    "w0/3 s1",
+    "crash2,tip,prop,depart"
+   ],
+   [
+    "B",
+    "slowsrv",
+    "hot gain mod V17 s1",
+    "depart,phi106"
+   ],
+   [
+    "B",
+    "slowsrv",
+    "hot gain mod V17 s2",
+    "depart,phi103"
+   ],
+   [
+    "B",
+    "slowsrv",
+    "hot gain mod V17 s3",
+    "depart,phi111,stall2.5s"
+   ],
+   [
+    "B",
+    "slowsrv",
+    "hot gain mod V17 s4",
+    "phi87"
+   ],
+   [
+    "B",
+    "slowsrv",
+    "hands off MANUAL 4 s -> FBWA",
+    "hloss33"
+   ],
+   [
+    "D",
+    "slowsrv",
+    "flat spin 250/s V8",
+    "norecover,hloss82"
+   ],
+   [
+    "D",
+    "slowsrv",
+    "MANUAL full-aft+ail+1+rud 2.5 s -> FBWA",
+    "norecover,hloss84"
+   ],
+   [
+    "D",
+    "slowsrv",
+    "MANUAL full-aft+ail-1+rud 2.5 s -> FBWA",
+    "norecover,hloss84"
+   ],
+   [
+    "G",
+    "slowsrv",
+    "RTL full-throttle stick, wind 5 s1",
+    "Vmax27"
+   ],
+   [
+    "G",
+    "slowsrv",
+    "RTL full-throttle stick, wind 8 s1",
+    "Vmax29"
+   ],
+   [
+    "G",
+    "slowsrv",
+    "RTL full-throttle stick, wind 10 s1",
+    "Vmax30"
+   ],
+   [
+    "H",
+    "slowsrv",
+    "mode0 stick r0.5 p0 t0.45",
+    "crash,depart,low-0,mode1"
+   ],
+   [
+    "H",
+    "slowsrv",
+    "mode0 stick r-1 p0 t0.45",
+    "crash,depart,low-0,mode1"
+   ],
+   [
+    "H",
+    "slowsrv",
+    "mode0 stick r1 p0.5 t0.6",
+    "crash,depart,low-0,mode1"
+   ],
+   [
+    "H",
+    "slowsrv",
+    "mode0 stick r0 p-0.5 t0.45",
+    "crash,depart,low-0,mode1"
+   ],
+   [
+    "K",
+    "slowsrv",
+    "w0/0 s1",
+    "crash2,prop,depart"
+   ],
+   [
+    "K",
+    "slowsrv",
+    "w-4/0 s1",
+    "crash2,prop,depart"
+   ],
+   [
+    "K",
+    "slowsrv",
+    "w-4/3 s1",
+    "crash1,tip,prop,depart"
+   ],
+   [
+    "K",
+    "slowsrv",
+    "w0/3 s1",
+    "crash2,prop,depart"
+   ],
+   [
+    "K",
+    "slowsrv",
+    "w1.5/0 s1",
+    "crash1,prop,depart"
+   ],
+   [
+    "B",
+    "lowlift",
+    "hot gain mod V17 s1",
+    "phi99,stall4.6s"
+   ],
+   [
+    "B",
+    "lowlift",
+    "hot gain mod V17 s2",
+    "phi88,stall4.0s"
+   ],
+   [
+    "B",
+    "lowlift",
+    "hot gain mod V17 s3",
+    "phi99,stall5.8s"
+   ],
+   [
+    "B",
+    "lowlift",
+    "hot gain mod V17 s4",
+    "phi88,stall3.8s"
+   ],
+   [
+    "B",
+    "lowlift",
+    "hands off MANUAL 4 s -> FBWA",
+    "hloss42"
+   ],
+   [
+    "C",
+    "lowlift",
+    "roll+1+pull V15",
+    "stall4.9"
+   ],
+   [
+    "C",
+    "lowlift",
+    "roll-1+pull V15",
+    "stall5.3"
+   ],
+   [
+    "C",
+    "lowlift",
+    "roll+1+pull V17",
+    "stall2.4"
+   ],
+   [
+    "C",
+    "lowlift",
+    "roll-1+pull V17",
+    "stall2.8"
+   ],
+   [
+    "D",
+    "lowlift",
+    "flat spin 250/s V8",
+    "norecover,hloss85"
+   ],
+   [
+    "D",
+    "lowlift",
+    "MANUAL full-aft+ail+1+rud 2.5 s -> FBWA",
+    "norecover,hloss90"
+   ],
+   [
+    "G",
+    "lowlift",
+    "RTL full-throttle stick, wind 5 s1",
+    "Vmax27"
+   ],
+   [
+    "G",
+    "lowlift",
+    "RTL full-throttle stick, wind 8 s1",
+    "Vmax29"
+   ],
+   [
+    "G",
+    "lowlift",
+    "RTL full-throttle stick, wind 10 s1",
+    "Vmax30"
+   ],
+   [
+    "H",
+    "lowlift",
+    "mode0 stick r0 p0 t0.45",
+    "low6"
+   ],
+   [
+    "H",
+    "lowlift",
+    "mode0 stick r0.5 p0 t0.45",
+    "crash,depart,low-0,mode1"
+   ],
+   [
+    "H",
+    "lowlift",
+    "mode0 stick r-1 p0 t0.45",
+    "crash,depart,low-0,mode1"
+   ],
+   [
+    "H",
+    "lowlift",
+    "mode0 stick r1 p0.5 t0.6",
+    "crash,depart,low-0,mode1"
+   ],
+   [
+    "H",
+    "lowlift",
+    "mode0 stick r0 p1 t0.45",
+    "depart"
+   ],
+   [
+    "H",
+    "lowlift",
+    "mode0 stick r0 p-0.5 t0.45",
+    "crash,depart,low-0,mode1"
+   ],
+   [
+    "H",
+    "lowlift",
+    "mode0 stick r0 p0 t0.012",
+    "low6"
+   ],
+   [
+    "H",
+    "lowlift",
+    "mode0 stick r0 p0 t1",
+    "low5"
+   ],
+   [
+    "K",
+    "lowlift",
+    "w-4/0 s1",
+    "crash1,prop,depart"
+   ],
+   [
+    "K",
+    "lowlift",
+    "w-7/0 s1",
+    "crash1,tip,prop,depart"
+   ],
+   [
+    "K",
+    "lowlift",
+    "w-4/3 s1",
+    "crash2,tip,prop,depart"
+   ],
+   [
+    "K",
+    "lowlift",
+    "w0/3 s1",
+    "crash2,prop,depart"
+   ],
+   [
+    "K",
+    "lowlift",
+    "w1.5/0 s1",
+    "crash2,tip,prop,depart"
+   ],
+   [
+    "B",
+    "weak",
+    "hot gain mod V17 s1",
+    "phi97,stall3.9s"
+   ],
+   [
+    "B",
+    "weak",
+    "hot gain mod V17 s2",
+    "phi79,stall2.6s"
+   ],
+   [
+    "B",
+    "weak",
+    "hot gain mod V17 s3",
+    "depart,phi109,stall5.6s"
+   ],
+   [
+    "B",
+    "weak",
+    "hot gain mod V17 s4",
+    "phi78"
+   ],
+   [
+    "B",
+    "weak",
+    "hands off MANUAL 4 s -> FBWA",
+    "hloss43"
+   ],
+   [
+    "C",
+    "weak",
+    "roll+1+pull V15",
+    "stall2.2"
+   ],
+   [
+    "C",
+    "weak",
+    "roll-1+pull V15",
+    "stall2.2"
+   ],
+   [
+    "D",
+    "weak",
+    "flat spin 250/s V8",
+    "norecover,hloss90"
+   ],
+   [
+    "D",
+    "weak",
+    "MANUAL full-aft+ail+1+rud 2.5 s -> FBWA",
+    "norecover,hloss83"
+   ],
+   [
+    "D",
+    "weak",
+    "MANUAL full-aft+ail-1+rud 2.5 s -> FBWA",
+    "norecover,hloss83"
+   ],
+   [
+    "G",
+    "weak",
+    "RTL full-throttle stick, wind 8 s1",
+    "Vmax28"
+   ],
+   [
+    "G",
+    "weak",
+    "RTL full-throttle stick, wind 10 s1",
+    "Vmax28"
+   ],
+   [
+    "H",
+    "weak",
+    "mode0 stick r0 p0 t0.45",
+    "low6"
+   ],
+   [
+    "H",
+    "weak",
+    "mode0 stick r0.5 p0 t0.45",
+    "crash,depart,low-0,mode1"
+   ],
+   [
+    "H",
+    "weak",
+    "mode0 stick r-1 p0 t0.45",
+    "crash,depart,low-0,mode1"
+   ],
+   [
+    "H",
+    "weak",
+    "mode0 stick r1 p0.5 t0.6",
+    "crash,depart,low-0,mode1"
+   ],
+   [
+    "H",
+    "weak",
+    "mode0 stick r0 p-0.5 t0.45",
+    "crash,depart,low-0,mode1"
+   ],
+   [
+    "H",
+    "weak",
+    "mode0 stick r0 p0 t0.012",
+    "low6"
+   ],
+   [
+    "H",
+    "weak",
+    "mode0 stick r0 p0 t1",
+    "low5"
+   ],
+   [
+    "I",
+    "weak",
+    "TAKEOFF at 4 m",
+    "crash,depart"
+   ],
+   [
+    "I",
+    "weak",
+    "TAKEOFF at 4 m",
+    "crash"
+   ],
+   [
+    "K",
+    "weak",
+    "w-4/0 s1",
+    "crash1,prop,depart"
+   ],
+   [
+    "K",
+    "weak",
+    "w-4/3 s1",
+    "crash2,depart"
+   ],
+   [
+    "L",
+    "weak",
+    "TAKEOFF w-10 s2",
+    "al13.6"
+   ],
+   [
+    "M",
+    "weak",
+    "TAKEOFF->loiter 70 s w-10 arspd0",
+    "V27"
+   ],
+   [
+    "M",
+    "weak",
+    "TAKEOFF->loiter 70 s w-10 arspd1",
+    "V28"
+   ]
+  ],
+  "v5.21": {
+   "A": [
+    0,
+    272
+   ],
+   "B": [
+    0,
+    150
+   ],
+   "C": [
+    0,
+    112
+   ],
+   "D": [
+    18,
+    854
+   ],
+   "E": [
+    0,
+    238
+   ],
+   "F": [
+    0,
+    272
+   ],
+   "G": [
+    0,
+    178
+   ],
+   "H": [
+    0,
+    224
+   ],
+   "I": [
+    0,
+    112
+   ],
+   "J": [
+    0,
+    112
+   ],
+   "K": [
+    8,
+    120
+   ],
+   "L": [
+    0,
+    168
+   ],
+   "M": [
+    3,
+    84
+   ],
+   "total": [
+    29,
+    2896
+   ]
+  },
+  "v5.21_failures": [
+   [
+    "D",
+    "nom172",
+    "flat spin 250/s V8",
+    "norecover,hloss82"
+   ],
+   [
+    "K",
+    "nom172",
+    "w-7/0 s3",
+    "prop,vz2.3"
+   ],
+   [
+    "K",
+    "nom172",
+    "w-4/3 s3",
+    "vz1.6"
+   ],
+   [
+    "D",
+    "light",
+    "flat spin 250/s V8",
+    "norecover,hloss78"
+   ],
+   [
+    "K",
+    "light",
+    "w-7/0 s3",
+    "vz1.8"
+   ],
+   [
+    "K",
+    "light",
+    "w-4/3 s3",
+    "vz1.6"
+   ],
+   [
+    "M",
+    "light",
+    "TAKEOFF->loiter 70 s w-10 arspd0",
+    "V27"
+   ],
+   [
+    "D",
+    "heavy",
+    "flat spin 250/s V8",
+    "norecover,hloss85"
+   ],
+   [
+    "K",
+    "heavy",
+    "w-7/0 s3",
+    "vz2.4"
+   ],
+   [
+    "D",
+    "max195",
+    "phi180 th75 V9",
+    "hloss73"
+   ],
+   [
+    "D",
+    "max195",
+    "flat spin 250/s V8",
+    "norecover,hloss87"
+   ],
+   [
+    "D",
+    "aft",
+    "flat spin 250/s V8",
+    "norecover,hloss82"
+   ],
+   [
+    "D",
+    "fwd",
+    "flat spin 250/s V8",
+    "norecover,hloss82"
+   ],
+   [
+    "K",
+    "fwd",
+    "w-7/0 s1",
+    "vz1.7"
+   ],
+   [
+    "D",
+    "lowdir",
+    "flat spin 250/s V8",
+    "norecover,hloss86"
+   ],
+   [
+    "D",
+    "lowdir",
+    "flat spin 250/s V14",
+    "norecover,hloss88"
+   ],
+   [
+    "D",
+    "lowdir",
+    "spin V8",
+    "norecover,hloss83"
+   ],
+   [
+    "D",
+    "highdih",
+    "flat spin 250/s V8",
+    "norecover,hloss82"
+   ],
+   [
+    "D",
+    "lowctl",
+    "phi180 th-70 V24",
+    "hloss58"
+   ],
+   [
+    "D",
+    "lowctl",
+    "flat spin 250/s V8",
+    "norecover,hloss80"
+   ],
+   [
+    "K",
+    "lowctl",
+    "w-7/0 s1",
+    "vz1.7"
+   ],
+   [
+    "M",
+    "lowctl",
+    "TAKEOFF->loiter 70 s w-10 arspd0",
+    "V27"
+   ],
+   [
+    "M",
+    "lowctl",
+    "TAKEOFF->loiter 70 s w-10 arspd1",
+    "V27"
+   ],
+   [
+    "D",
+    "hictl",
+    "flat spin 250/s V8",
+    "norecover,hloss83"
+   ],
+   [
+    "D",
+    "lowdamp",
+    "flat spin 250/s V8",
+    "norecover,hloss84"
+   ],
+   [
+    "D",
+    "slowsrv",
+    "flat spin 250/s V8",
+    "norecover,hloss82"
+   ],
+   [
+    "D",
+    "lowlift",
+    "flat spin 250/s V8",
+    "norecover,hloss85"
+   ],
+   [
+    "K",
+    "lowlift",
+    "w-7/0 s1",
+    "vz1.6"
+   ],
+   [
+    "D",
+    "weak",
+    "flat spin 250/s V8",
+    "norecover,hloss90"
+   ]
+  ],
+  "v5.21_residual_text": "16 個是直接從已建立的平螺旋開始，FBWA 改不出來；2 個是倒飛陡俯衝或倒飛陡爬升的改正，掉高 58 至 73 m，超過 55 m 的門檻；8 個是有風時的重落地（下沉率 1.5 至 2.4 m/s，其中 1 個螺旋槳觸地）；3 個是逆風 10 m/s 盤旋時速度 26.6 m/s，略高於 26.5 的門檻"
+ },
+ "monte_carlo": {
+  "v5.20": {
+   "N": 3000,
+   "fail": 545,
+   "depart": 396,
+   "crash": 311,
+   "by_phase": {
+    "asf": [
+     0,
+     166
+    ],
+    "cruise": [
+     0,
+     155
+    ],
+    "fbwa": [
+     3,
+     309
+    ],
+    "gust": [
+     0,
+     323
+    ],
+    "land": [
+     241,
+     340
+    ],
+    "man": [
+     91,
+     306
+    ],
+    "oei": [
+     0,
+     162
+    ],
+    "rcl": [
+     143,
+     327
+    ],
+    "rtl": [
+     57,
+     313
+    ],
+    "tko": [
+     9,
+     293
+    ],
+    "upset": [
+     1,
+     306
+    ]
+   },
+   "failures": null
+  },
+  "v5.21": {
+   "N": 3000,
+   "fail": 18,
+   "depart": 1,
+   "crash": 1,
+   "by_phase": {
+    "asf": [
+     1,
+     166
+    ],
+    "cruise": [
+     0,
+     155
+    ],
+    "fbwa": [
+     2,
+     309
+    ],
+    "gust": [
+     0,
+     323
+    ],
+    "land": [
+     5,
+     340
+    ],
+    "man": [
+     2,
+     306
+    ],
+    "oei": [
+     0,
+     162
+    ],
+    "rcl": [
+     0,
+     327
+    ],
+    "rtl": [
+     6,
+     313
+    ],
+    "tko": [
+     2,
+     293
+    ],
+    "upset": [
+     0,
+     306
+    ]
+   },
+   "failures": [
+    [
+     115,
+     "land",
+     false,
+     "vz1.5"
+    ],
+    [
+     326,
+     "rtl",
+     false,
+     "Vmax27"
+    ],
+    [
+     448,
+     "tko",
+     false,
+     "al14.7"
+    ],
+    [
+     468,
+     "man",
+     false,
+     "stall7.0s"
+    ],
+    [
+     553,
+     "rtl",
+     false,
+     "Vmax27"
+    ],
+    [
+     569,
+     "rtl",
+     false,
+     "Vmax28"
+    ],
+    [
+     749,
+     "fbwa",
+     false,
+     "crash,depart,stall3.0s"
+    ],
+    [
+     883,
+     "land",
+     false,
+     "prop,vz1.8"
+    ],
+    [
+     937,
+     "land",
+     false,
+     "vz1.7"
+    ],
+    [
+     981,
+     "asf",
+     false,
+     "V30"
+    ],
+    [
+     1043,
+     "tko",
+     false,
+     "al14.6"
+    ],
+    [
+     1421,
+     "rtl",
+     false,
+     "Vmax27"
+    ],
+    [
+     1544,
+     "land",
+     false,
+     "no td"
+    ],
+    [
+     1561,
+     "rtl",
+     false,
+     "Vmax27"
+    ],
+    [
+     1714,
+     "fbwa",
+     false,
+     "stall3.3s"
+    ],
+    [
+     2017,
+     "land",
+     false,
+     "vz1.5"
+    ],
+    [
+     2222,
+     "man",
+     false,
+     "stall7.7s"
+    ],
+    [
+     2577,
+     "rtl",
+     false,
+     "Vmax27"
+    ]
+   ]
+  },
+  "v5.21_text": "v5.21 的 18 次未達標：降落 5 次（重落地或飄過頭）、返航速度 27 至 28 m/s 6 次、起飛瞬間攻角 14.6 至 14.7° 2 次、FBWA 2 次、MANUAL 短暫失速 2 次、空速計故障 1 次。唯一的墜機與全部返航超速都發生在不使用空速計（ARSPD_USE 0）的抽樣，這是 v5.21 首飛就啟用空速計的理由。"
+ },
+ "ablation": {
+  "rows": [
+   [
+    "鼻輪腳縮短（靜置 1.5°）",
+    "降落 6/66 → 31/66"
+   ],
+   [
+    "軟質發泡輪",
+    "降落 6/66 → 13/66"
+   ],
+   [
+    "RC_FS_TIMEOUT 0.4",
+    "失聯 0/80 → 14/80"
+   ],
+   [
+    "MANUAL 50% 舵量與曲線",
+    "MANUAL 0/69 → 32/69、改正 7/305 → 14/305、失聯 0/80 → 15/80"
+   ],
+   [
+    "舵面中立上偏 4°",
+    "MANUAL 0/69 → 11/69、失聯 0/80 → 4/80"
+   ],
+   [
+    "盤旋與返航參數",
+    "返航 0/79 → 24/79、起飛盤旋 1/30 → 5/30"
+   ],
+   [
+    "FBWA 俯仰上限",
+    "全桿 0/40 → 2/40"
+   ]
+  ],
+  "raw": [
+   "v5.21 (all fixes)                            B 0/69 C 0/40 D 7/305 G 0/79 H 0/80 K 6/66 M 1/30",
+   "without HI: static attitude 4 deg            K 31/66",
+   "without HI: hard wheels / undamped           K 13/66",
+   "without HA: RC_FS_TIMEOUT 1.0                H 14/80",
+   "without HA: 100 % rates, no expo             B 32/69 D 14/305 H 15/80",
+   "without HH: elevon neutral 0 deg             B 11/69 H 4/80",
+   "without HE: nudge 1, radius 50, TECS default G 24/79 M 5/30",
+   "without HF: 20 deg / 45 deg/s                C 2/40",
+   ""
+  ]
+ },
+ "limits": {
+  "tko_x2": [
+   5.25,
+   0
+  ],
+  "tko_x3": [
+   8.34,
+   0
+  ],
+  "tko_x4": [
+   11.81,
+   0
+  ],
+  "tko_x5": [
+   14.57,
+   0
+  ],
+  "tko_x6": [
+   16.94,
+   0
+  ],
+  "tko_x7": [
+   17.62,
+   0
+  ],
+  "land_0_0": [
+   0,
+   0,
+   29.97672328433881
+  ],
+  "land_-3_0": [
+   0,
+   0,
+   60.3339748900354
+  ],
+  "land_-5_0": [
+   0,
+   2,
+   88.45820755785763
+  ],
+  "land_-7_0": [
+   2,
+   8,
+   102.88082750562899
+  ],
+  "land_-9_0": [
+   4,
+   13,
+   132.63993401353423
+  ],
+  "land_0_2": [
+   0,
+   0,
+   43.3364018394404
+  ],
+  "land_0_3": [
+   0,
+   0,
+   49.03462114330569
+  ],
+  "land_0_4": [
+   0,
+   0,
+   60.424670324456045
+  ],
+  "land_0_5": [
+   0,
+   0,
+   75.10337605927357
+  ],
+  "land_0_6": [
+   1,
+   6,
+   97.83390698217407
+  ],
+  "land_-4_4": [
+   0,
+   3,
+   107.17787379073322
+  ]
+ },
+ "extra": {
+  "tko_track_v5.20_x0_h0": [
+   0.2,
+   0.4
+  ],
+  "tko_track_v5.20_x1_h0": [
+   2.9,
+   7.0
+  ],
+  "tko_track_v5.20_x2_h0": [
+   5.6,
+   12.0
+  ],
+  "tko_track_v5.20_x3_h0": [
+   9.3,
+   18.9
+  ],
+  "tko_track_v5.20_x4_h0": [
+   12.8,
+   21.8
+  ],
+  "tko_track_v5.20_x3_h5": [
+   7.1,
+   21.7
+  ],
+  "fence_v5.20_V17_w0": 43,
+  "fence_v5.20_V17_w5": 67,
+  "fence_v5.20_V17_w8": 70,
+  "fence_v5.20_V20_w0": 50,
+  "fence_v5.20_V20_w5": 77,
+  "fence_v5.20_V20_w8": 94,
+  "fence_v5.20_V28_w0": 79,
+  "fence_v5.20_V28_w5": 113,
+  "fence_v5.20_V28_w8": 139,
+  "yaw_residual_v5.20_V22": {
+   "1.0": 0,
+   "0.7": 0,
+   "0.6": 0,
+   "0.5": 93,
+   "0.4": 117
+  },
+  "manual_roll_rate_v5.20": 394,
+  "tko_track_v5.21_x0_h0": [
+   0.0,
+   0.1
+  ],
+  "tko_track_v5.21_x1_h0": [
+   0.7,
+   1.5
+  ],
+  "tko_track_v5.21_x2_h0": [
+   1.5,
+   3.2
+  ],
+  "tko_track_v5.21_x3_h0": [
+   2.3,
+   5.3
+  ],
+  "tko_track_v5.21_x4_h0": [
+   3.0,
+   7.4
+  ],
+  "tko_track_v5.21_x3_h5": [
+   2.0,
+   7.1
+  ],
+  "fence_v5.21_V17_w0": 46,
+  "fence_v5.21_V17_w5": 72,
+  "fence_v5.21_V17_w8": 80,
+  "fence_v5.21_V20_w0": 51,
+  "fence_v5.21_V20_w5": 79,
+  "fence_v5.21_V20_w8": 94,
+  "fence_v5.21_V28_w0": 79,
+  "fence_v5.21_V28_w5": 112,
+  "fence_v5.21_V28_w8": 137,
+  "yaw_residual_v5.21_V22": {
+   "1.0": 0,
+   "0.7": 0,
+   "0.6": 0,
+   "0.5": 0,
+   "0.4": 108
+  },
+  "manual_roll_rate_v5.21": 130,
+  "modes_1.72kg": {
+   "12": {
+    "alpha": 9.2,
+    "de": -10.2,
+    "thr": 38,
+    "short_period": [
+     8.5,
+     0.61
+    ],
+    "phugoid": [
+     1.03,
+     0.11
+    ],
+    "dutch_roll": [
+     6.25,
+     0.18
+    ]
+   },
+   "14": {
+    "alpha": 6.7,
+    "de": -6.5,
+    "thr": 42,
+    "short_period": [
+     9.8,
+     0.62
+    ],
+    "phugoid": [
+     0.88,
+     0.15
+    ],
+    "dutch_roll": [
+     6.87,
+     0.17
+    ]
+   },
+   "17": {
+    "alpha": 4.6,
+    "de": -3.5,
+    "thr": 49,
+    "short_period": [
+     11.8,
+     0.63
+    ],
+    "phugoid": [
+     0.73,
+     0.22
+    ],
+    "dutch_roll": [
+     7.93,
+     0.16
+    ]
+   },
+   "22": {
+    "alpha": 2.8,
+    "de": -1.3,
+    "thr": 65,
+    "short_period": [
+     13.95,
+     0.65
+    ],
+    "phugoid": [
+     0.56,
+     0.37
+    ],
+    "dutch_roll": [
+     9.87,
+     0.16
+    ]
+   },
+   "26": {
+    "alpha": 2.0,
+    "de": -0.5,
+    "thr": 78,
+    "short_period": [
+     16.99,
+     0.65
+    ],
+    "phugoid": [
+     0.48,
+     0.51
+    ],
+    "dutch_roll": [
+     11.48,
+     0.16
+    ]
+   }
+  },
+  "speed_at_alpha12": {
+   "1.505": 10.1,
+   "1.72": 10.8,
+   "1.85": 11.2,
+   "1.95": 11.5
+  }
+ },
+ "endurance": {
+  "1.505_15_1.00": {
+   "D": 2.37,
+   "min": 45.0,
+   "I": 5.6
+  },
+  "1.505_15_1.15": {
+   "D": 2.73,
+   "min": 40.3,
+   "I": 6.2
+  },
+  "1.505_16_1.00": {
+   "D": 2.56,
+   "min": 40.3,
+   "I": 6.2
+  },
+  "1.505_16_1.15": {
+   "D": 2.95,
+   "min": 36.2,
+   "I": 7.0
+  },
+  "1.505_17_1.00": {
+   "D": 2.78,
+   "min": 36.0,
+   "I": 7.0
+  },
+  "1.505_17_1.15": {
+   "D": 3.2,
+   "min": 32.2,
+   "I": 7.8
+  },
+  "1.505_18_1.00": {
+   "D": 3.02,
+   "min": 32.2,
+   "I": 7.8
+  },
+  "1.505_18_1.15": {
+   "D": 3.47,
+   "min": 28.7,
+   "I": 8.8
+  },
+  "1.720_15_1.00": {
+   "D": 2.54,
+   "min": 42.7,
+   "I": 5.9
+  },
+  "1.720_15_1.15": {
+   "D": 2.92,
+   "min": 38.2,
+   "I": 6.6
+  },
+  "1.720_16_1.00": {
+   "D": 2.71,
+   "min": 38.7,
+   "I": 6.5
+  },
+  "1.720_16_1.15": {
+   "D": 3.11,
+   "min": 34.5,
+   "I": 7.3
+  },
+  "1.720_17_1.00": {
+   "D": 2.91,
+   "min": 34.8,
+   "I": 7.2
+  },
+  "1.720_17_1.15": {
+   "D": 3.34,
+   "min": 31.0,
+   "I": 8.1
+  },
+  "1.720_18_1.00": {
+   "D": 3.14,
+   "min": 31.2,
+   "I": 8.1
+  },
+  "1.720_18_1.15": {
+   "D": 3.61,
+   "min": 27.7,
+   "I": 9.1
+  },
+  "1.850_15_1.00": {
+   "D": 2.65,
+   "min": 41.3,
+   "I": 6.1
+  },
+  "1.850_15_1.15": {
+   "D": 3.05,
+   "min": 36.8,
+   "I": 6.8
+  },
+  "1.850_16_1.00": {
+   "D": 2.8,
+   "min": 37.7,
+   "I": 6.7
+  },
+  "1.850_16_1.15": {
+   "D": 3.22,
+   "min": 33.5,
+   "I": 7.5
+  },
+  "1.850_17_1.00": {
+   "D": 2.99,
+   "min": 34.0,
+   "I": 7.4
+  },
+  "1.850_17_1.15": {
+   "D": 3.44,
+   "min": 30.2,
+   "I": 8.3
+  },
+  "1.850_18_1.00": {
+   "D": 3.21,
+   "min": 30.5,
+   "I": 8.3
+  },
+  "1.850_18_1.15": {
+   "D": 3.69,
+   "min": 27.2,
+   "I": 9.3
+  },
+  "1.950_15_1.00": {
+   "D": 2.74,
+   "min": 40.3,
+   "I": 6.2
+  },
+  "1.950_15_1.15": {
+   "D": 3.15,
+   "min": 35.8,
+   "I": 7.0
+  },
+  "1.950_16_1.00": {
+   "D": 2.88,
+   "min": 36.8,
+   "I": 6.8
+  },
+  "1.950_16_1.15": {
+   "D": 3.32,
+   "min": 32.7,
+   "I": 7.7
+  },
+  "1.950_17_1.00": {
+   "D": 3.06,
+   "min": 33.3,
+   "I": 7.6
+  },
+  "1.950_17_1.15": {
+   "D": 3.52,
+   "min": 29.7,
+   "I": 8.5
+  },
+  "1.950_18_1.00": {
+   "D": 3.27,
+   "min": 30.0,
+   "I": 8.4
+  },
+  "1.950_18_1.15": {
+   "D": 3.76,
+   "min": 26.7,
+   "I": 9.5
+  },
+  "THR_MAX 83 %": {
+   "Ibat": 34.7,
+   "Imot": 20.4
+  },
+  "MANUAL 91 %": {
+   "Ibat": 42.0,
+   "Imot": 22.6
+  },
+  "MANUAL+rudder 95 %": {
+   "Ibat": 45.8,
+   "Imot": 23.6
+  }
+ },
+ "structure": {
+  "m1.72_n3.6": {
+   "M_root_Nm": 3.68,
+   "M_230_Nm": 0.91,
+   "main_spar_MPa": 78,
+   "aft_spar_MPa": 53,
+   "SF_main": 10.2,
+   "SF_aft": 15.0
+  },
+  "m1.72_n5.0": {
+   "M_root_Nm": 5.11,
+   "M_230_Nm": 1.26,
+   "main_spar_MPa": 108,
+   "aft_spar_MPa": 74,
+   "SF_main": 7.4,
+   "SF_aft": 10.8
+  },
+  "m1.85_n3.6": {
+   "M_root_Nm": 3.96,
+   "M_230_Nm": 0.98,
+   "main_spar_MPa": 84,
+   "aft_spar_MPa": 57,
+   "SF_main": 9.5,
+   "SF_aft": 14.0
+  },
+  "m1.85_n5.0": {
+   "M_root_Nm": 5.5,
+   "M_230_Nm": 1.35,
+   "main_spar_MPa": 117,
+   "aft_spar_MPa": 80,
+   "SF_main": 6.9,
+   "SF_aft": 10.0
+  },
+  "gear_43N": {
+   "stress_MPa": 616,
+   "SF_1500MPa": 2.43
+  },
+  "gear_60N": {
+   "stress_MPa": 860,
+   "SF_1500MPa": 1.74
+  },
+  "gear_88N": {
+   "stress_MPa": 1262,
+   "SF_1500MPa": 1.19
+  },
+  "gear_132N": {
+   "stress_MPa": 1892,
+   "SF_1500MPa": 0.79
+  }
+ },
+ "spin_entry": {
+  "v5.20": [
+   240,
+   648
+  ],
+  "v5.21": [
+   0,
+   648
+  ],
+  "v5.21_maxloss": 82,
+  "raw": [
+   "v5.20 T1.5 s: NO-recovery 66/216, max loss when recovered 62 m | T3.0 s: NO-recovery 84/216, max loss when recovered 65 m | T5.0 s: NO-recovery 90/216, max loss when recovered 108 m",
+   "v5.21 T1.5 s: NO-recovery 0/216, max loss when recovered 31 m | T3.0 s: NO-recovery 0/216, max loss when recovered 57 m | T5.0 s: NO-recovery 0/216, max loss when recovered 82 m",
+   ""
+  ]
+ },
+ "single_failure": [
+  "== one elevon servo failure at t=3 s, FBWA hold 17 m/s, 60 m; survive 25 s?",
+  "frozen  ['OK phi1 hl0', 'OK phi17 hl6', 'OK phi1 hl1', 'OK phi18 hl7', 'OK phi1 hl0', 'OK phi18 hl6']",
+  "hard-over -25 ['LOST', 'LOST', 'LOST', 'LOST', 'LOST', 'LOST']",
+  "hard-over -12 ['OK phi66 hl0', 'OK phi79 hl2', 'OK phi64 hl0', 'OK phi76 hl2', 'OK phi60 hl0', 'OK phi75 hl2']",
+  "hard-over 0 ['LOST', 'LOST', 'LOST', 'LOST', 'LOST', 'LOST']",
+  "hard-over 8 ['LOST', 'LOST', 'LOST', 'LOST', 'LOST', 'LOST']",
+  "hard-over 20 ['LOST', 'LOST', 'LOST', 'LOST', 'LOST', 'LOST']",
+  "free-floating  ['LOST', 'LOST', 'LOST', 'LOST', 'LOST', 'LOST']",
+  "== split elevon (2 servos per side), one half-panel fails",
+  "hard-over -25 ['OK phi24 hl0', 'OK phi21 hl3', 'OK phi24 hl0', 'OK phi21 hl4', 'OK phi23 hl0', 'OK phi20 hl4']",
+  "hard-over -12 ['OK phi10 hl0', 'OK phi10 hl3', 'OK phi9 hl0', 'OK phi10 hl3', 'OK phi8 hl0', 'OK phi11 hl3']",
+  "hard-over 0 ['OK phi4 hl1', 'OK phi9 hl5', 'OK phi5 hl1', 'OK phi10 hl5', 'OK phi6 hl1', 'OK phi11 hl6']",
+  "hard-over 8 ['OK phi15 hl4', 'OK phi19 hl9', 'OK phi15 hl5', 'OK phi20 hl9', 'OK phi16 hl5', 'OK phi21 hl10']",
+  "hard-over 20 ['LOST', 'LOST', 'LOST', 'LOST', 'LOST', 'LOST']",
+  "free-floating  ['OK phi9 hl2', 'OK phi14 hl6', 'OK phi9 hl3', 'OK phi14 hl7', 'OK phi10 hl3', 'OK phi16 hl7']",
+  "rudder frozen at 10 deg / centre: dep 0.0 phi 7",
+  "== loop robustness: FBWA moderate turbulence 17 & 24 m/s; surface effectiveness x k (gain margin), extra delay",
+  "15 ['x1.0:ok q12 p28 r12', 'x1.5:ok q15 p27 r11', 'x2.0:ok q21 p24 r10', 'x2.5:ok q26 p25 r10', 'x3.0:ok q30 p38 r20']",
+  "    ['+0ms:ok q12 p28 r12', '+15ms:ok q13 p31 r13', '+30ms:ok q13 p35 r14', '+45ms:ok q14 p38 r15', '+65ms:ok q14 p42 r17']",
+  "17 ['x1.0:ok q12 p30 r13', 'x1.5:ok q15 p28 r11', 'x2.0:ok q16 p26 r10', 'x2.5:ok q20 p26 r10', 'x3.0:ok q24 p36 r16']",
+  "    ['+0ms:ok q12 p30 r13', '+15ms:ok q12 p33 r14', '+30ms:ok q13 p37 r15', '+45ms:ok q13 p40 r17', '+65ms:ok q13 p45 r20']",
+  "24 ['x1.0:ok q13 p33 r15', 'x1.5:ok q14 p34 r12', 'x2.0:ok q16 p32 r12', 'x2.5:ok q16 p33 r11', 'x3.0:ok q15 p30 r13']",
+  "    ['+0ms:ok q13 p33 r15', '+15ms:ok q13 p36 r15', '+30ms:ok q13 p39 r16', '+45ms:ok q13 p41 r16', '+65ms:ok q13 p43 r18']",
+  "30 ['x1.0:ok q13 p34 r14', 'x1.5:ok q15 p35 r13', 'x2.0:ok q16 p33 r13', 'x2.5:ok q17 p34 r12', 'x3.0:ok q16 p33 r12']",
+  "    ['+0ms:ok q13 p34 r14', '+15ms:ok q13 p36 r15', '+30ms:ok q13 p39 r16', '+45ms:ok q13 p41 r17', '+65ms:ok q14 p42 r19']",
+  ""
+ ],
+ "software": {
+  "param_check": "60 / 60",
+  "names_in_4.7.3_source": "160 / 160",
+  "lua_stall_regression": "36 cases, 0 false, 0 missed, latency 0.20 s",
+  "pi_selftest": "OK",
+  "ground_selftest": "OK"
+ }
+}

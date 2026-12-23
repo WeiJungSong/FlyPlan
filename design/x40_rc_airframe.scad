@@ -1,3 +1,21 @@
+// X-40 v5.21 parametric airframe (review of v5.20: aerodynamics / mechanism / motors / electrics / flight control)
+//   v5.21 changes printed geometry: NONE. Print set = x40_v5_20_print_parts.zip (41 STL). Changed: the landing-gear wire /
+//   wheel data in this file, the print specification and the balance procedure.
+//   HI. Landing gear: static_attitude 4 -> 1.5 deg nose-up. Nose wheel contact z -146.3 -> -136.1 mm = nose leg 10.2 mm
+//       shorter (main legs unchanged, contact z -130). With 4 deg the nose wheel touches before the mains at the usual
+//       touchdown attitude (about 3 deg) and the aircraft porpoises into a propeller strike. Wheels: soft foam (EVA / sponge),
+//       same diameters (55 / 45 mm). Drop test before flight: complete aircraft, 5 cm, level: first rebound <= 1 cm.
+//       Propeller ground clearance at rest +17 mm; rotation prop-strike angle unchanged (13.1 deg, set by the main wheels).
+//   HB. Mass: v5.20 counted the shell as outer skin area x 0.045 g/cm2 = 603 g. The 41 STL have 20334 cm2 of printed wall
+//       (outer skin 13281, x-seam faces 2053, y-seam faces 1850, bays / gaps / covers 3150) and 20792 cm3 of volume.
+//       Print specification: LW-PLA single wall 0.032 g/cm2 (coupon 100 x 100 mm single wall = 3.2 +- 0.2 g), infill 2 %,
+//       y-seam faces open (0 top / bottom layers on that side), x-seam faces closed. Result 820 g shell, AUW about 1.70 kg.
+//       Gates: AUW <= 1.85 kg to fly with the v5.21 parameters; never >= 2.00 kg. Weigh every part and use
+//       x40_v5_21_mass_cg.py: it gives AUW, CG, inertia and the nose ballast. The fixed 12.27 g of v5.20 GG is withdrawn:
+//       the calculated ballast is between 0 and 81 g depending on the print; the slab position below stays valid.
+//   HH. Elevon neutral (servo centred, SERVO1/2_TRIM) = 4 deg trailing edge UP; travel 25 deg up / 20 deg down unchanged.
+//   HA, HC..HG, HJ: ArduPlane parameters / radio settings, see x40_v5_21_arduplane_baseline.param.
+// ============================================================================
 // X-40 v5.20 parametric airframe (review of v5.19: aerodynamics / flight control / mechanism / electrics)
 //   v5.20 changes printed geometry: NONE. Print set = x40_v5_20_print_parts.zip (v5.18 rev2 parts + v5.19 I3_L / I3_R
 //   with the y = -1.0 mm CG dimple, rendered from this file). Changes are build / assembly / parameter items:
@@ -328,7 +346,7 @@ nose_pivot    = [0, 202];  // v5.5 X: shifted 3 mm aft for 8.0 mm hub/wrench dro
 steer_servo_pos = [12, 165, 14]; // v5.17 rev3: shifted +3 mm forward so 32 mm ES08MA II ears (y=149..181) clear steer hatch rear wall (y=148)
 nose_tube_d   = 4.2;
 main_wheel_d = 55; nose_wheel_d = 45; nose_trail = 15;
-static_attitude = 4;     // deg nose-up on the ground
+static_attitude = 1.5;   // v5.21 HI: deg nose-up on the ground (v5.20: 4)
 z_main_contact = -130;   // v5.17 rev3: +10 mm leg height -> prop strike 13.12 deg, 36.8 mm clearance at 8 deg rotation
 eservo_x = 420; eservo_y = -228; eservo_w = 32; eservo_l = 34; eservo_h = 13; eservo_z = 1.5;   // v4.5: 9 g servo on its side, shaft outboard
 eservo_shaft_y = -233;   // horn slot centre in bottom cover
@@ -337,7 +355,7 @@ rudder_tube_bore = 3.8;   // v4.7: channel bore (0.3 mm radial clearance on the 
 main_spar_d = 8.2;  aft_spar_d = 6.2;
 main_spar_len = 460;  aft_spar_len = 1100;  aft_spar_z = 1;   // v4.6: aft spar extended 980 -> 1100 mm (x=+-550) across M/T wingtip seam x=500
 rudder_servo_y = -120; // v4.6: shifted 5 mm forward so rear magnet clears C3/C4 split at y=-142
-nose_ballast_w = 2.3; nose_ballast_l = 14.0; nose_ballast_h = 16.8;   // v5.20 GG: lead slab (6.13 g each), reference only
+nose_ballast_w = 2.3; nose_ballast_l = 14.0; nose_ballast_h = 16.8;   // v5.20 GG: lead slab (6.13 g each), reference only; v5.21 HB: fit only if x40_v5_21_mass_cg.py asks for it
 nose_ballast_xc = 7.75; nose_ballast_yc = 439.0; nose_ballast_z0 = 25.05;  // v5.20 GG: on the C1 nose-hatch floor beside the riser
 cg_dimple_x = 95;   cg_dimple_y = -1.0;  cg_dimple_z = -27.2;  cg_dimple_r = 2.5; // v5.19 FO: SM 8.03% (clear of I2/I3 y=2.0 seam); balance at dimple or +1 mm fwd (y=0.0, SM 8.22%)
 

@@ -1,3 +1,21 @@
+# X-40 v5.21 ArduPlane baseline (SpeedyBee F405 Wing, Plane 4.7.x) - review of v5.20 (aerodynamics / mechanism / motors / electrics / flight control)
+# v5.21 changes (simulated with x40fs.c, results in x40_v5_21_verification.json; the control laws in that simulator are ported
+# from the ArduPlane 4.7.3 source; it is not the ArduPilot SITL binary):
+#   HA. MANUAL handling and radio loss: RC_FS_TIMEOUT 1.0 -> 0.4 s, MAN_EXPO_ROLL 50, MAN_EXPO_PITCH 70, and on the radio
+#       aileron and rudder weight 50 % while the mode switch is in MANUAL (100 % in every other mode).
+#   HB. Mass: the v5.20 model counted only the outer skin of the shell (603 g). With all printed surfaces and infill the
+#       build is 1.70-1.85 kg -> AIRSPEED_STALL 12, AIRSPEED_MIN 14 (integer parameter), AIRSPEED_CRUISE 17, TRIM_THROTTLE 48.
+#   HC. YAW2SRV_DAMP 0.5 -> 0.3: the damper gain goes with (airspeed scaler)^2; 0.5 oscillated when the speed estimate read half.
+#   HD. ARSPD_USE 0 -> 1 and ARSPD_RATIO 1.63 after a ground pressure check: without the sensor Plane rotates and scales on ground speed on take-off.
+#   HE. Loiter / RTL: radius 60 m, THROTTLE_NUDGE 0, TECS_SINK_MIN 3, TECS_RLL2THR 5.
+#   HJ. Take-off: TKOFF_THR_MAX 76, STEER2SRV_P 8, STEER2SRV_I 1 (track error in crosswind 2-3 times smaller).
+#   HF. PTCH_LIM_MAX_DEG 18, PTCH2SRV_RMAX_UP 35.
+#   HG. FENCE_MARGIN_XY 95 (warning distance). Keep the flight-controller fence 140 m inside any legal boundary.
+#   HH. (bench) SERVO1/2_TRIM: sticks centred = both elevons 4 deg trailing edge UP (v5.20: 0 deg). Endpoints stay 25 up / 20 down.
+#   HI. (mechanism, SCAD) static attitude 4 -> 1.5 deg nose-up (nose leg 10.2 mm shorter) and soft foam wheels.
+#       Level the board (accelerometer calibration "level") with the FUSELAGE DATUM level, not standing on the wheels.
+#
+# ---- v5.20 header (where it differs from the items above, v5.21 applies) ----
 # X-40 v5.20 ArduPlane baseline (SpeedyBee F405 Wing, Plane 4.7.x) - review of v5.19 (aerodynamics / flight control / mechanism / electrics)
 # v5.20 changes (each verified in x40_v5_20_verification.json; models in x40_v5_20_flight_dynamics_sim.zip):
 #   GA. MIXING_GAIN 0.5 (ArduPilot default, not set in v5.19) -> 1.0. AP elevon mixer: out = (elevator +- aileron) x MIXING_GAIN,
@@ -181,9 +199,10 @@ PTCH_RATE_P,0.04           # v5.20 GC: default kept
 PTCH_RATE_I,0.15           # v5.20 GC: default kept
 PTCH_RATE_D,0              # v5.20 GC: default kept
 PTCH_RATE_IMAX,0.666       # v5.20 GC: default kept
-PTCH2SRV_RMAX_UP,45        # v5.20 GD: FBWA/auto pull-up rate limit (34 m/s: 2.7 g)
+PTCH2SRV_RMAX_UP,35        # v5.21 HF: 45 -> 35 (no wing-panel stall with full pull + full roll at 15 m/s)
 PTCH2SRV_RMAX_DN,45        # v5.20 GD: symmetric push-over limit
-YAW2SRV_DAMP,0.5           # v5.20 GB: yaw damper (Dutch roll zeta 0.09-0.14 -> 0.76-1.0 closed loop)
+PTCH_LIM_MAX_DEG,18        # v5.21 HF: 20 -> 18
+YAW2SRV_DAMP,0.3           # v5.21 HC: 0.5 -> 0.3 (same turbulence result; keeps margin when the airspeed estimate reads low)
 YAW2SRV_RLL,1.0            # explicit default (turn coordination term of the damper)
 YAW2SRV_SLIP,0             # explicit default
 YAW2SRV_INT,0              # explicit default
@@ -191,9 +210,11 @@ KFF_RDDRMIX,0.5            # v5.20 GB: explicit (best of 0 / 0.15 / 0.3 / 0.5 in
 RC8_OPTION,107             # v5.20 GE: AutoTune enable switch (use in FBWA, sharp roll / pitch inputs, 2-4 min)
 AUTOTUNE_LEVEL,6           # v5.20 GE: explicit default
 RUDD_DT_GAIN,8             # rev3.1 FK: caps MANUAL+full-rudder motor at 95.0 % (vs 98.5 % @ 15) and reduces OEI rudder saturation
+MAN_EXPO_ROLL,50           # v5.21 HA: softer centre in MANUAL (MIXING_GAIN 1.0 gives ~360 deg/s at full stick); with the 50 % radio weight 136 deg/s at 17 m/s
+MAN_EXPO_PITCH,70          # v5.21 HA
 GROUND_STEER_ALT,5
-STEER2SRV_P,4
-STEER2SRV_I,0.1
+STEER2SRV_P,8              # v5.21 HJ: 4 -> 8 (SERVO6 limits the nose wheel to about 20 deg)
+STEER2SRV_I,1              # v5.21 HJ: 0.1 -> 1 (holds the heading against weathercocking)
 STEER2SRV_D,0.02
 STEER2SRV_MINSPD,1.0
 STEER2SRV_TCONST,0.5
@@ -204,15 +225,19 @@ THR_MAX,83                 # rev3 FC: thrust >= rev2 THR_MAX 90 at all speeds; m
 THR_SLEWRATE,50            # rev3.1 FL: 50 %/s ramp (1.24 s to 62 % TAKEOFF throttle), avoids inrush & pitch-down kick
 #
 # ---- airspeed (MS4525DO on I2C) ----
-AIRSPEED_STALL,11.0
+AIRSPEED_STALL,12          # v5.21 HB: real build mass 1.70-1.85 kg (v5.20: 11.0 at 1.505 kg); covers up to 1.95 kg
 STALL_PREVENTION,1         # v5.17 rev3: explicit Plane bank-limited stall prevention backing up Pi/ground alerts
-AIRSPEED_MIN,13.5
-AIRSPEED_CRUISE,16
+AIRSPEED_MIN,14            # v5.21 HB: AP_Int16 in Plane 4.7.3 - 13.5 was stored as 13
+AIRSPEED_CRUISE,17         # v5.21 HB: 1.4 x stall at 1.72 kg; model 35 min to 20 % charge
 AIRSPEED_MAX,26
 SCALING_SPEED,16
-TRIM_THROTTLE,45          # rev3 FD: model 41-49 % for level 16 m/s (APC 7x5E); confirm with CTUN.ThO
+TRIM_THROTTLE,48           # v5.21 HB: model 43 / 49 / 52 % for level 17 m/s at 100 / 50 / 25 % charge (1.72 kg); confirm with CTUN.ThO
+THROTTLE_NUDGE,0           # v5.21 HE: default 1 raises the RTL / LOITER / TAKEOFF target speed up to AIRSPEED_MAX when the throttle stick is above 50 %
+TECS_SINK_MIN,3            # v5.21 HE: idle sink in the model 2.2 m/s at 14 and 3.3 m/s at 17 m/s (default 2)
+TECS_RLL2THR,5             # v5.21 HE: model needs +5 % throttle at 45 deg bank (default 10 overspeeds the loiter)
 ARSPD_TYPE,1
-ARSPD_USE,0                # MAIDEN SAFETY: keep 0 on Flight 1 while ARSPD_AUTOCAL=1 calibrates ratio; set to 1 on Flight 2 (Flight 1 upwind/MANUAL only!)
+ARSPD_RATIO,1.63           # v5.21 HD: 2 / air density = an ideal pitot tube; the default 2 shows about 10 % too much. Check: 20 mm water column (196 Pa) must show 18 m/s; ARSPD_AUTOCAL refines it in flight
+ARSPD_USE,1                # v5.21 HD: use the sensor from flight 1 AFTER the ground pressure check (improvement notes HD). Not passed: set 0 and fly only in wind <= 3 m/s
 ARSPD_AUTOCAL,1
 ARSPD_OPTIONS,11           # SpeedMismatchDisable + AllowSpeedMismatchRecovery + UseEkf3Consistency
 ARSPD_WIND_MAX,10
@@ -239,7 +264,7 @@ BATT_FS_CRT_ACT,1          # RTL
 # ---- RC / GCS failsafe and override lock ----
 THR_FAILSAFE,1
 THR_FS_VALUE,950
-RC_FS_TIMEOUT,1
+RC_FS_TIMEOUT,0.4          # v5.21 HA: 1.0 -> 0.4 s (held stick after link loss in MANUAL)
 FS_SHORT_ACTN,0
 FS_LONG_ACTN,1             # RTL
 FS_LONG_TIMEOUT,5
@@ -265,11 +290,11 @@ INITIAL_MODE,0             # rev2 EE: boot in MANUAL
 # ---- RTL / loiter / takeoff (steerable tricycle gear) ----
 COMPASS_MOTCT,2
 RTL_ALTITUDE,31            # rev3 FG: 5 m below the 36 m vertical-margin warning
-RTL_RADIUS,50              # v5.17 CQ: compact 50 m RTL loiter (~27.6 deg bank at 16 m/s) to avoid clipping tight fences
-WP_LOITER_RAD,50           # v5.17 CQ: match RTL_RADIUS (Plane default 90 m is too wide for tight urban fields)
+RTL_RADIUS,60              # v5.21 HE: 50 -> 60 m
+WP_LOITER_RAD,60           # v5.21 HE: 50 -> 60 m (bank demand in wind; TKOFF_DIST + radius stays inside the fence)
 RTL_AUTOLAND,0             # land manually
 TKOFF_TDRAG_ELEV,0
-TKOFF_THR_MAX,62           # rev3 FC: thrust >= rev2 65 % at all speeds
+TKOFF_THR_MAX,76           # v5.21 HJ: 62 -> 76 % (14 % heavier aircraft; shorter ground roll, less drift in crosswind)
 TKOFF_ROTATE_SPD,14
 TKOFF_LVL_PITCH,8          # v5.17 rev3: VLM liftoff AoA=5.7 deg @ 14 m/s; 8 deg gives 36.8 mm prop clearance (vs 12.5 mm @ 10 deg old gear)
 TKOFF_GND_PITCH,6.5        # rev3.2 FP: tuned for CG y=0.0 mm (SM 8.22 %); 30.5 m liftoff, XW6 0/24 (10.0 deg), XW8 8/24
@@ -285,7 +310,7 @@ FENCE_ACTION,1             # RTL
 FENCE_ALT_MAX,41           # rev3 FG: worst overshoot 16.5 m (MANUAL-limit climb 16.5 m/s) + 1.5 m baro -> 59.0 m < 60 m
 FENCE_ALT_MAX_TP,1         # v5.17 CQ: explicit Above Home reference frame
 FENCE_MARGIN,5             # vertical margin warning at 36 m (2*5 < 41 pre-arm rule)
-FENCE_MARGIN_XY,40         # v5.18 DC: warning only (range 0..50); action happens at the fence line
+FENCE_MARGIN_XY,95         # v5.21 HG: 40 -> 95 m = simulated crossing distance at <= 20 m/s with <= 8 m/s tailwind (product standard GF-02). Parameter page suggests 0-50; the 4.7.3 source does not clamp it
 FENCE_OPTIONS,5            # bit 0 no mode change until breach cleared (RC7 override), bit 2 margin-breach notify
 FENCE_AUTOENABLE,3         # auto-enable on arming
 FENCE_RADIUS,235           # v5.18 DC: 300 m VLOS ring minus 65 m turn-back overshoot

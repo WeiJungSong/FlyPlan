@@ -1,0 +1,121 @@
+type,name,target_g,weighed_g,x_mm,y_mm,z_mm
+print,C1,32.4,,0.1,374.5,3.1
+print,C2,74.2,,0.1,184.6,10.0
+print,C3,69.2,,-0.0,-28.2,6.5
+print,C4,44.9,,0.0,-239.8,0.4
+print,C5,6.6,,0.0,-388.5,-0.8
+print,I1_R,2.3,,87.7,244.8,3.0
+print,I1_L,2.3,,-87.7,244.8,3.0
+print,I2_R,41.0,,139.3,84.0,7.2
+print,I2_L,41.0,,-139.3,84.0,7.2
+print,I3_L,72.0,,-172.6,-111.8,9.4
+print,I3_R,72.0,,172.6,-111.8,9.4
+print,I4_R,56.8,,157.5,-306.4,10.6
+print,I4_L,56.8,,-157.5,-306.4,10.6
+print,M1_R,28.0,,366.6,-108.6,6.3
+print,M1_L,28.0,,-366.6,-108.6,6.3
+print,M2_L,29.9,,-383.1,-244.3,6.5
+print,M2_R,30.2,,382.8,-244.4,6.6
+print,T1_R,9.1,,543.0,-198.9,3.1
+print,T1_L,9.1,,-543.0,-198.9,3.1
+print,T2_R,6.1,,560.3,-279.4,4.9
+print,T2_L,6.1,,-560.3,-279.4,4.9
+print,cover_avionics,4.4,,-0.0,270.3,59.5
+print,cover_elevon_servo_R,1.3,,419.9,-227.9,-3.2
+print,cover_elevon_servo_L,1.3,,-419.9,-227.9,-3.2
+print,cover_esc_R,2.2,,120.0,100.1,37.6
+print,cover_esc_L,2.2,,-120.0,100.1,37.6
+print,cover_fc,3.5,,0.0,56.0,53.6
+print,cover_nose,9.0,,0.1,402.5,46.2
+print,cover_rx,1.6,,356.0,-239.0,17.7
+print,cover_rx_L,1.6,,-356.0,-239.0,17.7
+print,cover_servo,0.8,,-0.0,-120.0,33.4
+print,cover_steer,2.2,,5.0,179.1,61.5
+print,elevon_R,12.3,,465.7,-325.3,6.5
+print,elevon_L,12.3,,-465.7,-325.3,6.5
+print,fin_L,15.7,,-327.3,-337.6,95.7
+print,fin_R,15.9,,327.3,-337.4,95.3
+print,rudder_R,7.9,,328.4,-419.0,103.3
+print,rudder_L,7.9,,-328.4,-419.0,103.3
+component,battery 4S1P Molicel P50B 21700 (4 x 71 g datasheet max + 24 g leads),308.0,,0.0,370.0,8.0
+component,FC SpeedyBee F405 Wing (52x32x19),35.0,,0.0,56.0,13.0
+component,v5.13 ELRS RP3-H + 2 antennas (rx pocket; right wing),5.0,,345.5,-239.0,8.2
+component,DJI O4 Air Unit Pro transmission module,15.6,,0.0,432.0,1.0
+component,v5.12 O4 Pro antenna R (external),2.1,,57.7,421.0,3.5
+component,v5.12 O4 Pro antenna L (external),2.1,,-57.7,421.0,3.5
+component,DJI O4 Pro camera module + coax,16.4,,0.0,454.0,31.0
+component,Raspberry Pi Zero 2 W + microSD,11.0,,0.0,283.0,7.5
+component,Hobbywing 5V 3A UBEC (Pi),12.0,,0.0,283.0,12.0
+component,GPS Foxeer M10Q-250 (25x25x8),12.0,,0.0,236.0,26.0
+component,pitot tube + tubing,6.0,,0.0,440.0,10.0
+component,MS4525DO on airspeed_tray,3.0,,0.0,401.0,37.0
+component,rudder servo EMAX ES08MA II,12.0,,0.0,-120.0,4.0
+component,elevon servo ES08MA II L,12.0,,-420.0,-228.0,1.5
+component,elevon servo ES08MA II R,12.0,,420.0,-228.0,1.5
+component,motor SunnySky X2212 L,57.0,,-120.0,-416.0,49.7
+component,motor SunnySky X2212 R,57.0,,120.0,-416.0,49.7
+component,APC 7x5E/7x5EP + adapter L,13.0,,-120.0,-442.0,52.0
+component,APC 7x5E/7x5EP + adapter R,13.0,,120.0,-442.0,52.0
+component,ESC 35A no-BEC mini L,11.0,,-120.0,100.0,22.0
+component,ESC 35A no-BEC mini R,11.0,,120.0,100.0,22.0
+component,main spar 8 mm x 460,12.32,,0.0,45.0,-2.0
+component,aft spar 6 mm x 1100,17.96,,0.0,-195.0,1.0
+component,wiring (power; signal; VTX/UBEC harness),45.0,,0.0,150.0,4.0
+component,glue / hardware,30.0,,0.0,-50.0,0.0
+component,firewall discs + M3 inserts,5.8,,0.0,-406.0,49.0
+component,Bowden tubes + wires,6.0,,0.0,-220.0,8.0
+component,elevon pushrods + horns,5.0,,0.0,-270.0,-8.0
+component,magnet pair 5x1.5 @(26.5;360),0.44,,26.5,360.0,30.0
+component,magnet pair 5x1.5 @(-26.5;360),0.44,,-26.5,360.0,30.0
+component,magnet pair 5x1.5 @(26.5;405),0.44,,26.5,405.0,30.0
+component,magnet pair 5x1.5 @(-26.5;405),0.44,,-26.5,405.0,30.0
+component,magnet pair 5x1.5 @(24.5;240),0.44,,24.5,240.0,30.0
+component,magnet pair 5x1.5 @(-24.5;240),0.44,,-24.5,240.0,30.0
+component,magnet pair 5x1.5 @(24.5;312),0.44,,24.5,312.0,30.0
+component,magnet pair 5x1.5 @(-24.5;312),0.44,,-24.5,312.0,30.0
+component,magnet pair 5x1.5 @(101.5;82),0.44,,101.5,82.0,30.0
+component,magnet pair 5x1.5 @(138.5;82),0.44,,138.5,82.0,30.0
+component,magnet pair 5x1.5 @(101.5;118),0.44,,101.5,118.0,30.0
+component,magnet pair 5x1.5 @(138.5;118),0.44,,138.5,118.0,30.0
+component,magnet pair 5x1.5 @(-101.5;82),0.44,,-101.5,82.0,30.0
+component,magnet pair 5x1.5 @(-138.5;82),0.44,,-138.5,82.0,30.0
+component,magnet pair 5x1.5 @(-101.5;118),0.44,,-101.5,118.0,30.0
+component,magnet pair 5x1.5 @(-138.5;118),0.44,,-138.5,118.0,30.0
+component,magnet pair 5x1.5 @(0;-135.5),0.44,,0.0,-135.5,30.0
+component,magnet pair 5x1.5 @(0;-104.5),0.44,,0.0,-104.5,30.0
+component,magnet pair 5x1.5 @(400.5;-228),0.44,,400.5,-228.0,-2.0
+component,magnet pair 5x1.5 @(439.5;-228),0.44,,439.5,-228.0,-2.0
+component,magnet pair 5x1.5 @(-400.5;-228),0.44,,-400.5,-228.0,-2.0
+component,magnet pair 5x1.5 @(-439.5;-228),0.44,,-439.5,-228.0,-2.0
+component,covers +0.5 mm (v4.6 2.5 mm covers),11.42,,0.0,180.0,40.0
+component,main gear 3 mm wire + 55 mm wheel + collars L,21.0,,-112.0,-46.0,-116.0
+component,main gear R,21.0,,112.0,-46.0,-116.0
+component,main gear clamps + screws + inserts x2,7.6,,0.0,-34.0,-28.0
+component,nose gear 3 mm Ti-6Al-4V leg + 45 mm wheel + brass tube + arm,16.4,,0.0,194.5,-82.0
+component,steering servo EMAX ES08MA II,12.0,,12.0,165.0,14.0
+component,steering arm + pushrod + clevis,3.0,,6.0,187.0,15.0
+component,cover_steer (7.6 cm3 LW-PLA) + 4 magnet pairs,5.17,,5.0,181.0,58.0
+component,VTX PETG heat-shield tray,2.0,,0.0,429.5,-4.0
+component,nose cover +13 mm aft + rear magnet pair,1.78,,0.0,333.0,58.0
+component,aft spar splice: 4 mm CF rod x 60 mm @x=+450,1.2,,450.0,-195.0,1.0
+component,magnet pair 5x1.5 @(28.5;36),0.44,,28.5,36.0,30.0
+component,magnet pair 5x1.5 @(-28.5;36),0.44,,-28.5,36.0,30.0
+component,magnet pair 5x1.5 @(28.5;66),0.44,,28.5,66.0,30.0
+component,magnet pair 5x1.5 @(-28.5;66),0.44,,-28.5,66.0,30.0
+component,v5.3 cover_fc 12.1 cm3 (delta vs v5.2),1.85,,0.0,56.0,32.0
+component,v5.3 cover_avionics/steer delta,-0.38,,0.0,200.0,60.0
+component,v5.8 cover_nose 40 deg louvres + v5.6 trim,-0.33,,0.0,425.0,58.0
+component,v5.9 airspeed_mount PETG 856.4 mm3,1.09,,0.0,414.5,29.3
+component,v5.9 airspeed_tray PETG 913.4 mm3,1.16,,0.0,402.0,33.0
+component,v5.9 cover_nose stop post LW-PLA 273 mm3,0.12,,8.0,389.1,43.5
+component,v5.9 3 mm EVA pad 20x8 mm (0.15 g/cm3 assumed),0.07,,0.0,395.0,30.5
+component,v5.10 battery_spacer_front PETG 1899.4 mm3,2.41,,-0.6,409.1,17.5
+component,v5.10 battery_spacer_rear PETG 1216.0 mm3,1.54,,-2.0,330.9,14.0
+component,v5.12 antenna_clip_R PETG 791.8 mm3,1.01,,25.5,421.0,3.5
+component,v5.12 antenna_clip_L PETG 791.8 mm3,1.01,,-25.5,421.0,3.5
+component,v5.13 CRSF 4-wire cable 551 mm (assumed 2.5 g),2.5,,120.4,-122.4,6.1
+component,v5.13 rx pocket walls + cover_rx ledge (areal 0.045 g/cm2; 45.6 cm2),2.05,,353.0,-239.0,12.0
+component,rx hatch magnet pairs x4 (right; not in v5.13 list),1.76,,356.0,-239.0,12.0
+component,rev2 EA: ballast-bay walls + hatch ledge + cover_rx_L (mirror),2.05,,-353.0,-239.0,12.0
+component,rev2 EA: ballast-bay hatch magnet pairs x4,1.76,,-356.0,-239.0,12.0
+component,rev2 EB: lateral ballast (steel/lead adhesive weight),7.63,,-361.0,-239.0,7.0
