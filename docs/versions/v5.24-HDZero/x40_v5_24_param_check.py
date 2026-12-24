@@ -1,0 +1,172 @@
+"""X-40 v5.24 checks for both video versions (DJI and HDZero): all v5.23 checks + v5.24 LA..LG.
+Exit code 0 = no FAIL. A line with WARN is no fault of the file: something still has to be done on the aircraft.
+Usage:
+  python3 x40_v5_24_param_check.py x40_v5_24_arduplane_baseline.param \
+          [x40s23.lua] [x40_pi_stall_logger_v5_24.py] [x40_ground_telemetry_v5_24.py] [x40_rc_airframe_v5_24_parametric.scad]
+Range finder fitted: join the two files first (the add-on last), then check the result:
+  cat x40_v5_24_arduplane_baseline.param x40_v5_24_lidar_on.param > with_lidar.param
+"""
+import os
+import sys, json, re
+
+p = {}
+for line in open(sys.argv[1]):
+    line = line.split('#')[0].strip()
+    if ',' in line:
+        k, v = line.split(',')[:2]
+        p[k.strip()] = float(v)
+
+R = []
+def chk(name, ok, val=None):
+    R.append((name, bool(ok), val))
+    print(('PASS ' if ok else 'FAIL ') + name, '' if val is None else val)
+def warn(name, ok, val=None):
+    print(('PASS ' if ok else 'WARN ') + name, '' if val is None else val)
+
+rv, bm = int(p.get('SERVO_BLH_RVMASK', 0)), int(p.get('SERVO_BLH_MASK', 0))
+chk('FA SERVO_BLH_RVMASK = S4 only (right ESC, APC 7x5EP)', rv == 8, rv)
+chk('FA S4 is throttle right (SERVO4_FUNCTION 74), S3 throttle left (73)', p.get('SERVO4_FUNCTION') == 74 and p.get('SERVO3_FUNCTION') == 73)
+chk('FA RVMASK within SERVO_BLH_MASK', rv & ~bm == 0, (rv, bm))
+chk('FA SERVO_DSHOT_ESC 1..4 (DSHOT_REVERSE is sent only for BLHeli-family types)', p.get('SERVO_DSHOT_ESC') in (1, 2, 3, 4), p.get('SERVO_DSHOT_ESC'))
+chk('FA DShot output type (SERVO_BLH_OTYPE 4..7)', p.get('SERVO_BLH_OTYPE') in (4, 5, 6, 7), p.get('SERVO_BLH_OTYPE'))
+chk('FC THR_MAX >= 82.7 % (thrust >= rev2 THR_MAX 90 at all speeds)', p['THR_MAX'] >= 82.7, p['THR_MAX'])
+chk('FC TKOFF_THR_MAX >= 61.0 % (thrust >= rev2 65 %)', p['TKOFF_THR_MAX'] >= 61.0, p['TKOFF_THR_MAX'])
+chk('FC THR_MAX <= 91 % (battery <= 45 A full pack in auto modes)', p['THR_MAX'] <= 91, p['THR_MAX'])
+cap = (2012 - p['RC3_MIN']) / (p['RC3_MAX'] - p['RC3_MIN']) * 100
+chk('FE MANUAL full stick (2012 us) between 90.7 % and 93 %', 90.7 <= cap <= 93.0, round(cap, 2))
+chk('HB TRIM_THROTTLE within modelled cruise band 43..52 % (17 m/s, 1.84 kg)', 43 <= p['TRIM_THROTTLE'] <= 52, p['TRIM_THROTTLE'])
+chk('FB BATT_CAPACITY <= P50B minimum 4850 mAh', p['BATT_CAPACITY'] <= 4850, p['BATT_CAPACITY'])
+chk('FB BATT_LOW_MAH 25..27 % of BATT_CAPACITY', 0.25 <= p['BATT_LOW_MAH'] / p['BATT_CAPACITY'] <= 0.27, round(p['BATT_LOW_MAH'] / p['BATT_CAPACITY'], 3))
+chk('FB BATT_CRT_MAH 9..11 % of BATT_CAPACITY', 0.09 <= p['BATT_CRT_MAH'] / p['BATT_CAPACITY'] <= 0.11, round(p['BATT_CRT_MAH'] / p['BATT_CAPACITY'], 3))
+chk('FG FENCE_ALT_MAX + 16.5 m overshoot + 1.5 m baro < 60 m', p['FENCE_ALT_MAX'] + 16.5 + 1.5 < 60, p['FENCE_ALT_MAX'] + 18.0)
+chk('FG RTL_ALTITUDE <= margin warning - 5 m', p['RTL_ALTITUDE'] <= p['FENCE_ALT_MAX'] - p['FENCE_MARGIN'] - 5, (p['RTL_ALTITUDE'], p['FENCE_ALT_MAX'] - p['FENCE_MARGIN']))
+chk('FG FENCE_RET_ALT == RTL_ALTITUDE', p['FENCE_RET_ALT'] == p['RTL_ALTITUDE'])
+chk('FG TKOFF_ALT < FENCE_ALT_MAX - 2*FENCE_MARGIN and <= RTL_ALTITUDE', p['TKOFF_ALT'] < p['FENCE_ALT_MAX'] - 2 * p['FENCE_MARGIN'] and p['TKOFF_ALT'] <= p['RTL_ALTITUDE'], (p['TKOFF_ALT'], p['RTL_ALTITUDE']))
+# rev3.1 checks
+rdt = p.get('RUDD_DT_GAIN', 99)
+chk('FK RUDD_DT_GAIN <= 10 (MANUAL+full-rudder motor <= 96 %)', 0 <= rdt <= 10, rdt)
+slew = p.get('THR_SLEWRATE', 100)
+chk('FL THR_SLEWRATE in 30..80 %/s (smooth TAKEOFF ramp, no inrush spike)', 30 <= slew <= 80, slew)
+m = [int(p['FLTMODE%d' % i]) for i in range(1, 7)]
+chk('JF mode switch: low FBWA, middle TAKEOFF, high CRUISE; INITIAL_MODE FBWA; MANUAL not on the mode switch', m == [5, 5, 13, 13, 7, 7] and p.get('INITIAL_MODE') == 5, m)
+chk('JF MANUAL on its own switch (RC10_OPTION 51), AUTOLAND on RC11 (183), EKF source set on RC9 (90)', (p.get('RC10_OPTION'), p.get('RC11_OPTION'), p.get('RC9_OPTION')) == (51, 183, 90))
+
+# ---- v5.20 checks ----
+chk('GA MIXING_GAIN = 1.0 (full elevon throw for pure pitch / roll)', p.get('MIXING_GAIN') == 1.0, p.get('MIXING_GAIN'))
+chk('GA MIXING_OFFSET = 0', p.get('MIXING_OFFSET', 0) == 0, p.get('MIXING_OFFSET'))
+chk('GA elevon functions 77 / 78 on SERVO1 / SERVO2', p.get('SERVO1_FUNCTION') == 77 and p.get('SERVO2_FUNCTION') == 78)
+chk('HC YAW2SRV_DAMP in 0.2..0.35 (damped in turbulence, stable with a halved airspeed estimate)', 0.2 <= p.get('YAW2SRV_DAMP', 0) <= 0.35, p.get('YAW2SRV_DAMP'))
+chk('GB KFF_RDDRMIX = 0.5 explicit', p.get('KFF_RDDRMIX') == 0.5, p.get('KFF_RDDRMIX'))
+chk('GC RLL_RATE_FF in 0.12..0.18 (identified ideal with MIXING_GAIN 1.0)', 0.12 <= p.get('RLL_RATE_FF', 0.345) <= 0.18, p.get('RLL_RATE_FF'))
+chk('LH roll P 0.12..0.2, D 0..0.008, I >= 0.3 (I takes over the load of a jammed panel; AutoTune must not leave I below 0.3)', 0.12 <= p.get('RLL_RATE_P', 0) <= 0.2 and 0 <= p.get('RLL_RATE_D', 1) <= 0.008 and p.get('RLL_RATE_I', 0) >= 0.3, (p.get('RLL_RATE_P'), p.get('RLL_RATE_I'), p.get('RLL_RATE_D')))
+chk('JA pitch FF / P / I / D = 0.345 / 0.08 / 0.4 / 0', (p.get('PTCH_RATE_FF'), p.get('PTCH_RATE_P'), p.get('PTCH_RATE_D')) == (0.345, 0.08, 0) and p.get('PTCH_RATE_I', 0) >= 0.3, p.get('PTCH_RATE_I'))
+chk('GD PTCH2SRV_RMAX_UP / _DN in 30..60 deg/s (FBWA pull <= 3.5 g at 34 m/s)', 30 <= p.get('PTCH2SRV_RMAX_UP', 0) <= 60 and 30 <= p.get('PTCH2SRV_RMAX_DN', 0) <= 60, (p.get('PTCH2SRV_RMAX_UP'), p.get('PTCH2SRV_RMAX_DN')))
+used = {int(p[k]) for k in p if k.startswith('RC') and k.endswith('_OPTION')}
+chk('GE one RCx_OPTION = 107 (AutoTune switch), no duplicate RC option', 107 in used and len(used) == sum(1 for k in p if k.startswith('RC') and k.endswith('_OPTION')), sorted(used))
+chk('GE AutoTune channel is not the mode channel', all(not (k == 'RC%d_OPTION' % int(p['FLTMODE_CH']) ) for k in p if k.startswith('RC') and p[k] == 107))
+
+if len(sys.argv) > 2:
+    lua = open(sys.argv[2]).read()
+    stem = os.path.splitext(os.path.basename(sys.argv[2]))[0]
+    chk('GF radio Function-script file name <= 6 characters (EdgeTX)', len(stem) <= 6, stem)
+    chk('GF install / Special Function text uses the file name', ('/SCRIPTS/FUNCTIONS/%s.lua' % stem) in lua and ('value %s,' % stem) in lua)
+    m = re.search(r'local VS1G, VMIN = ([\d.]+), ([\d.]+)', lua)
+    f = re.search(r'local VFAST, VMAX = ([\d.]+), ([\d.]+)', lua)
+    chk('FF radio script VS1G / VMIN = AIRSPEED_STALL / AIRSPEED_MIN', m and (float(m[1]), float(m[2])) == (p['AIRSPEED_STALL'], p['AIRSPEED_MIN']), m and m.groups())
+    chk('FF radio script VMAX = AIRSPEED_MAX, VFAST < VMAX', f and float(f[2]) == p['AIRSPEED_MAX'] and float(f[1]) < float(f[2]), f and f.groups())
+    chk('FK/rev3.1 radio script implements ASPD_FAULT and nil-safe L.href', "'ASPD_FAULT'" in lua and 'if L.href == nil and T.hrel ~= nil then L.href = T.hrel end' in lua)
+
+if len(sys.argv) > 3:
+    py = open(sys.argv[3]).read()
+    m = re.search(r"'--vmax', type=float, default=([\d.]+)", py)
+    chk('FF Pi logger --vmax default = AIRSPEED_MAX', m and float(m[1]) == p['AIRSPEED_MAX'], m and m[1])
+    chk('R5 Pi logger OVERSPEED bypasses min_gap on entry', "if state in ('STALL', 'OVERSPEED'):" in py)
+
+if len(sys.argv) > 4:
+    gnd = open(sys.argv[4]).read()
+    ma = re.search(r"'--alt-max', type=float, default=([\d.]+)", gnd)
+    mv = re.search(r"'--vmax', type=float, default=([\d.]+)", gnd)
+    chk('G5 Ground telemetry --alt-max default = FENCE_ALT_MAX', ma and float(ma[1]) == p['FENCE_ALT_MAX'], ma and ma[1])
+    chk('G6 Ground telemetry --vmax default = AIRSPEED_MAX', mv and float(mv[1]) == p['AIRSPEED_MAX'], mv and mv[1])
+
+
+# rev3.2 CG & takeoff checks
+gp = p.get('TKOFF_GND_PITCH', 0)
+chk('FP TKOFF_GND_PITCH in 6.0..7.0 deg (6.5 optimal for CG y=0.0 mm)', 6.0 <= gp <= 7.0, gp)
+if len(sys.argv) > 5:
+    sc = open(sys.argv[5]).read()
+    md = re.search(r'cg_dimple_y\s*=\s*([-\d.]+)', sc)
+    mr = re.search(r'cg_dimple_r\s*=\s*([\d.]+)', sc)
+    ok_d = bool(md and mr and -1.5 <= float(md[1]) <= 0.0 and float(md[1]) + float(mr[1]) < 2.0)
+    chk('FO SCAD cg_dimple_y in -1.5..0.0 mm and clear of I2/I3 y=2.0 seam', ok_d, (md and md[1], mr and mr[1]))
+    g = {k: float(re.search(r'%s\s*=\s*([-\d.]+)' % k, sc)[1]) for k in ('nose_ballast_w', 'nose_ballast_l', 'nose_ballast_h', 'nose_ballast_xc', 'nose_ballast_yc', 'nose_ballast_z0')}
+    x0 = g['nose_ballast_xc'] - g['nose_ballast_w'] / 2; y0 = g['nose_ballast_yc'] - g['nose_ballast_l'] / 2; y1 = g['nose_ballast_yc'] + g['nose_ballast_l'] / 2
+    chk('GG nose ballast outside riser opening (x > 6.5) and airspeed mount (y > 424.5; mesh-checked against the vent and cover_nose), ahead of camera seat (y < 448.5)', x0 > 6.5 and y0 > 424.5 and y1 < 448.5, (x0, y0, y1))
+    sa = float(re.search(r'static_attitude\s*=\s*([\d.]+)', sc)[1])
+    chk('HI SCAD static_attitude 1..2 deg (mains touch first)', 1.0 <= sa <= 2.0, sa)
+
+# ---- v5.21 checks ----
+INT = ('AIRSPEED_MIN', 'AIRSPEED_MAX', 'TRIM_THROTTLE', 'THR_MAX', 'WP_LOITER_RAD', 'RTL_RADIUS', 'TKOFF_DIST', 'TKOFF_ALT', 'TKOFF_THR_MAX', 'RC3_MIN', 'RC3_MAX', 'MAN_EXPO_ROLL', 'MAN_EXPO_PITCH', 'PTCH2SRV_RMAX_UP', 'PTCH2SRV_RMAX_DN', 'RUDD_DT_GAIN')
+bad = [k for k in INT if k in p and p[k] != int(p[k])]
+chk('HB no fraction in integer parameters (Plane 4.7.3 AP_Int8 / AP_Int16 drops it)', not bad, bad)
+chk('HB AIRSPEED_STALL 11.5..12.2 (1.72..1.95 kg)', 11.5 <= p['AIRSPEED_STALL'] <= 12.2, p['AIRSPEED_STALL'])
+chk('HB 1.1 x AIRSPEED_STALL < AIRSPEED_MIN < AIRSPEED_CRUISE - 2 < AIRSPEED_MAX', 1.1*p['AIRSPEED_STALL'] < p['AIRSPEED_MIN'] < p['AIRSPEED_CRUISE'] - 2 < p['AIRSPEED_MAX'], (p['AIRSPEED_STALL'], p['AIRSPEED_MIN'], p['AIRSPEED_CRUISE'], p['AIRSPEED_MAX']))
+chk('HA RC_FS_TIMEOUT 0.3..0.5 s', 0.3 <= p.get('RC_FS_TIMEOUT', 1) <= 0.5, p.get('RC_FS_TIMEOUT'))
+chk('HA MAN_EXPO_ROLL 50..70 and MAN_EXPO_PITCH 60..70', 50 <= p.get('MAN_EXPO_ROLL', 0) <= 70 and 60 <= p.get('MAN_EXPO_PITCH', 0) <= 70, (p.get('MAN_EXPO_ROLL'), p.get('MAN_EXPO_PITCH')))
+chk('HD ARSPD_USE = 1 (only after the ground pressure check)', p.get('ARSPD_USE') == 1, p.get('ARSPD_USE'))
+chk('HD ARSPD_RATIO 1.5..1.9 (default 2 reads about 10 % high)', 1.5 <= p.get('ARSPD_RATIO', 2) <= 1.9, p.get('ARSPD_RATIO'))
+chk('HE THROTTLE_NUDGE = 0', p.get('THROTTLE_NUDGE', 1) == 0, p.get('THROTTLE_NUDGE'))
+chk('HE WP_LOITER_RAD = RTL_RADIUS = 60 and TKOFF_DIST + radius + 20 m drift <= FENCE_RADIUS', p['WP_LOITER_RAD'] == p['RTL_RADIUS'] == 60 and p['TKOFF_DIST'] + 80 <= p['FENCE_RADIUS'], (p['WP_LOITER_RAD'], p['TKOFF_DIST'], p['FENCE_RADIUS']))
+chk('LF TKOFF_THR_MAX 65..70 (above 70 the aircraft turns round when one motor stops on the ground; below 65 the take-off gets long), STEER2SRV_P 6..12, STEER2SRV_I 0.5..3', 65 <= p.get('TKOFF_THR_MAX', 0) <= 70 and 6 <= p.get('STEER2SRV_P', 0) <= 12 and 0.5 <= p.get('STEER2SRV_I', 0) <= 3, (p.get('TKOFF_THR_MAX'), p.get('STEER2SRV_P'), p.get('STEER2SRV_I')))
+chk('HE TECS_SINK_MIN 2.5..3.5, TECS_RLL2THR 3..7', 2.5 <= p.get('TECS_SINK_MIN', 2) <= 3.5 and 3 <= p.get('TECS_RLL2THR', 10) <= 7, (p.get('TECS_SINK_MIN'), p.get('TECS_RLL2THR')))
+chk('HF PTCH_LIM_MAX_DEG <= 18 and PTCH2SRV_RMAX_UP <= 35', p.get('PTCH_LIM_MAX_DEG', 20) <= 18 and p.get('PTCH2SRV_RMAX_UP', 99) <= 35, (p.get('PTCH_LIM_MAX_DEG'), p.get('PTCH2SRV_RMAX_UP')))
+chk('JH fence 180 m, warning 30 m before it, FENCE_OPTIONS bit 0 off', p.get('FENCE_RADIUS') == 180 and p.get('FENCE_MARGIN_XY') == 30 and int(p.get('FENCE_OPTIONS', 1)) & 1 == 0, (p.get('FENCE_RADIUS'), p.get('FENCE_MARGIN_XY'), p.get('FENCE_OPTIONS')))
+chk('JH 2026-12-23: the fence only warns, FENCE_ACTION 0 (1 = automatic RTL)', p.get('FENCE_ACTION') == 0, p.get('FENCE_ACTION'))
+chk('JE 2026-12-23: AUTOLAND_WP_ALT 24, TECS_APPR_SMAX 3', (p.get('AUTOLAND_WP_ALT'), p.get('TECS_APPR_SMAX')) == (24, 3), (p.get('AUTOLAND_WP_ALT'), p.get('TECS_APPR_SMAX')))
+if len(sys.argv) > 2:
+    d = re.search(r'local FAR_M, RADIUS_M = ([\d.]+), ([\d.]+)', lua); h = re.search(r'local HIGH_M = ([\d.]+)', lua)
+    chk('JH radio script warns at FENCE_RADIUS - FENCE_MARGIN_XY and at FENCE_ALT_MAX - FENCE_MARGIN', d and h and (float(d[1]), float(d[2]), float(h[1])) == (p['FENCE_RADIUS'] - p['FENCE_MARGIN_XY'], p['FENCE_RADIUS'], p['FENCE_ALT_MAX'] - p['FENCE_MARGIN']), (d and d.groups(), h and h[1]))
+# ---- v5.24 checks ----
+lidar = p.get('RNGFND1_TYPE', 0) != 0
+print('landing height from:', 'range finder' if lidar else 'barometer')
+want = dict(LAND_FLARE_ALT=4, TECS_FLARE_HGT=1.5, LAND_PITCH_DEG=6, LAND_FLARE_AIM=70, TECS_LAND_TCONST=1, TECS_LAND_DAMP=0.8) if lidar else dict(LAND_FLARE_ALT=6, TECS_FLARE_HGT=3, LAND_PITCH_DEG=7, LAND_FLARE_AIM=25)
+off = {k: p.get(k) for k, v in want.items() if p.get(k) != v}
+chk('LE landing values are the simulated set for this height source', not off and p.get('TECS_LAND_ARSPD') == 16, off or p.get('TECS_LAND_ARSPD'))
+if lidar:
+    chk('LE range finder: Benewake serial (20) on UART6, 115200, looking down, used for landing', (p.get('RNGFND1_TYPE'), p.get('SERIAL6_PROTOCOL'), p.get('SERIAL6_BAUD'), p.get('RNGFND1_ORIENT'), p.get('RNGFND_LANDING')) == (20, 9, 115, 25, 1))
+    chk('LE range finder: longest range <= 6 m', 5 <= p.get('RNGFND1_MAX', 0) <= 6, p.get('RNGFND1_MAX'))
+else:
+    chk('LE no range finder: UART6 not set to range finder', p.get('SERIAL6_PROTOCOL') != 9, p.get('SERIAL6_PROTOCOL'))
+chk('LG BRD_ALT_CONFIG 0 (the SBUS pad is not used)', p.get('BRD_ALT_CONFIG', 0) == 0, p.get('BRD_ALT_CONFIG'))
+ends = {i: tuple(p.get('SERVO%d_%s' % (i, q)) for q in ('MIN', 'TRIM', 'MAX')) for i in (1, 2, 7, 8)}
+warn('JA BENCH elevon end points measured on the aircraft (1100 / 1500 / 1900 on all four = start values, NOT ready to fly)', any(v not in ((1100, 1500, 1900), (None, None, None)) for v in ends.values()), 'not in this file: check the list saved from the aircraft' if all(v == (None, None, None) for v in ends.values()) else ends)
+# ---- v5.23 checks ----
+hdz = p.get('MSP_OPTIONS') == 0
+print('video version:', 'HDZero' if hdz else 'DJI O4')
+chk('KE ESC telemetry on UART6 (R6), none on the inverted SBUS pad', p.get('SERIAL2_PROTOCOL') == -1 and p.get('SERIAL6_PROTOCOL') in (16, 9, -1), (p.get('SERIAL2_PROTOCOL'), p.get('SERIAL6_PROTOCOL')))
+chk('KF/KH screen on UART5, 115200, 50 x 18', (p.get('SERIAL5_PROTOCOL'), p.get('SERIAL5_BAUD'), p.get('OSD_TYPE'), p.get('OSD1_TXT_RES')) == (42, 115, 5, 1))
+chk('KF/KH character table: DJI 4 / 33, HDZero 0 / 1', (p.get('MSP_OPTIONS'), p.get('OSD_OPTIONS')) in ((4, 33), (0, 1)), (p.get('MSP_OPTIONS'), p.get('OSD_OPTIONS')))
+chk('KF fence symbol only on HDZero (the DJI font has no such symbol)', p.get('OSD1_FENCE_EN') == (1 if hdz else 0), p.get('OSD1_FENCE_EN'))
+W = dict(FLTMODE=5, CLK=6, LINK_Q=6, SATS=4, HOME=8, HEADING=5, COMPASS=9, BAT_VOLT=7, CURRENT=6, BATUSED=8, THROTTLE=5, ASPEED=6, GSPEED=8, ASPD1=6, ALTITUDE=6, VSPEED=6, MESSAGE=26, ESCTEMP=6, ESCAMPS=6, GPSLAT=13, GPSLONG=13, FENCE=1)
+B = [(k, p['OSD1_%s_X' % k] - (4 if k == 'COMPASS' else 0), p['OSD1_%s_Y' % k], w) for k, w in W.items() if 'OSD1_%s_X' % k in p and p.get('OSD1_%s_EN' % k, 1)]
+hit = [(a[0], b[0]) for i, a in enumerate(B) for b in B[i+1:] if a[2] == b[2] and a[1] < b[1] + b[3] and b[1] < a[1] + a[3]]
+chk('KF/KH no two screen items on the same characters, all inside 50 x 18', not hit and all(x >= 0 and x + w <= 50 and 0 <= y <= 17 for _, x, y, w in B), hit)
+chk('JA four elevon outputs: S1 77, S2 78, S7 77, S8 78', [p.get('SERVO%d_FUNCTION' % i) for i in (1, 2, 7, 8)] == [77, 78, 77, 78])
+chk('JE radio loss and low battery land by themselves (FS_LONG_ACTN 5, BATT_FS_*_ACT 7)', (p.get('FS_LONG_ACTN'), p.get('BATT_FS_LOW_ACT'), p.get('BATT_FS_CRT_ACT')) == (5, 7, 7))
+chk('target 03 TKOFF_THR_DELAY 20 (2 s)', p.get('TKOFF_THR_DELAY') == 20)
+chk('target 21 radio loss: level wings first (FS_SHORT_ACTN 4), climb before turning below 10 m (AUTOLAND_CLIMB 10)', (p.get('FS_SHORT_ACTN'), p.get('AUTOLAND_CLIMB')) == (4, 10))
+chk('LE TECS_PITCH_MIN -4..-2 (never nose first; also limits the dive with a blocked pitot)', -4 <= p.get('TECS_PITCH_MIN', 0) <= -2, p.get('TECS_PITCH_MIN'))
+chk('target 08 ARSPD_AUTOCAL 0', p.get('ARSPD_AUTOCAL') == 0)
+chk('target 16 STICK_MIXING 0', p.get('STICK_MIXING') == 0)
+chk('target 10 second EKF source set uses GPS height', p.get('EK3_SRC2_POSZ') == 3 and p.get('EK3_SRC2_VELZ') == 3)
+if len(sys.argv) > 3:
+    a = re.search(r"'--vs1g', type=float, default=([\d.]+)", py); b = re.search(r"'--vmin', type=float, default=([\d.]+)", py)
+    chk('HB Pi logger thresholds = parameters', (float(a[1]), float(b[1])) == (p['AIRSPEED_STALL'], p['AIRSPEED_MIN']), (a[1], b[1]))
+if len(sys.argv) > 4:
+    a = re.search(r"'--vs1g', type=float, default=([\d.]+)", gnd); b = re.search(r"'--vmin', type=float, default=([\d.]+)", gnd); c = re.search(r"'--inset', type=float, default=([\d.]+)", gnd)
+    chk('HB ground telemetry thresholds = parameters', (float(a[1]), float(b[1])) == (p['AIRSPEED_STALL'], p['AIRSPEED_MIN']), (a[1], b[1]))
+    chk('HG ground telemetry --inset >= 140 m', float(c[1]) >= 140, c[1])
+
+n = sum(1 for r in R if r[1])
+print(json.dumps({'passed': n, 'failed': len(R) - n}))
+sys.exit(0 if n == len(R) else 1)

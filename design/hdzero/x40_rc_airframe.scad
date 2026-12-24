@@ -1,5 +1,21 @@
 // ============================================================================
-// X-40 v5.23-HDZero parametric airframe (same model as x40_rc_airframe_v5_23_parametric.scad) = v5.22 with a new nose cover and new video inserts. One airframe for two video systems:
+// X-40 v5.24-HDZero parametric airframe (same model as x40_rc_airframe_v5_24_parametric.scad) = v5.23 with a new landing gear, reinforced gear mounts and belly vents. One airframe for both video systems (v5.24 DJI, v5.24-HDZero).
+//   Print again (compared with v5.23): C2, C3, I2 (2x), I3_R, I3_L, cover_esc (2x), cover_avionics. New: gear_rib (2x, mirror), gear_cap (2x), nose_block, battery_floor.
+//   No longer used: gear_clamp_R / _L.
+//   LA. Main gear: v5.23 screwed the wire to the 0.45 mm LW-PLA belly skin (3 x M3 inserts per leg). Shell model: 180 MPa in the skin at 100 N wheel load, the material breaks at about 15 .. 20 MPa.
+//       Now one spring wire from wheel to wheel (4.0 mm, one coil D24 per side, wheels at x = +-160) in two PETG ribs glued into the C3 / I3 joints: 7 MPa at 129 N (2.5 m/s on one wheel, 0.3 drag).
+//       Wire: no permanent set up to 2.25 m/s sink on ONE wheel (1455 MPa), 1646 MPa at 2.5 m/s. The v5.22 / v5.23 leg had 2151 MPa at 2.5 m/s, not 1430 as stated then (the coil has a longer lever than assumed).
+//       Bend the wire over part = "gear_wire_form" (flat in the x-z plane except for the coil pitch); inner diameter of the coil 20 mm. Stress relief 250 C, 30 min.
+//   LB. Nose leg: two 0.3 mm slits in C2 make the slicer print a cross of double skins, a PETG block (nose_block) in its centre holds the brass tube. Compression spring OD 8 x wire 1.0 x free length 46 mm, 14 coils (2.4 N/mm) between block and collar,
+//       18 mm travel. With a rigid leg the simulated aircraft bounced on the nose wheel and turned over in every second windy automatic landing.
+//   LC. battery_floor: 0.6 mm PETG sheet on the floor of the battery bay (28 -> 8 MPa in a 10 g landing).
+//   LD. Belly vents: 12 x 24 mm under the FC, 10 x 15 mm under the Pi, 14 x 8 mm under each ESC. They cool the bays and give the barometer the right static pressure (see the parameter file, LD).
+//       Tape the edges of cover_fc and close the ESC cable tunnels with foam. Never close the belly holes. Keep water out: do not fly in rain.
+//   LE. Pocket 43 x 16 mm in C2 for a TFmini-S range finder (automatic landing). Without the sensor cover it with tape.
+//   Slicer: "slice gap closing radius" 0.05 mm or less, otherwise the slits of LB disappear.
+//   Mass model: 1841 g (DJI), 1840 g (HDZero), CG y = -0.8 / -1.5 mm, no nose ballast.
+// ============================================================================
+// ---- v5.23 header ---- X-40 v5.23 parametric airframe = v5.22 with a new nose cover and new video inserts. One airframe for two video systems:
 //   v5.23 = DJI O4 Pro, v5.23-HDZero = HDZero Freestyle V2 + Micro V3. Every other part is the same file for both.
 //   Print again (compared with v5.22): C1, cover_nose. New: belly_scoop and the inserts below. No longer used: antenna_clip_R / _L, camera_seat (v5.22), vtx_heat_shield_tray.
 //   DJI inserts:    camera_seat_DJI, vtx_tray_DJI, antenna_stalk_R, antenna_stalk_L.
@@ -40,7 +56,7 @@
 //   JD. motor_mount (PA6-CF only; the screws end in the flange at up to 65 C, 56 C after landing, PETG-CF is too close to its limit): spigot 22 mm OD bonded 24 mm deep into the nacelle (epoxy, Tg 60 C or more), 3 mm flange, 7 mm stand-offs,
 //       4 x M3 heat-set inserts in the flange. Ti-6Al-4V screws M3 x 16 (steel conducts 7 times more heat into the bond). No insert in LW-PLA any more.
 //       Prop plane stays at y = -445 with a 36 mm motor + adapter stack (fixed APC 7x5E); measure yours and change motor_standoff if it differs.
-//   JE. Main legs 3.5 mm music wire with a coil of 2.5 turns, mean diameter 22 mm, just outside the clamp exit (coil axis fore-aft, load closes the coil).
+//   JE. (replaced by LA in v5.24) Main legs 3.5 mm music wire with a coil of 2.5 turns, mean diameter 22 mm. The strength figures given for it were wrong: 1.7 m/s on one wheel is its real limit, not 2.5.
 //       Calculated wire stress at 2.5 m/s on one wheel 1430 MPa (yield about 1500); v5.21 straight 3 mm leg: 2000 MPa already at 1.5 m/s.
 //   JH. Washout 2.8 -> 4.5 deg, thickness of the outer wing 9.2..10 -> 11.5 %.
 //   JK. Drooped leading edge outboard of x = 200..280 mm: 2.5 % chord over the front 20 % of the chord.
@@ -397,20 +413,32 @@ pitot_d = 6.2;  pitot_y0 = 452;  // v5.1: 4 mm solid wall ahead of VTX pocket (y
 ant_coax_d = 1.13;   // v5.12 AW: antenna coax outer diameter (measure the antenna; slot = d - 0.1, bore = d + 0.1)
 pack_len = 74.0;   // v5.11 AT: measured length (y) of the finished 2 x 2 21700 pack, mm
 /* [Landing gear] */
-gear_wire_d   = 3.5;     // v5.22 JE: music wire 3.0 -> 3.5 mm
-gear_y_main   = -46;     // main-leg plane (38 mm behind maiden CG)
-gear_x_in     = 28;      // v5.1: inner end of spanwise groove (100% inside C3 x=-80..80)
-gear_coil_n   = 2.5; gear_coil_d = 22;   // v5.22 JE: 2.5 turn coil, mean diameter 22 mm, axis along y, just outside the clamp exit
-gear_x_out    = 74;      // v5.1: outer exit inside C3; 3 mm wire splays out to wheel x=+-106.5
-gear_tang_y   = -30;     // forward end of the anti-rotation tang
-gear_groove_a = 2.0;     // groove band above the bottom surface (clamp seat 0..2)
-gear_groove_b = 5.7;     // v5.22 JE: +0.5 mm for the 3.5 mm wire
-gear_clamp_t  = 2.0;
-gear_clamp_screws = [[40, -52], [70, -52], [52, -39.5]];   // v5.1: all 3 M3 inserts inside C3 (min 7.9 mm wall to x=80 seam)
+gear_wire_d   = 4.0;     // v5.24 LA: one-piece music wire SWP-B / DH grade 4.0 mm (v5.23: two legs, 3.5 mm)
+gear_y_main   = -46;     // main wheel plane
+gear_slot_y   = -41;     // plane of the centre run (the coils walk 4.9 mm aft, so the wheels stay at y = -46)
+gear_run_z    = -10;     // centre run of the wire, straight from side to side inside the belly slot
+gear_xr       = 90;      // the wire bends down here and leaves the belly
+gear_bend_r   = 7;       // bend radius (wire centre line)
+gear_coil_n   = 1.1; gear_coil_d = 24; gear_coil_z = -44;   // one coil below the belly, axis fore-aft, wound so that the landing load closes it
+gear_xw       = 160;     // wheel centre (v5.23: 112): wider track, softer leg, does not tip over when one motor stops on the ground
+gear_rib_p    = 1.2;     // rib plate in the C3 / I3 joint
+gear_rib_t    = 1.2;     // wall of the wire saddle
+gear_rib_b    = 1.2;     // belly plate, flush with the skin
+gear_cap_t    = 2.0;     // screwed cap, stands 2 mm proud of the belly
+gear_rib_c    = 0.15;    // glue gap
+gear_cap_screws = [[72.5, gear_slot_y - 7.6], [72.5, gear_slot_y + 7.6]];
 nose_pivot    = [0, 202];  // v5.5 X: shifted 3 mm aft for 8.0 mm hub/wrench drop-in access through steer hatch (y=148..210)
 steer_servo_pos = [12, 165, 14]; // v5.17 rev3: shifted +3 mm forward so 32 mm ES08MA II ears (y=149..181) clear steer hatch rear wall (y=148)
 nose_tube_d   = 4.2;
+nose_slit     = 0.3;     // v5.24 LB: slit across C2 at the nose leg: the slicer prints two skins along it = a 0.9 mm rib. Slicer: gap closing radius 0.05 mm or less
+nose_boss     = 8;       // PETG block 8 x 8 mm for the brass tube
+nose_spring_l = 44;      // installed length of the compression spring (OD 8, wire 1.0, 14 coils, 2.4 N/mm, free length 46; 2 to 3 N/mm is fine): leg travel 18 mm
 main_wheel_d = 55; nose_wheel_d = 45; nose_trail = 15;
+/* [Belly vents, v5.24 LD]  x, y, width x, length y, floor of the bay above */
+vent_fc  = [-18.5,  64,   12, 24,  3.6];   // FC bay: static reference of the barometer + cooling. The belly pressure is within 0.03 q of the free stream; the covers sit at -0.2 .. -0.4 q
+vent_av  = [-14, 269.5, 10, 15, -2.9];   // Pi / UBEC / GPS bay
+lidar_pos = [0, 128]; lidar_l = 43; lidar_w = 16; lidar_top = -20;   // v5.24 LE: Benewake TFmini-S (42 x 15 x 16 mm, 5 g). Without the sensor close the pocket with tape
+vent_esc = [120, 122,   14,  8, 14.1];   // ESC bays: air in at the belly, out through the two rear slots of cover_esc
 static_attitude = 1.5;   // v5.21 HI: deg nose-up on the ground (v5.20: 4)
 z_main_contact = -130;   // v5.17 rev3: +10 mm leg height -> prop strike 13.12 deg, 36.8 mm clearance at 8 deg rotation
 eservo_x = 410; eservo2_x = 472;   // v5.22 JA: inner / outer elevon servo (horn plane = servo x + 13)
@@ -656,11 +684,12 @@ module cover(name) {
                 // v4.6: 5 x 1.5 mm magnet pockets on cover underside (leave 0.9 mm outer skin)
                 intersection() { depth_band(h[5], cover_t - magnet_t, cover_t + 0.5); magnet_columns(h[5]); }
                 if (name == "nose") lens_slot();
+                if (name == "avionics") for (dy = [262, 267]) translate([0, dy, 0]) cube([18, 2.5, 600], center = true);   // v5.24 LD: outlet of the Pi bay
                 // v5.7 AF: 40 deg aft-facing VTX exhaust louvres, 4 x (20 x 2.4 mm normal = 192 mm2) at y 413..431 (CFD Cp -0.32 / -0.16 at 12 / 26 m/s)
                 if (name == "nose") for (ly = [413, 419, 425, 431]) translate([0, ly, 58.2]) rotate([40, 0, 0]) cube([20, 2.4, 24], center = true);
-                // ESC cover cooling slots (2 inlet, 2 outlet)
+                // ESC cover: outlets only (v5.24 LD; v5.23 had two slots at each end, all at the same pressure, so no air went through)
                 if (name == "esc_R" || name == "esc_L")
-                    for (dy = [-24, -19, 19, 24]) translate([h[0], h[1] + dy, 0]) cube([18, 2.5, 600], center = true);
+                    for (dy = [-24, -19]) translate([h[0], h[1] + dy, 0]) cube([18, 2.5, 600], center = true);
                 // elevon servo horn slot (servo shaft outboard)
                 if (name == "elevon_servo_R" || name == "elevon_servo_L" || name == "elevon_servo2_R" || name == "elevon_servo2_L")
                     { translate([h[0] + sign(h[0])*13.5, eservo_shaft_y, 0]) cube([5, 20, 600], center = true); rod_slots(); }   // v5.22 JC: rod; 2026-12-23 slot 11..16 mm (was 11..15) for the bent wire end
@@ -727,33 +756,57 @@ module magnet_pockets_airframe() {
 // ---------------------------------------------------------------------------
 // v5.0 landing gear helpers
 module below0() { translate([-700, -700, -300]) cube([1400, 1400, 300]); }
-module gear_groove_path(s, w) {
-    hull() { translate([s*gear_x_in, gear_y_main, -150]) cylinder(h = 150, d = w, $fn = 12);
-             translate([s*(gear_x_out + 2), gear_y_main, -150]) cylinder(h = 150, d = w, $fn = 12); }
-    hull() { translate([s*gear_x_in, gear_y_main, -150]) cylinder(h = 150, d = w, $fn = 12);
-             translate([s*gear_x_in, gear_tang_y, -150]) cylinder(h = 150, d = w, $fn = 12); }
+// v5.24 LA: the landing load goes into a PETG rib glued into each C3 / I3 joint (two full-height skins meet there). The wire runs through a saddle that sits
+// astride the joint, so the rib is loaded in its own plane. The wire itself carries the bending moment from one side to the other.
+// v5.23 held the legs with M3 inserts in the 0.45 mm LW-PLA skin; the simulated skin stress was more than ten times the strength of the material.
+module gear_rib_2d(c) { polygon([[gear_slot_y - 30 - c, -60], [gear_slot_y + 30 + c, -60], [gear_slot_y + 30 + c, -16], [gear_slot_y + 14 + c, 12 + c], [gear_slot_y - 14 - c, 12 + c], [gear_slot_y - 30 - c, -16]]); }   // (y, z)
+module gear_belt(x0, x1, w, c) { translate([x0 - c, gear_slot_y - w - c, -150]) cube([x1 - x0 + 2*c, 2*(w + c), 150]); }
+module gear_rib_env(s, c = 0) {   // outer shape, grown by c
+    zr = gear_run_z + gear_wire_d/2 + 0.2 + 1.6 + c; w = gear_wire_d/2 + 0.2 + gear_rib_t + c;
+    mirror([s < 0 ? 1 : 0, 0, 0]) {
+        translate([80 - gear_rib_p - c, 0, 0]) rotate([90, 0, 90]) linear_extrude(height = gear_rib_p + c) gear_rib_2d(c);
+        translate([67 - c, gear_slot_y - w, -60]) cube([27 + 2*c, 2*w, 60 + zr]);
+        for (p = gear_cap_screws) translate([p[0], p[1], -60]) cylinder(h = 60 - 17 + c, d = 7.6 + 2*c, $fn = 32);      // screw bosses
+        intersection() { depth_band(-1, -1, gear_rib_b + c); union() { gear_belt(62, 99, 15, c); gear_belt(75, 80, 30, c); } translate([0, -700, -300]) cube([140, 1400, 300]); }   // belly plate
+    }
 }
-module gear_clamp_footprint(s, shrink = 0) {
-    // v5.1: clamp footprint strictly inside C3 (x=24..74, 6 mm clear of x=80 seam)
-    translate([s > 0 ? 24 + shrink : -74 + shrink, -57 + shrink, -150]) cube([50 - 2*shrink, 23 - 2*shrink, 150]);
-    translate([s > 0 ? 20 + shrink : -36 + shrink, -57 + shrink, -150]) cube([16 - 2*shrink, 32 - 2*shrink, 150]);
-}
-module main_gear_cuts(s) {
-    intersection() { depth_band(-1, gear_groove_a - 0.01, gear_groove_b); gear_groove_path(s, gear_wire_d + 0.2); below0(); }
-    intersection() { depth_band(-1, -1, gear_clamp_t); gear_clamp_footprint(s); below0(); }
-    // leg exit relief at the outer end of the groove
-    intersection() { translate([s*(gear_x_out + 1), gear_y_main, -100]) cube([8, gear_wire_d + 1, 200], center = true); depth_band(-1, -1, gear_groove_b); below0(); }
-    for (p = gear_clamp_screws) intersection() { depth_band(-1, gear_clamp_t - 0.5, gear_clamp_t + 8);
-        translate([s*p[0], p[1], -150]) cylinder(h = 150, d = 4.2, $fn = 20); below0(); }
-}
-module gear_clamp(s) {   // printable flush clamp (PETG), 2 mm
+module gear_wire_slot() { w = gear_wire_d/2 + 0.45; translate([-70, gear_slot_y - w, -60]) cube([140, 2*w, 60 + gear_run_z + gear_wire_d/2 + 0.3]); }   // free space of the centre run, close it with clear tape
+module main_gear_cuts(s) { gear_rib_env(s, gear_rib_c); gear_wire_slot(); }
+module gear_rib(s) {   // PETG, print on the belly plate with a brim
+    m = s < 0 ? 1 : 0;
     difference() {
-        intersection() { depth_band(-1, 0, gear_clamp_t - 0.1); gear_clamp_footprint(s, 0.2); below0(); }
-        for (p = gear_clamp_screws) translate([s*p[0], p[1], -150]) cylinder(h = 150, d = 3.4, $fn = 18);
+        intersection() { gear_rib_env(s); outer(); }
+        mirror([m, 0, 0]) translate([60, gear_slot_y - gear_wire_d/2 - 0.2, -60]) cube([gear_xr + gear_wire_d/2 + 0.2 - 60, gear_wire_d + 0.4, 60 + gear_run_z + gear_wire_d/2 + 0.2]);
+        for (p = gear_cap_screws) translate([s*p[0], p[1], -60]) cylinder(h = 60 - 18.5, d = 4.0, $fn = 24);          // M3 heat-set insert, 5 mm long, opens at the belly
+    }
+}
+module gear_cap(s) {   // PETG, two M3 x 8; the tongue holds the wire up against the saddle
+    difference() {
+        union() {
+            intersection() { depth_band(-1, -gear_cap_t, 0); mirror([s < 0 ? 1 : 0, 0, 0]) gear_belt(66.5, 78.5, 12, 0); }
+            intersection() { mirror([s < 0 ? 1 : 0, 0, 0]) translate([67.5, gear_slot_y - gear_wire_d/2, -60]) cube([11, gear_wire_d, 60 + gear_run_z - gear_wire_d/2 - 0.1]); outer(); }
+        }
+        for (p = gear_cap_screws) translate([s*p[0], p[1], -60]) { cylinder(h = 60, d = 3.4, $fn = 20); }
     }
 }
 
 
+// v5.24 LB: nose rib and tube block. v5.23 held the brass tube only in the 0.45 mm skin of C2.
+module nose_rib_cuts() { c = 0.15;
+    translate([-80.01, nose_pivot[1] - nose_slit/2, -60]) cube([160.02, nose_slit, 62.5]);
+    translate([-nose_slit/2, nose_pivot[1] - 32, -60]) cube([nose_slit, 64, 62.5]);      // fore-aft rib: drag of the nose wheel
+    translate([-nose_boss/2 - c, nose_pivot[1] - nose_boss/2 - c, -60]) cube([nose_boss + 2*c, nose_boss + 2*c, 62.01]);
+}
+module nose_block() {   // PETG 100 %, print flange down; goes in from above through the steering hatch, epoxy it to the rib and the pocket floor, bond the brass tube inside
+    difference() {
+        union() {
+            intersection() { translate([-nose_boss/2, nose_pivot[1] - nose_boss/2, -60]) cube([nose_boss, nose_boss, 62.5]); outer(); }
+            translate([-6.7, nose_pivot[1] - 9.7, 2]) cube([24.4, 17.4, 1.2]);      // flange on the floor of the steering pocket
+        }
+        translate([nose_pivot[0], nose_pivot[1], -80]) cylinder(h = 90, d = nose_tube_d, $fn = 24);
+    }
+}
+module battery_floor() { translate([-22.7, 333, -15]) cube([45.4, 74, 0.6]); }   // v5.24 LC: PETG sheet glued on the bay floor (the bare 0.45 mm floor bends under the battery in a hard landing)
 module bays() {
     // nose: battery, ballast pocket, airspeed sensor (all open into the nose hatch)
     translate([0, batt_y, batt_z]) cube([batt_w, batt_l, batt_h], center = true);
@@ -795,6 +848,11 @@ module bays() {
     translate([12, 182, 16]) cube([6, 30, 8], center = true);                          // straight pushrod slot servo (162) -> arm (202)
     // v5.0: main gear grooves, flush clamp seats, insert pockets
     for (s = [-1,1]) main_gear_cuts(s);
+    nose_rib_cuts();   // v5.24 LB
+    for (v = [vent_fc, vent_av]) translate([v[0] - v[2]/2, v[1] - v[3]/2, -60]) cube([v[2], v[3], 60 + v[4]]);                      // v5.24 LD
+    translate([lidar_pos[0] - lidar_l/2, lidar_pos[1] - lidar_w/2, -60]) cube([lidar_l, lidar_w, 60 + lidar_top]);                        // v5.24 LE: pocket of the TFmini-S, looks down
+    hull() { translate([-12, lidar_pos[1] - 2, lidar_top - 2]) sphere(d = 6, $fn = 12); translate([-16, 88, 7]) sphere(d = 6, $fn = 12); }   // its cable to the FC bay
+    for (s = [-1, 1]) translate([s*vent_esc[0] - vent_esc[2]/2, vent_esc[1] - vent_esc[3]/2, -60]) cube([vent_esc[2], vent_esc[3], 60 + vent_esc[4]]);
     translate([0, 56, 16])  cube([50, 72, 25], center = true);       // v5.3: enlarged FC bay (y=20..92, z=3.5..28.5, 1.4 mm above main spar)
     hull() { translate([14, 86, -2]) sphere(d = 10, $fn = 16); translate([14, 84, 8]) sphere(d = 10, $fn = 16); } // power tunnel riser into FC bay
     // ESCs
@@ -990,7 +1048,7 @@ module antenna_stalk(s = 1, d = ant_coax_d, tube = 3.6) {
     mirror([s < 0 ? 1 : 0, 0, 0]) difference() {
         union() {
             intersection() { union() {
-                translate([18.7, 416.15, 0.15]) cube([8.45, 9.7, 6.7]);
+                translate([18.7, 416.15, 0.15]) cube([8.65, 9.7, 6.7]);
                 translate([27.15, 415.15, -0.85]) cube([20, 11.7, 8.7]);
                 for (ry = [417.5, 424.5], rz = [-0.15, 6.85]) translate([19.2, ry - 0.3, rz]) cube([7.6, 0.6, 0.3]); }
                 outer(); }
@@ -1015,7 +1073,7 @@ module antenna_stalk(s = 1, d = ant_coax_d, tube = 3.6) {
 module antenna_blank(s = 1) {   // v5.23 KD: closes the port that is not used (HDZero has one antenna)
     mirror([s < 0 ? 1 : 0, 0, 0]) difference() {
         intersection() { union() {
-            translate([18.7, 416.15, 0.15]) cube([8.45, 9.7, 6.7]); translate([27.15, 415.15, -0.85]) cube([20, 11.7, 8.7]);
+            translate([18.7, 416.15, 0.15]) cube([8.65, 9.7, 6.7]); translate([27.15, 415.15, -0.85]) cube([20, 11.7, 8.7]);
             for (ry = [417.5, 424.5], rz = [-0.15, 6.85]) translate([19.2, ry - 0.3, rz]) cube([7.6, 0.6, 0.3]); } outer(); }
         translate([25, 419.5, -1.5]) cube([30, 3, 1.65]); }
 }
@@ -1079,7 +1137,7 @@ module antenna_clip(s = 1) {   // v5.12 AW: print 2 (s = 1 right, s = -1 left)
     mirror([s < 0 ? 1 : 0, 0, 0]) difference() {
         intersection() {
             union() {
-                translate([18.7, 416.15, 0.15]) cube([8.45, 9.7, 6.7]);           // inner plug (inner face 0.2 mm outside the pocket wall)
+                translate([18.7, 416.15, 0.15]) cube([8.65, 9.7, 6.7]);           // inner plug (inner face 0.2 mm outside the pocket wall)
                 translate([27.15, 415.15, -0.85]) cube([20, 11.7, 8.7]);          // counterbore part, seats on the x 27.0 step
                 for (ry = [417.5, 424.5], rz = [-0.15, 6.85]) translate([19.2, ry - 0.3, rz]) cube([7.6, 0.6, 0.3]);   // 4 crush ribs: 0.15 mm press fit in the 10 x 7 port
             }
@@ -1163,25 +1221,23 @@ z_axle_main = z_main_contact + main_wheel_d/2;
 y_nose_contact = nose_pivot[1] - nose_trail;
 z_nose_contact = z_main_contact - (y_nose_contact - gear_y_main)*tan(static_attitude);
 z_axle_nose = z_nose_contact + nose_wheel_d/2;
-function gz(x, y) = surf_z(x, y, -1) + (gear_groove_a + gear_groove_b)/2;
-module wire(a, b) { hull() { translate(a) sphere(d = gear_wire_d, $fn = 10); translate(b) sphere(d = gear_wire_d, $fn = 10); } }
+module gear_wire_path(pts, d) { for (i = [0:len(pts) - 2]) hull() { translate(pts[i]) sphere(d = d, $fn = 10); translate(pts[i + 1]) sphere(d = d, $fn = 10); } }
+function gear_leg_pts(s) = let(R = gear_coil_d/2, cx = gear_xr + R, n = round(24*gear_coil_n), tot = 360*gear_coil_n, ax = gear_xw - 14, az = z_axle_main + 4, p = gear_wire_d + 0.3) concat(
+    [[0, gear_slot_y, gear_run_z], [s*(gear_xr - gear_bend_r), gear_slot_y, gear_run_z]],
+    [for (a = [15:15:90]) [s*(gear_xr - gear_bend_r + gear_bend_r*sin(a)), gear_slot_y, gear_run_z - gear_bend_r + gear_bend_r*cos(a)]],
+    [for (k = [0:n]) let(a = 180 + tot*k/n) [s*(cx + R*cos(a)), gear_slot_y - p*(tot*k/n)/360, gear_coil_z + R*sin(a)]],
+    [[s*ax, gear_slot_y - p*gear_coil_n, az], [s*(gear_xw - 8), gear_slot_y - p*gear_coil_n, z_axle_main], [s*(gear_xw + 11), gear_slot_y - p*gear_coil_n, z_axle_main]]);
+module gear_wire_form() { for (s = [-1, 1]) gear_wire_path(gear_leg_pts(s), gear_wire_d); }   // bending template: project to the x-z plane
 module gear_preview() {
-    for (s = [-1,1]) {
-        p1 = [s*gear_x_in, gear_tang_y, gz(gear_x_in, gear_tang_y)];
-        p2 = [s*gear_x_in, gear_y_main, gz(gear_x_in, gear_y_main)];
-        p3 = [s*gear_x_out, gear_y_main, gz(gear_x_out, gear_y_main)];
-        // v5.1: leg exits C3 groove at x=74 and splays outward to wheel center x=+-106.5 (track unchanged)
-        p4 = [s*101.0, gear_y_main, z_axle_main];
-        p5 = [s*123.0, gear_y_main, z_axle_main];
-        wire(p1, p2); wire(p2, p3); wire(p3, p4); wire(p4, p5);
-        translate([s*(gear_x_out + 12), gear_y_main + 5, p3[2] - gear_coil_d/2 - 1]) rotate([90, 0, 0]) difference() { cylinder(h = gear_coil_n*gear_wire_d + 1, d = gear_coil_d + gear_wire_d, $fn = 32); translate([0, 0, -1]) cylinder(h = 20, d = gear_coil_d - gear_wire_d, $fn = 32); }   // v5.22 JE coil
-        translate([s*112.0, gear_y_main, z_axle_main]) rotate([0, 90, 0]) cylinder(h = 18, d = main_wheel_d, center = true, $fn = 40);
-    }
-    q0 = [0, nose_pivot[1], -10]; q1 = [0, nose_pivot[1], z_axle_nose + 17]; q2 = [0, y_nose_contact, z_axle_nose]; q3 = [20, y_nose_contact, z_axle_nose];
-    wire(q0, q1); wire(q1, q2); wire(q2, q3);
+    gear_wire_form();
+    for (s = [-1,1]) translate([s*gear_xw, gear_slot_y - (gear_wire_d + 0.3)*gear_coil_n, z_axle_main]) rotate([0, 90, 0]) cylinder(h = 18, d = main_wheel_d, center = true, $fn = 40);
+    q0 = [0, nose_pivot[1], 8]; q1 = [0, nose_pivot[1], z_axle_nose + 17]; q2 = [0, y_nose_contact, z_axle_nose]; q3 = [20, y_nose_contact, z_axle_nose];
+    gear_wire_path([q0, q1, q2, q3], 3);
     translate([11, y_nose_contact, z_axle_nose]) rotate([0, 90, 0]) cylinder(h = 16, d = nose_wheel_d, center = true, $fn = 40);
+    translate([0, nose_pivot[1], -39 - nose_spring_l]) difference() { cylinder(h = nose_spring_l, d = 8, $fn = 24); translate([0, 0, -1]) cylinder(h = 60, d = 6, $fn = 24); }
+    translate([0, nose_pivot[1], -39 - nose_spring_l - 5]) cylinder(h = 5, d = 8, $fn = 24);
 }
-echo(str("v5.0 gear: main axle z = ", z_axle_main, ", nose contact (y, z) = ", y_nose_contact, ", ", z_nose_contact, ", main groove z at x_out = ", gz(gear_x_out, gear_y_main)));
+echo(str("v5.24 gear: main axle z = ", z_axle_main, ", nose contact (y, z) = ", y_nose_contact, ", ", z_nose_contact));
 
 
 // ---------------------------------------------------------------------------
@@ -1233,15 +1289,20 @@ else if (part == "battery_spacer_rear")  battery_spacer_rear();
 else if (part == "antenna_clip_R")       antenna_clip(1);
 else if (part == "antenna_clip_L")       antenna_clip(-1);
 else if (part == "motor_mount")          motor_mount();          // v5.22 JD (replaces motor_firewall)
-else if (part == "gear_clamp_R")         gear_clamp(1);
+else if (part == "gear_rib_R")       gear_rib(1);   // v5.24 LA
+else if (part == "gear_rib_L")       gear_rib(-1);
+else if (part == "gear_cap_R")           gear_cap(1);
+else if (part == "gear_wire_form")       gear_wire_form();   // reference: not printed
 else if (part == "camera_seat" || part == "camera_seat_DJI") camera_seat(cam_dji);
 else if (part == "camera_seat_HDZero")   camera_seat(cam_hdz);
 else if (part == "vtx_tray_HDZero")      vtx_tray_hdz();
 else if (part == "belly_scoop")          belly_scoop();
+else if (part == "nose_block")           nose_block();        // v5.24 LB
+else if (part == "battery_floor")        battery_floor();     // v5.24 LC
 else if (part == "antenna_stalk_R")      antenna_stalk(1);
 else if (part == "antenna_stalk_L")      antenna_stalk(-1);
 else if (part == "antenna_stalk_HDZero") antenna_stalk(1, hdz_coax_d);
 else if (part == "antenna_blank_L")      antenna_blank(-1);
 else if (part == "gear_preview")         gear_preview();
-else if (part == "gear_clamp_L")         gear_clamp(-1);
+else if (part == "gear_cap_L")           gear_cap(-1);
 else for (c = CELLS) if (c[0] == part) intersection() { body_core(); cell(c); }
