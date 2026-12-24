@@ -1,4 +1,4 @@
-# X-40 v5.24 OPTION: Benewake TFmini-S range finder for the automatic landing. Not needed to fly. Load AFTER the baseline file. Only with the sensor fitted: without it the aircraft does not arm.
+# X-40 v5.25 OPTION: Benewake TFmini-S range finder for the automatic landing. Not needed to fly. Load AFTER the baseline file. Only with the sensor fitted: without it the aircraft does not arm.
 # Gain (simulation): the landing no longer depends on the barometer height. In gusts it helps little: 8 m/s wind 7 of 24 landings on the nose instead of 10 of 24.
 # Wiring: 5 V, GND, TFmini-S TX (green) -> R6, RX (white) -> T6. The ESC telemetry wire comes off R6 (it was optional). On-board wireless module: solder jumper open.
 # Looks straight down through the belly pocket of C2 (y = 128). Keep the window clean. Range used: 6 m (ArduPilot wiki value for outdoors).

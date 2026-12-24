@@ -1,3 +1,18 @@
+# X-40 v5.25 ArduPlane baseline, DJI O4 Pro video (SpeedyBee F405 Wing, Plane 4.7.3) - v5.24 plus the items below
+# Tested on the real ArduPlane 4.7.3 firmware (SITL) with the X-40 flight model at 1.98 .. 2.04 kg; no flight data yet.
+#   MF. One motor stopped at the start of the take-off run: TKOFF_TIMEOUT 0 -> 2. If the ground speed is under 4 m/s two seconds after the start, the firmware disarms on the ground (message "Takeoff timeout").
+#       Simulated: every motor stop up to 1.3 s after the start was caught, no roll-over. A later stop (1.3 s after the start up to lift-off) is NOT caught: throttle down and disarm (SA up) at once; done within 1 s: 0 of 64 rolled over, not done: 2 of 64.
+#       High grass or strong head wind can also trip it (rolling drag 0.15 with 8 m/s wind): the aircraft just stays on the ground. Move to a harder surface, do not set it back to 0.
+#   MG. 1.98 kg: AIRSPEED_STALL 12 stays (lowest level speed of the flight model 11.6 m/s), and with it the limits in the radio script, the Pi logger and the ground program.
+#   MB / MD. Gear (SCAD): main wire 4.5 mm, nose leg 4 mm Ti with a 5.3 N/mm spring and a PETG cross rib.
+#       AUTOLAND keeps the v5.24 settings (ten other sets were flown at 1.97 .. 1.98 kg, none was clearly better). Wind limit 3 m/s, this replaces the 5 m/s in LE below:
+#       damaged landings (nose over 115 N, one main wheel over 168 N, propeller on the ground or rolled over): calm 0 of 20, side wind 3 m/s 0 of 60, head wind 3 m/s 3 of 50, 5 m/s 5 of 50, 8 m/s 14 of 20.
+#   MH. Compass: calibrate with all hatches closed and the magnets fitted, then COMPASS_OFS and a MAGFit from the log of the first flight. compassmot does not exist in Plane.
+#   MI. The level trim is PTCH_TRIM_DEG (degrees). TRIM_PITCH_CD does not exist in 4.7.3.
+#   MJ. Servo rail: jumper of the servo BEC to 6 V (as delivered 4.9 V: 18 % less torque).
+#   Radio script: x40s23.lua (there is no x40s24.lua).
+#
+# ---- v5.24 header (where it differs from the items above, v5.25 applies) ----
 # X-40 v5.24 ArduPlane baseline, DJI O4 Pro video (SpeedyBee F405 Wing, Plane 4.7.3) - v5.23 plus the items below
 # Tested on the real ArduPlane 4.7.3 firmware (SITL) with the X-40 flight model; no flight data yet. The review report of 2026-12-23 was checked item by item, see the change notes.
 #   LA. Landing gear (SCAD): one-piece 4.0 mm spring wire, one coil, wheels at x = +-160, PETG ribs in the C3 / I3 joints; nose leg with a compression spring (18 mm travel).
@@ -6,7 +21,7 @@
 #       This firmware has no BARO1_WCF_* (static pressure correction), so the hole is the only cure. CHECK in the log of the first flight: BARO.Alt against GPS.Alt at 15 and at 24 m/s.
 #   LE. AUTOLAND flares higher and slower than before: LAND_FLARE_ALT 6, TECS_FLARE_HGT 3, LAND_PITCH_DEG 7, TECS_LAND_ARSPD 16, TECS_PITCH_MIN -3.
 #       Simulated with other gusts: in 5 m/s wind 1 of 24 landings ended on the nose, in 8 m/s 10 of 24. Fly in 5 m/s or less; in more wind land by hand.
-#       Option, not needed: TFmini-S range finder (pocket in C2) + x40_v5_24_lidar_on.param. 1 of 24 and 7 of 24 in the same wind; its gain is that a wrong barometer height no longer matters.
+#       Option, not needed: TFmini-S range finder (pocket in C2) + x40_v5_25_lidar_on.param. 1 of 24 and 7 of 24 in the same wind; its gain is that a wrong barometer height no longer matters.
 #       Clear ground from the take-off point (replaces the 130 m in JE below): 120 m ahead in still air, 170 m if the wind has turned to a 2.5 m/s tail wind; 20 m to each side for the landing itself, 40 m for the circuit.
 #       One elevon panel stuck at its lower stop (nose pulls down, needs power): do NOT use AUTOLAND, do not fly below 19 m/s, bank under 20 deg, land by hand in FBWA at 19 .. 20 m/s.
 #   LF. Take-off with one motor stopped on the ground: TKOFF_THR_MAX 76 -> 68. With 76 % the aircraft turned round and touched a wing tip whenever a motor stopped 1.5 .. 3 s after the start.
@@ -14,7 +29,7 @@
 #       If an elevon servo buzzes or gets warm in level flight: RLL_RATE_D 0 and RLL_RATE_P 0.12.
 #   LG. BRD_ALT_CONFIG 1 -> 0 (left over from the ESC telemetry on the SBUS pad).
 #   Before the first power-up: solder jumper of the video BEC (VTX pad) to 12 V, measure it, then connect the video transmitter.
-#   Bench: SERVO1/2/7/8_MIN / _MAX / _TRIM are not in this file, the firmware starts with 1100 / 1900 / 1500. They MUST be set on the aircraft, see JA BENCH below. Then save the full parameter list of the aircraft and run x40_v5_24_param_check.py on it: it warns while they are still the start values.
+#   Bench: SERVO1/2/7/8_MIN / _MAX / _TRIM are not in this file, the firmware starts with 1100 / 1900 / 1500. They MUST be set on the aircraft, see JA BENCH below. Then save the full parameter list of the aircraft and run x40_v5_25_param_check.py on it: it warns while they are still the start values.
 #
 # ---- v5.23 header (where it differs from the items above, v5.24 applies) ----
 # X-40 v5.23 ArduPlane baseline, DJI O4 Pro video (SpeedyBee F405 Wing, Plane 4.7.3) - v5.22 plus the items below
@@ -45,10 +60,10 @@
 #       Update 2026-12-23 (AUTOLAND_WP_ALT 24, TECS_APPR_SMAX 3): needs 130 m clear ahead of that point, 100 m behind it and 40 m to each side; behind it nothing
 #       higher than 6 m at 60 m or 12 m at 100 m. Wind up to 5 m/s, no tailwind: with 2.5 m/s tailwind it rolls to 170 m. Without a stored take-off direction it falls back to RTL.
 #   JF. Default mode FBWA. CH12: low FBWA, middle TAKEOFF, high CRUISE. CH10 high = MANUAL. CH6 = RTL (SC middle for 0.6 s, stays on in SC down). CH11 = AUTOLAND (0.5 s after SC down). CH9 middle = GPS height.
-#       CH5 (arm) and CH7 (fence) come from logic on the radio, see "x40_v5_24_radio_setup": arming only in FBWA; fence off below 8 m with less than 25 % throttle, on the landing switch, and while the GPS alert is on.
+#       CH5 (arm) and CH7 (fence) come from logic on the radio, see "x40_v5_25_radio_setup": arming only in FBWA; fence off below 8 m with less than 25 % throttle, on the landing switch, and while the GPS alert is on.
 #       Update 2026-12-23: with the first radio setup SC middle -> down fell back to FBWA after 0.3 s (CH6 going low resets the mode); see L12 .. L14 in the radio setup.
 #   JH. Fence 180 m (v5.21: 235). Update 2026-12-23: FENCE_ACTION 0, the fence only warns; nothing turns the aircraft back except the pilot.
-#       The radio script x40s24.lua says "fence, turn back" at 150 m, earlier when the aircraft is fast. Turning back within 3 s of the voice, 55 % throttle,
+#       The radio script x40s23.lua says "fence, turn back" at 150 m, earlier when the aircraft is fast. Turning back within 3 s of the voice, 55 % throttle,
 #       surface wind up to 5 m/s: 286 m at most (300 m visual ring). 5 s: 336 m. 70 % throttle: 315 / 373 m. Keep the fence 140 m inside any legal boundary.
 #       The height fence (41 m) also only warns ("too high, descend" from 36 m). To get the automatic return back set FENCE_ACTION 1.
 #   Speed limit: AIRSPEED_MAX 26 (automatic modes). 30 m/s is the never-exceed speed until the linkage check in JA 5 is passed and logged.
@@ -220,7 +235,7 @@
 SERIAL1_PROTOCOL,23        # UART1: ELRS / CRSF receiver
 SERIAL2_PROTOCOL,-1       # v5.23 KE: RX2 is the inverted SBUS pad, ESC telemetry cannot be read there
 SERIAL3_PROTOCOL,5         # UART3: GPS (Foxeer M10Q-250 or Matek M10Q-5883; compass on I2C)
-SERIAL4_PROTOCOL,2         # UART4: MAVLink2 to Raspberry Pi Zero 2 W (x40_pi_stall_logger_v5_24.py: FC-log + crash log)
+SERIAL4_PROTOCOL,2         # UART4: MAVLink2 to Raspberry Pi Zero 2 W (x40_pi_stall_logger_v5_25.py: FC-log + crash log)
 SERIAL4_BAUD,921
 SERIAL5_PROTOCOL,42        # UART5: DisplayPort OSD to the DJI O4 Pro
 SERIAL5_BAUD,115           # DisplayPort 115.2 kbaud
@@ -281,7 +296,7 @@ THR_MAX,83                 # rev3 FC: thrust >= rev2 THR_MAX 90 at all speeds; m
 THR_SLEWRATE,50            # rev3.1 FL: 50 %/s ramp (1.24 s to 62 % TAKEOFF throttle), avoids inrush & pitch-down kick
 #
 # ---- airspeed (MS4525DO on I2C) ----
-AIRSPEED_STALL,12          # v5.21 HB: real build mass 1.70-1.85 kg (v5.20: 11.0 at 1.505 kg); covers up to 1.95 kg
+AIRSPEED_STALL,12         # v5.25 MG: unchanged, lowest level speed of the flight model at 1.98 kg is 11.6 m/s
 STALL_PREVENTION,1         # v5.17 rev3: explicit Plane bank-limited stall prevention backing up Pi/ground alerts
 AIRSPEED_MIN,14            # v5.21 HB: AP_Int16 in Plane 4.7.3 - 13.5 was stored as 13
 AIRSPEED_CRUISE,17         # v5.21 HB: 1.4 x stall at 1.72 kg; model 35 min to 20 % charge
@@ -362,7 +377,7 @@ LEVEL_ROLL_LIMIT,5         # rev2 EF: explicit (ArduPlane default)
 # ---- geofence (GF-02..GF-06, simulation-verified in v5.17 for Plane 4.7) ----
 FENCE_ENABLE,1
 FENCE_TYPE,7               # max altitude + circle + inclusion/exclusion polygons
-FENCE_ACTION,0             # v5.22 update 2026-12-23: 1 (RTL) -> 0 (report only): the mode changes only when the pilot changes it. x40s24.lua on the radio says "fence, turn back"
+FENCE_ACTION,0             # v5.22 update 2026-12-23: 1 (RTL) -> 0 (report only): the mode changes only when the pilot changes it. x40s23.lua on the radio says "fence, turn back"
 FENCE_ALT_MAX,41           # rev3 FG: worst overshoot 16.5 m (MANUAL-limit climb 16.5 m/s) + 1.5 m baro -> 59.0 m < 60 m
 FENCE_ALT_MAX_TP,1         # v5.17 CQ: explicit Above Home reference frame
 FENCE_MARGIN,5             # vertical margin warning at 36 m (2*5 < 41 pre-arm rule)
@@ -472,3 +487,5 @@ OSD1_GPSLONG_Y,16
 # v5.24 additions
 TECS_FLARE_HGT,3          # v5.24 LE: hold off at LAND_SINK from 3 m down (default 1)
 LAND_FLARE_AIM,25         # v5.24 LE: 50 -> 25, flatter final approach
+# v5.25 additions
+TKOFF_TIMEOUT,2           # v5.25 MF: under 4 m/s 2 s after the start = disarm (one motor stopped, dragging wheel)
