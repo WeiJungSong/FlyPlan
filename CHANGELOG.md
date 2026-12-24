@@ -103,9 +103,15 @@ FlyPlan 版本演進摘要（每版詳細變更見對應 commit message；以 ta
 | 97 | v5.25-HDZero | 2026-12-24 | v5.25-HDZero: Sync the HDZero variant with the v5.25 airframe, open up the VTX tray |
 | 98 | （無新 tag） | 2026-12-24 | docs: Update README and CHANGELOG for v5.23–v5.25 and the HDZero variants |
 | 99 | （無新 tag） | 2026-12-24 | docs: Add v5.21 raw SITL trajectories, flight controller logs and CFD mesh/field archives (26 files, 133 MB) |
+| 100 | v5.26 | 2026-12-24 | v5.26: Cut 306 g (2306 motors, thinner spars, no Pi), upright fins, tail GPS, roll gains from the wobble review |
+| 101 | v5.26-HDZero | 2026-12-24 | v5.26-HDZero: Sync the HDZero variant with the v5.26 airframe, switch the VTX to Race V3 |
+| 102 | v5.27 | 2026-12-24 | v5.27: Widen the outer wing, add a trailing-arm nose leg, reverse-thrust brake, height sensor and Pi bay, fix the flare |
+| 103 | v5.27-HDZero | 2026-12-24 | v5.27-HDZero: Sync the HDZero variant with the v5.27 airframe |
+| 104 | （無新 tag） | 2026-12-24 | simulator: Add the v5.27 iOS simulator 3.0 validation report (report only, app source not in Drive yet) |
+| 105 | （無新 tag） | 2026-12-24 | docs: Update README and CHANGELOG for v5.26, v5.27, the HDZero variants and the v5.27 simulator report |
 
 備註：v5.15 先前依 MW 指示暫不納入；2026-12-21 依 MW「同步所有新增的東西」指示補入（第 32 列）。
 
 備註：v5.22 初版（第 72 列）、AUTOLAND 參數（第 74 列）與實機修正（第 78 列）依修改順序分開提交；tag `v5.22` 標在第 78 列，與 Drive「X40 v5.22」資料夾的現行設計檔一致。
 
-備註：v5.23 起分成 DJI 與 HDZero 兩條版本線，同版本號為同一架機體；tag `v5.23`、`v5.24`、`v5.25` 標在 DJI 版的 commit，`v5.23-HDZero`、`v5.24-HDZero`、`v5.25-HDZero` 標在各自的 commit（該版 HDZero 檔案從這個 commit 起才齊全）。
+備註：v5.23 起分成 DJI 與 HDZero 兩條版本線，同版本號為同一架機體；tag `v5.23` ～ `v5.27` 標在 DJI 版的 commit，`v5.23-HDZero` ～ `v5.27-HDZero` 標在各自的 commit（該版 HDZero 檔案從這個 commit 起才齊全）。
