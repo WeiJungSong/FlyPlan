@@ -1,0 +1,25 @@
+分割檔合併方法
+
+1. 同一個檔案的 .001、.002… 全部下載到同一個資料夾。
+2. Windows 或 Mac 用 7-Zip（Keka）打開 .001，會自動合併。
+3. 也可以用指令合併：
+   Mac／Linux：cat 檔名.zip.* > 檔名.zip
+   Windows：copy /b 檔名.zip.001+檔名.zip.002+… 檔名.zip
+
+合併後的 SHA-256：
+
+x40_cfd_surface.zip（2 份）
+CFD 機翼表面資料（迎角 10、13、16、20 度）、係數歷程與計算紀錄
+fc8bcb1dc2fe8a3aa45bd57de93aa78ca554d56e09854193345376e68af82f79
+
+x40_cfd_field_16deg.zip（3 份）
+迎角 16 度完整流場（OpenFOAM U、p、nut）
+097a08cc2704619d7f4b5733acb2b0d252a661f30b4e716ed85d9cb009c0c744
+
+x40_cfd_mesh.zip（6 份）
+CFD 網格（OpenFOAM polyMesh，四個迎角共用）
+b47a6a61d9565678dc1ea083c77fb8aa69f14564aa825583e2bd0a5b55a0a498
+
+x40_飛控日誌_v5.21_低電壓自動降落153.zip（2 份）
+情境 153 的飛控原始日誌（v5.21 參數，低電壓後一直盤旋）
+417a90e6c6f4815f3f7e6a3e9bf9f2225a5db5be12928f23dfb8cba6899ac76e

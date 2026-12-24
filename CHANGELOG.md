@@ -102,6 +102,7 @@ FlyPlan 版本演進摘要（每版詳細變更見對應 commit message；以 ta
 | 96 | v5.25 | 2026-12-24 | v5.25: Fix the 14 re-check findings (magnets off the compass, motor wires, nose rib, 4.5 mm gear wire, TKOFF_TIMEOUT) |
 | 97 | v5.25-HDZero | 2026-12-24 | v5.25-HDZero: Sync the HDZero variant with the v5.25 airframe, open up the VTX tray |
 | 98 | （無新 tag） | 2026-12-24 | docs: Update README and CHANGELOG for v5.23–v5.25 and the HDZero variants |
+| 99 | （無新 tag） | 2026-12-24 | docs: Add v5.21 raw SITL trajectories, flight controller logs and CFD mesh/field archives (26 files, 133 MB) |
 
 備註：v5.15 先前依 MW 指示暫不納入；2026-12-21 依 MW「同步所有新增的東西」指示補入（第 32 列）。
 

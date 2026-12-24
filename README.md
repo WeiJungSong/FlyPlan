@@ -126,7 +126,7 @@ FlyPlan/
 - iOS 版模擬器依 Drive 原結構保存 Xcode 專案 zip、原始碼、說明與編譯執行檔（未簽章）。
 - v5.22 資料夾的 tools.zip、radio.zip 以解壓後的檔案存放（`docs/versions/v5.22/` 與其 `radio/`），過程資料 zip 依 Drive 原檔放在 `docs/versions/v5.22/過程資料/`；Drive「舊版勿用」的檔案即歷史 commit 中的較早狀態，不另存一份。
 - v5.22 模擬器 X40Sim522 的完整專案由 app zip、firmware zip 與 `場景資料/` 的 23 個分割檔組成，用同資料夾的 `X40Sim522_restore.sh` 組回，步驟見 `X40Sim522 檔案說明.md`。`原始碼_Source/` 只供看差異與歷史，不含 `model.bin`、`break.bin` 與場景資料，不能單獨編譯。約 1.2 GB 的原始地圖圖磚與樹木原始模型沒有收錄。
-- Drive「v5.22 改版目標／過程資料」的 v5.21 原始軌跡、飛控日誌與 CFD 網格／流場分割檔（約 133 MB）未收錄，保留在 Drive；結果彙整與圖檔已收錄在 `docs/versions/v5.22/改版目標/`。
+- Drive「v5.22 改版目標／過程資料」的 v5.21 原始軌跡、飛控日誌與 CFD 網格／流場分割檔（26 個檔，約 133 MB）在 2026-12-24 補收，依 Drive 原檔放在 `docs/versions/v5.22/改版目標/過程資料/`；`.001`、`.002`… 分割檔的合併方法與 SHA-256 見同資料夾的 `分割檔合併說明.txt`。同資料夾的 `x40_全部結果_紀錄_圖檔.zip` 先前已收錄在上一層。
 - v5.23 起有 DJI 與 HDZero 兩條版本線：`design/`、`models/` 是 DJI 版，`design/hdzero/`、`models/hdzero/` 是 HDZero 版，各自逐版覆蓋。兩版資料夾裡相同的腳本、radio 內容、彎折圖與過程資料依 Drive 原樣各存一份，方便單獨取用。
 - v5.23 起的 tools.zip、radio.zip 同樣以解壓後的檔案存放在 `docs/versions/<版本>/`；過程資料與飛行軌跡 zip 依 Drive 原檔放在 `docs/versions/<版本>/過程資料/`。
 - 模擬器最新是 v5.22 版（X40Sim522）；Drive 沒有 v5.23 至 v5.25 對應的模擬器。
