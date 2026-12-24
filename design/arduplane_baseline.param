@@ -1,3 +1,22 @@
+# X-40 v5.26 ArduPlane baseline, DJI O4 Pro video (SpeedyBee F405 Wing, Plane 4.7.3) - v5.25 plus the items below. Only for the v5.26 airframe (1.66 .. 1.68 kg, 2306 motors, upright fins).
+# Tested on the real ArduPlane 4.7.3 firmware (SITL) with the X-40 flight model at 1.58 .. 1.80 kg; no flight data yet.
+#   NP. Speeds: STALL 11, MIN 13, CRUISE 16, MAX 28 (v5.25: 12 / 14 / 17 / 26). Lowest level speed of the flight model 10.0 m/s. Radio script x40s26.lua and the ground program use the same numbers.
+#   NQ. Motors EMAX ECO II 2306 1700KV with APC 7x5E: THR_MAX 75 % = 21 N static, 38 A with a full battery, level 28 m/s. Full throttle in MANUAL is limited by RC3_MAX 2200 (84 %, 47 A).
+#       These motors are small: full throttle 20 s at most, then 1 minute at 16 m/s. Level flight up to 26 m/s needs no time limit (motor under 80 C in the model at 35 C air).
+#       Do the radio calibration first, then enter RC3_MAX 2200 again.
+#   NQ. Take-off: TKOFF_THR_MAX 46, TKOFF_THR_MIN 28, TKOFF_THR_SLEW 38. The slow ramp keeps the protection for a stopped motor (TKOFF_TIMEOUT 2, item MF): a stop within 1.3 s after the start is caught.
+#   NR. Roll loop from the wobble report of the v5.20 simulator: RLL2SRV_TCONST 0.3, RLL_RATE_P 0.24, RLL_RATE_D 0.0075. FBWA in 6 m/s side wind: rocking 5.0 -> 3.7 deg peak to peak.
+#       Stable in the model at 1.5 times these gains, also with slow servos. If an elevon servo buzzes or gets warm in level flight: RLL_RATE_D 0.005 and RLL_RATE_P 0.16.
+#       Not taken from the report: RLL_RATE_IMAX 2.5 deg (one jammed panel needs the whole integrator) and switching the yaw damper off.
+#   NT. AUTOLAND: LAND_FLARE_ALT 4.5, TECS_FLARE_HGT 2.25 (v5.25: 6 and 3), TECS_LAND_ARSPD 15. LAND_OPTIONS 2: the approach gets faster in head wind (half the head wind on top of 15 m/s).
+#       Simulated with the static pressure error of the belly hole (height reads about 0.7 m too high at 15 m/s), CG -6 .. +5 mm. Damaged landings (rolled over, nose over 103 N, one main wheel over 113 N, propeller on the ground):
+#       calm, tail wind 2.5 m/s, head wind 3 m/s and side wind 4 m/s 0 of 160, 4.2 m/s from the front quarter 2 of 40, head wind 5 m/s 4 of 40, 8 m/s 13 of 40. Wind limit for AUTOLAND 4 m/s, first flights 3 m/s and land by hand.
+#       Never set LAND_FLARE_ALT below 4: if the barometer height reads 1.5 m too high, a 3 m flare ends on the nose (28 of 30). Check BARO.Alt against GPS.Alt in the log of the first flight.
+#   NE. GPS / compass in the tail: GPS1_POS_X -0.244, INS_POS1_X 0.057. Calibrate the compass again with all hatches closed.
+#   Video BEC: solder jumper of the VTX pad to 12 V, measure it, then connect the video transmitter (as v5.24).
+#   No Raspberry Pi on this aircraft: UART4 stays free.
+#
+# ---- v5.25 header (where it differs from the items above, v5.26 applies) ----
 # X-40 v5.25 ArduPlane baseline, DJI O4 Pro video (SpeedyBee F405 Wing, Plane 4.7.3) - v5.24 plus the items below
 # Tested on the real ArduPlane 4.7.3 firmware (SITL) with the X-40 flight model at 1.98 .. 2.04 kg; no flight data yet.
 #   MF. One motor stopped at the start of the take-off run: TKOFF_TIMEOUT 0 -> 2. If the ground speed is under 4 m/s two seconds after the start, the firmware disarms on the ground (message "Takeoff timeout").
@@ -10,7 +29,7 @@
 #   MH. Compass: calibrate with all hatches closed and the magnets fitted, then COMPASS_OFS and a MAGFit from the log of the first flight. compassmot does not exist in Plane.
 #   MI. The level trim is PTCH_TRIM_DEG (degrees). TRIM_PITCH_CD does not exist in 4.7.3.
 #   MJ. Servo rail: jumper of the servo BEC to 6 V (as delivered 4.9 V: 18 % less torque).
-#   Radio script: x40s23.lua (there is no x40s24.lua).
+#   Radio script: x40s26.lua (there is no x40s24.lua).
 #
 # ---- v5.24 header (where it differs from the items above, v5.25 applies) ----
 # X-40 v5.24 ArduPlane baseline, DJI O4 Pro video (SpeedyBee F405 Wing, Plane 4.7.3) - v5.23 plus the items below
@@ -29,7 +48,7 @@
 #       If an elevon servo buzzes or gets warm in level flight: RLL_RATE_D 0 and RLL_RATE_P 0.12.
 #   LG. BRD_ALT_CONFIG 1 -> 0 (left over from the ESC telemetry on the SBUS pad).
 #   Before the first power-up: solder jumper of the video BEC (VTX pad) to 12 V, measure it, then connect the video transmitter.
-#   Bench: SERVO1/2/7/8_MIN / _MAX / _TRIM are not in this file, the firmware starts with 1100 / 1900 / 1500. They MUST be set on the aircraft, see JA BENCH below. Then save the full parameter list of the aircraft and run x40_v5_25_param_check.py on it: it warns while they are still the start values.
+#   Bench: SERVO1/2/7/8_MIN / _MAX / _TRIM are not in this file, the firmware starts with 1100 / 1900 / 1500. They MUST be set on the aircraft, see JA BENCH below. Then save the full parameter list of the aircraft and run x40_v5_26_param_check.py on it: it warns while they are still the start values.
 #
 # ---- v5.23 header (where it differs from the items above, v5.24 applies) ----
 # X-40 v5.23 ArduPlane baseline, DJI O4 Pro video (SpeedyBee F405 Wing, Plane 4.7.3) - v5.22 plus the items below
@@ -60,10 +79,10 @@
 #       Update 2026-12-23 (AUTOLAND_WP_ALT 24, TECS_APPR_SMAX 3): needs 130 m clear ahead of that point, 100 m behind it and 40 m to each side; behind it nothing
 #       higher than 6 m at 60 m or 12 m at 100 m. Wind up to 5 m/s, no tailwind: with 2.5 m/s tailwind it rolls to 170 m. Without a stored take-off direction it falls back to RTL.
 #   JF. Default mode FBWA. CH12: low FBWA, middle TAKEOFF, high CRUISE. CH10 high = MANUAL. CH6 = RTL (SC middle for 0.6 s, stays on in SC down). CH11 = AUTOLAND (0.5 s after SC down). CH9 middle = GPS height.
-#       CH5 (arm) and CH7 (fence) come from logic on the radio, see "x40_v5_25_radio_setup": arming only in FBWA; fence off below 8 m with less than 25 % throttle, on the landing switch, and while the GPS alert is on.
+#       CH5 (arm) and CH7 (fence) come from logic on the radio, see "x40_v5_26_radio_setup": arming only in FBWA; fence off below 8 m with less than 25 % throttle, on the landing switch, and while the GPS alert is on.
 #       Update 2026-12-23: with the first radio setup SC middle -> down fell back to FBWA after 0.3 s (CH6 going low resets the mode); see L12 .. L14 in the radio setup.
 #   JH. Fence 180 m (v5.21: 235). Update 2026-12-23: FENCE_ACTION 0, the fence only warns; nothing turns the aircraft back except the pilot.
-#       The radio script x40s23.lua says "fence, turn back" at 150 m, earlier when the aircraft is fast. Turning back within 3 s of the voice, 55 % throttle,
+#       The radio script x40s26.lua says "fence, turn back" at 150 m, earlier when the aircraft is fast. Turning back within 3 s of the voice, 55 % throttle,
 #       surface wind up to 5 m/s: 286 m at most (300 m visual ring). 5 s: 336 m. 70 % throttle: 315 / 373 m. Keep the fence 140 m inside any legal boundary.
 #       The height fence (41 m) also only warns ("too high, descend" from 36 m). To get the automatic return back set FENCE_ACTION 1.
 #   Speed limit: AIRSPEED_MAX 26 (automatic modes). 30 m/s is the never-exceed speed until the linkage check in JA 5 is passed and logged.
@@ -235,7 +254,7 @@
 SERIAL1_PROTOCOL,23        # UART1: ELRS / CRSF receiver
 SERIAL2_PROTOCOL,-1       # v5.23 KE: RX2 is the inverted SBUS pad, ESC telemetry cannot be read there
 SERIAL3_PROTOCOL,5         # UART3: GPS (Foxeer M10Q-250 or Matek M10Q-5883; compass on I2C)
-SERIAL4_PROTOCOL,2         # UART4: MAVLink2 to Raspberry Pi Zero 2 W (x40_pi_stall_logger_v5_25.py: FC-log + crash log)
+SERIAL4_PROTOCOL,2         # UART4: MAVLink2 to Raspberry Pi Zero 2 W (x40_pi_stall_logger_v5_26.py: FC-log + crash log)
 SERIAL4_BAUD,921
 SERIAL5_PROTOCOL,42        # UART5: DisplayPort OSD to the DJI O4 Pro
 SERIAL5_BAUD,115           # DisplayPort 115.2 kbaud
@@ -258,11 +277,11 @@ SERVO6_MAX,1700
 # ---- v5.20 flight-control block (GA..GE) ----
 MIXING_GAIN,1.0            # v5.20 GA: full elevon throw for pure pitch / roll (bench procedure in the header)
 MIXING_OFFSET,0            # v5.20 GA: explicit default (no differential)
-RLL2SRV_TCONST,0.5         # explicit default
+RLL2SRV_TCONST,0.3        # v5.26 NR: 0.5 -> 0.3 (wobble report)
 RLL_RATE_FF,0.15           # v5.20 GC: identified ideal 0.12-0.16 with MIXING_GAIN 1.0 (default 0.345)
-RLL_RATE_P,0.16           # v5.24 LH: 0.12 -> 0.16 (AutoTune on the model ends at 0.13 .. 0.17)
+RLL_RATE_P,0.24           # v5.26 NR: 0.16 -> 0.24 (wobble report)
 RLL_RATE_I,0.4             # v5.22 JA: 0.15 -> 0.4: takes over the load of a jammed panel in time (single-panel failure study) (v5.21: 0.15)
-RLL_RATE_D,0.005          # v5.24 LH: 0 -> 0.005 (AutoTune: 0.006 .. 0.007): 20 % less rocking in gusts, no buzz up to twice these gains
+RLL_RATE_D,0.0075         # v5.26 NR: 0.005 -> 0.0075
 RLL_RATE_IMAX,0.666        # v5.20 GC: default kept
 PTCH2SRV_TCONST,0.5        # explicit default
 PTCH_RATE_FF,0.345         # v5.20 GC: default kept (ideal 0.37 with MIXING_GAIN 1.0)
@@ -292,20 +311,20 @@ STEER2SRV_TCONST,0.5
 STEER2SRV_DRTSPD,5
 STEER2SRV_DRTFCT,2.0
 STEER2SRV_DRTMIN,300
-THR_MAX,83                 # rev3 FC: thrust >= rev2 THR_MAX 90 at all speeds; model 36.7 A battery (full pack), P50B 60 A continuous
+THR_MAX,75                # v5.26 NQ: 83 -> 75: same static thrust as v5.25 (21 N, 38 A with a full battery), level 28 m/s
 THR_SLEWRATE,50            # rev3.1 FL: 50 %/s ramp (1.24 s to 62 % TAKEOFF throttle), avoids inrush & pitch-down kick
 #
 # ---- airspeed (MS4525DO on I2C) ----
-AIRSPEED_STALL,12         # v5.25 MG: unchanged, lowest level speed of the flight model at 1.98 kg is 11.6 m/s
+AIRSPEED_STALL,11         # v5.26 NP: 12 -> 11 (1.64 kg; lowest level speed of the flight model 10.0 m/s)
 STALL_PREVENTION,1         # v5.17 rev3: explicit Plane bank-limited stall prevention backing up Pi/ground alerts
-AIRSPEED_MIN,14            # v5.21 HB: AP_Int16 in Plane 4.7.3 - 13.5 was stored as 13
-AIRSPEED_CRUISE,17         # v5.21 HB: 1.4 x stall at 1.72 kg; model 35 min to 20 % charge
-AIRSPEED_MAX,26
+AIRSPEED_MIN,13           # v5.26 NP: 14 -> 13
+AIRSPEED_CRUISE,16        # v5.26 NP: 17 -> 16, best endurance
+AIRSPEED_MAX,28           # v5.26 NP: 26 -> 28 (flutter, servo torque and gains checked to 30 m/s in the model)
 SCALING_SPEED,16
-TRIM_THROTTLE,50           # v5.22 JG: 1.81 kg (v5.21: 48)
+TRIM_THROTTLE,37          # v5.26 NQ: 50 -> 37, EMAX ECO II 2306 1700KV at 1.64 kg
 THROTTLE_NUDGE,0           # v5.21 HE: default 1 raises the RTL / LOITER / TAKEOFF target speed up to AIRSPEED_MAX when the throttle stick is above 50 %
 TECS_SINK_MIN,3            # v5.21 HE: idle sink in the model 2.2 m/s at 14 and 3.3 m/s at 17 m/s (default 2)
-TECS_RLL2THR,5             # v5.21 HE: model needs +5 % throttle at 45 deg bank (default 10 overspeeds the loiter)
+TECS_RLL2THR,4            # v5.26 NQ: 5 -> 4
 ARSPD_TYPE,1
 ARSPD_RATIO,1.63           # v5.21 HD: 2 / air density = an ideal pitot tube; the default 2 shows about 10 % too much. Check: 20 mm water column (196 Pa) must show 18 m/s; ARSPD_AUTOCAL stays 0: recalibrate by hand from a log
 ARSPD_USE,1                # v5.21 HD: use the sensor from flight 1 AFTER the ground pressure check (improvement notes HD). Not passed: set 0 and fly only in wind <= 3 m/s
@@ -344,7 +363,7 @@ RC_OPTIONS,8994           # v5.18 DB: bits 1 ignore MAVLink overrides, 5 throttl
 RSSI_TYPE,3                # ReceiverProtocol (CRSF/ELRS RSSI & LQ)
 RC_OVERRIDE_TIME,0
 RC3_MIN,988                # rev3 FE: ELRS / CRSF throttle low (EdgeTX -100 %)
-RC3_MAX,2113               # rev3 FE: full stick 2012 us -> (2012-988)/(2113-988) = 91 % in MANUAL; re-enter after RC calibration
+RC3_MAX,2200              # v5.26 NQ: 2113 -> 2200: full stick in MANUAL = 84 % throttle, 47 A instead of 55 A. Re-enter after RC calibration
 RC5_OPTION,153             # arm / disarm switch
 RC6_OPTION,4               # RTL switch; must stay high while CH11 is high (radio logic L13)
 RC7_OPTION,11              # v5.17 CQ: Fence Enable/Disable override switch (safety escape hatch for FENCE_OPTIONS bit 0)
@@ -365,8 +384,8 @@ RTL_RADIUS,60              # v5.21 HE: 50 -> 60 m
 WP_LOITER_RAD,60           # v5.21 HE: 50 -> 60 m (bank demand in wind; TKOFF_DIST + radius stays inside the fence)
 RTL_AUTOLAND,0             # land manually
 TKOFF_TDRAG_ELEV,0
-TKOFF_THR_MAX,68          # v5.24 LF: 76 -> 68 (one motor stopped on the ground: the aircraft keeps straight and climbs away; with 76 it spun round)
-TKOFF_ROTATE_SPD,14
+TKOFF_THR_MAX,46          # v5.26 NQ: 68 -> 46, lift-off after 33 m as v5.25
+TKOFF_ROTATE_SPD,13       # v5.26 NP: 14 -> 13
 TKOFF_LVL_PITCH,8          # v5.17 rev3: VLM liftoff AoA=5.7 deg @ 14 m/s; 8 deg gives 36.8 mm prop clearance (vs 12.5 mm @ 10 deg old gear)
 TKOFF_GND_PITCH,6.5        # rev3.2 FP: tuned for CG y=0.0 mm (SM 8.22 %); 30.5 m liftoff, XW6 0/24 (10.0 deg), XW8 8/24
 TKOFF_ALT,30               # rev2 EF: below FENCE_ALT_MAX 41 - 2 x FENCE_MARGIN and RTL_ALTITUDE 31 (rev3)
@@ -377,7 +396,7 @@ LEVEL_ROLL_LIMIT,5         # rev2 EF: explicit (ArduPlane default)
 # ---- geofence (GF-02..GF-06, simulation-verified in v5.17 for Plane 4.7) ----
 FENCE_ENABLE,1
 FENCE_TYPE,7               # max altitude + circle + inclusion/exclusion polygons
-FENCE_ACTION,0             # v5.22 update 2026-12-23: 1 (RTL) -> 0 (report only): the mode changes only when the pilot changes it. x40s23.lua on the radio says "fence, turn back"
+FENCE_ACTION,0             # v5.22 update 2026-12-23: 1 (RTL) -> 0 (report only): the mode changes only when the pilot changes it. x40s26.lua on the radio says "fence, turn back"
 FENCE_ALT_MAX,41           # rev3 FG: worst overshoot 16.5 m (MANUAL-limit climb 16.5 m/s) + 1.5 m baro -> 59.0 m < 60 m
 FENCE_ALT_MAX_TP,1         # v5.17 CQ: explicit Above Home reference frame
 FENCE_MARGIN,5             # vertical margin warning at 36 m (2*5 < 41 pre-arm rule)
@@ -424,17 +443,17 @@ EK3_SRC2_YAW,1             # v5.22 target 10: compass
 ARSPD_WIND_GATE,8          # v5.22 target 07: EKF gate; 5 dropped a good sensor after take-off in wind
 TECS_PITCH_MIN,-3         # v5.24 LE: -8 -> -3, no nose-low arrival when a gust takes the speed; also limits the dive when the airspeed reading drops to zero
 TECS_APPR_SMAX,3           # v5.22 update 2026-12-23: 2.2 -> 3, needed for the steeper approach (with 2.2 it touched down up to 93 m long in 2.5 m/s tailwind). Plane 4.7.3 aims at 0 m for about 2 s after the base-leg loiter; this limits the dive
-TECS_LAND_ARSPD,16        # v5.24 LE: 15 -> 16, speed reserve for the flare
+TECS_LAND_ARSPD,15        # v5.26 NP: 16 -> 15
 TECS_LAND_SINK,0.5         # v5.22 target 05
 AUTOLAND_WP_ALT,24         # v5.22 update 2026-12-23: 16 -> 24, 14 .. 19 m high 100 m before the take-off point (was 8 .. 14 m); clears the 10 m trees at the Sanchong field
 AUTOLAND_WP_DIST,160       # v5.22 target 05: 110-140 m gave touch-downs up to 80 m short; the circuit goes out to 250 m, the fence does not interrupt AUTOLAND
 AUTOLAND_CLIMB,10          # v5.22 target 21: below 10 m climb straight ahead first, then turn; without it 1 of 12 radio losses on final ended in a crash
-LAND_FLARE_ALT,6          # v5.24 LE: 3 -> 6 (barometer landing, up to 1 m height error)
+LAND_FLARE_ALT,4.5        # v5.26 NT: 6 -> 4.5
 LAND_FLARE_SEC,1           # v5.22 target 05: 2 s flared too early while still sinking
 LAND_PITCH_DEG,7          # v5.24 LE: 4 -> 7, main wheels first
 LAND_DISARMDELAY,5         # v5.22 target 05: motors locked 5 s after touch-down
 TKOFF_OPTIONS,1            # v5.22 target 19
-TKOFF_THR_MIN,40           # v5.22 target 19
+TKOFF_THR_MIN,28          # v5.26 NQ: 40 -> 28
 TKOFF_THR_DELAY,20         # v5.22 target 03: 2.0 s from arming to throttle
 STICK_MIXING,0             # v5.22 target 16
 # v5.23 screen layout (50 x 18), checked for overlaps with every item filled
@@ -485,7 +504,12 @@ OSD1_GPSLAT_Y,16
 OSD1_GPSLONG_X,36
 OSD1_GPSLONG_Y,16
 # v5.24 additions
-TECS_FLARE_HGT,3          # v5.24 LE: hold off at LAND_SINK from 3 m down (default 1)
+TECS_FLARE_HGT,2.25       # v5.26 NT: 3 -> 2.25
 LAND_FLARE_AIM,25         # v5.24 LE: 50 -> 25, flatter final approach
 # v5.25 additions
 TKOFF_TIMEOUT,2           # v5.25 MF: under 4 m/s 2 s after the start = disarm (one motor stopped, dragging wheel)
+# v5.26 additions
+TKOFF_THR_SLEW,38         # v5.26 NQ: new. Ramp to 46 % in 1.2 s (v5.25: 1.4 s), so that the start protection still sees a stopped motor
+LAND_OPTIONS,2            # v5.26 NT: new. Approach speed may rise with half the head wind above AIRSPEED_CRUISE (15 m/s calm, 19 m/s in 8 m/s wind)
+GPS1_POS_X,-0.244         # v5.26 NE: GPS antenna 0.244 m behind the CG
+INS_POS1_X,0.057          # v5.26 NE: flight controller 0.057 m ahead of the CG
