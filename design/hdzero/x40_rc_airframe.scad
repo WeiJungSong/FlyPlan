@@ -1,5 +1,18 @@
+// X-40 v5.25-HDZero parametric airframe (same model as x40_rc_airframe_v5_25_parametric.scad) = v5.24 with the faults of the review of 2026-12-24 removed. One airframe for both video systems (v5.25 DJI, v5.25-HDZero).
+//   Print again (compared with v5.24): C2, C3, I2 (2x), I3_R, I3_L, I4 (2x), cover_avionics, cover_steer, gear_rib (2x), gear_cap (2x), motor_mount (2x); HDZero also vtx_tray_HDZero.
+//   New: nose_rib, nose_plate, hatch_tongue_avionics, hatch_tongue_steer. No longer used: nose_block.
+//   MA. Magnets away from the compass: the pairs at y = 240 (avionics cover) and y = 200 (steering cover) are gone, two PETG tongues hold these edges under the 4 mm bridge between the hatches.
+//       Field left at the compass 2 .. 54 uT (v5.24: 143 .. 317 uT, the firmware refuses to arm above 180). Magnets 88 -> 80. Put the tongue in first, then close the cover.
+//   MB. Main gear wire 4.0 -> 4.5 mm (SWP-B). Elastic up to about 168 N (v5.24: 118 N), that is 2.0 m/s sink on ONE wheel (v5.24: 1.8 m/s, not 2.25 as written there). Coil inner diameter still 20 mm.
+//   MC. Motor wire tunnel 8 -> 10 mm for three 16 AWG silicone wires per side. These wires (52 g) were missing in the mass table of v5.24.
+//   MD. Nose: one-piece PETG cross rib from joint to joint with the tube block in its centre, 1.2 mm plate on the pocket floor. No 0.3 mm slits any more, so no special slicer setting.
+//       Nose leg 4 mm Ti-6Al-4V (the 3 mm leg bends at 70 N), brass tube OD 5 / ID 4.1 (5.0 x 0.2 with 4.5 x 0.2 inside), spring OD 9 x 1.4, 16 coils, free length 47 mm, 5.3 N/mm.
+//       LW-PLA stress at 100 N + 30 % drag 17 MPa, v5.24 had 24 MPa at 60 N. Limit used: 115 N.
+//   ME. HDZero tray: two ribs 3.5 mm high instead of three of 7 mm, more air past the video transmitter.
+//   Mass model: 1982 g (DJI), 1984 g (HDZero) with ballast, CG y = -2.0 mm.
 // ============================================================================
-// X-40 v5.24-HDZero parametric airframe (same model as x40_rc_airframe_v5_24_parametric.scad) = v5.23 with a new landing gear, reinforced gear mounts and belly vents. One airframe for both video systems (v5.24 DJI, v5.24-HDZero).
+// ============================================================================
+// ---- v5.24 header ---- X-40 v5.24 parametric airframe = v5.23 with a new landing gear, reinforced gear mounts and belly vents. One airframe for both video systems (v5.24 DJI, v5.24-HDZero).
 //   Print again (compared with v5.23): C2, C3, I2 (2x), I3_R, I3_L, cover_esc (2x), cover_avionics. New: gear_rib (2x, mirror), gear_cap (2x), nose_block, battery_floor.
 //   No longer used: gear_clamp_R / _L.
 //   LA. Main gear: v5.23 screwed the wire to the 0.45 mm LW-PLA belly skin (3 x M3 inserts per leg). Shell model: 180 MPa in the skin at 100 N wheel load, the material breaks at about 15 .. 20 MPa.
@@ -369,14 +382,14 @@ cg_z           = 17.2;   // v4.4 mass model gives 16.9 at maiden CG (0.005 N m a
 nacelle_front_y = 15;
 nacelle_r_front = 34;
 nacelle_r_rear  = 29;
-motor_wire_d    = 8;
+motor_wire_d    = 10;      // v5.25 MC: three 16 AWG silicone wires per side (OD 3.0) need room and air; v5.24: 8 mm, and the wires were missing in the mass table
 motor_stack     = 44;     // v5.3: 44 mm for X2212 + 7x4 folding hub; set ~36 mm for fixed APC 7x4E prop (measure your adapter before printing I4)
 motor_bolt_a    = 16;     // v4.5: cross-mount hole spacing (check against your motor)
 motor_bolt_b    = 19;
 motor_bolt_d    = 4.2;    // v4.6: M3 brass heat-set insert pocket (set 2.6 for direct M3 tap into PETG)
 motor_mount_od  = 22; motor_mount_id = 18.4; motor_mount_l = 24; motor_mount_fl = 3; motor_standoff = 7;   // v5.22 JD: PA6-CF mount: spigot bonded 24 mm deep, 3 mm flange, 7 mm stand-offs
 firewall_t      = 2.0;    // v4.7: PETG/G10 firewall plate on the nacelle face (face moved forward by firewall_t)
-motor_center_d  = 8;
+motor_center_d  = 9.6;     // v5.25 MC: 8 -> 9.6
 
 
 /* [Fins - Option C] */
@@ -413,26 +426,25 @@ pitot_d = 6.2;  pitot_y0 = 452;  // v5.1: 4 mm solid wall ahead of VTX pocket (y
 ant_coax_d = 1.13;   // v5.12 AW: antenna coax outer diameter (measure the antenna; slot = d - 0.1, bore = d + 0.1)
 pack_len = 74.0;   // v5.11 AT: measured length (y) of the finished 2 x 2 21700 pack, mm
 /* [Landing gear] */
-gear_wire_d   = 4.0;     // v5.24 LA: one-piece music wire SWP-B / DH grade 4.0 mm (v5.23: two legs, 3.5 mm)
+gear_wire_d   = 4.5;     // v5.25 MB: 4.5 mm SWP-B (v5.24: 4.0): elastic up to 2.0 m/s on one wheel instead of 1.8, 20 % less travel at the same sink rate = more propeller clearance
 gear_y_main   = -46;     // main wheel plane
 gear_slot_y   = -41;     // plane of the centre run (the coils walk 4.9 mm aft, so the wheels stay at y = -46)
 gear_run_z    = -10;     // centre run of the wire, straight from side to side inside the belly slot
 gear_xr       = 90;      // the wire bends down here and leaves the belly
 gear_bend_r   = 7;       // bend radius (wire centre line)
-gear_coil_n   = 1.1; gear_coil_d = 24; gear_coil_z = -44;   // one coil below the belly, axis fore-aft, wound so that the landing load closes it
+gear_coil_n   = 1.1; gear_coil_d = 24.5; gear_coil_z = -44;   // one coil below the belly, axis fore-aft, wound so that the landing load closes it
 gear_xw       = 160;     // wheel centre (v5.23: 112): wider track, softer leg, does not tip over when one motor stops on the ground
 gear_rib_p    = 1.2;     // rib plate in the C3 / I3 joint
 gear_rib_t    = 1.2;     // wall of the wire saddle
 gear_rib_b    = 1.2;     // belly plate, flush with the skin
 gear_cap_t    = 2.0;     // screwed cap, stands 2 mm proud of the belly
 gear_rib_c    = 0.15;    // glue gap
-gear_cap_screws = [[72.5, gear_slot_y - 7.6], [72.5, gear_slot_y + 7.6]];
+gear_cap_screws = [[72.5, gear_slot_y - 7.9], [72.5, gear_slot_y + 7.9]];
 nose_pivot    = [0, 202];  // v5.5 X: shifted 3 mm aft for 8.0 mm hub/wrench drop-in access through steer hatch (y=148..210)
 steer_servo_pos = [12, 165, 14]; // v5.17 rev3: shifted +3 mm forward so 32 mm ES08MA II ears (y=149..181) clear steer hatch rear wall (y=148)
-nose_tube_d   = 4.2;
-nose_slit     = 0.3;     // v5.24 LB: slit across C2 at the nose leg: the slicer prints two skins along it = a 0.9 mm rib. Slicer: gap closing radius 0.05 mm or less
-nose_boss     = 8;       // PETG block 8 x 8 mm for the brass tube
-nose_spring_l = 44;      // installed length of the compression spring (OD 8, wire 1.0, 14 coils, 2.4 N/mm, free length 46; 2 to 3 N/mm is fine): leg travel 18 mm
+nose_tube_d   = 5.2;     // v5.25 MD: brass tube 5 x 0.45 for the 4 mm Ti leg (v5.24: 4 x 0.45 for 3 mm; the 3 mm leg bends at 70 N with 0.3 drag)
+nose_boss     = 9;       // PETG block 9 x 9 mm for the brass tube
+nose_spring_l = 44;      // v5.25 MD: installed length of the compression spring (OD 9, wire 1.4, 5 N/mm, free length about 47): leg travel 18 .. 20 mm
 main_wheel_d = 55; nose_wheel_d = 45; nose_trail = 15;
 /* [Belly vents, v5.24 LD]  x, y, width x, length y, floor of the bay above */
 vent_fc  = [-18.5,  64,   12, 24,  3.6];   // FC bay: static reference of the barometer + cooling. The belly pressure is within 0.03 q of the free stream; the covers sit at -0.2 .. -0.4 q
@@ -730,8 +742,8 @@ module motor_mount() {
 MAGNETS = [
   [ 26.5, 335, 1], [-26.5, 335, 1],                                         // v5.2: nose cover rear pair (opening now starts at y 329)
   [ 26.5, 360, 1], [-26.5, 360, 1], [ 26.5, 405, 1], [-26.5, 405, 1],      // nose canopy (3 positions per side, 12x N52 5x1.5 mm magnets)
-  [ 24.5, 240, 1], [-24.5, 240, 1], [ 24.5, 312, 1], [-24.5, 312, 1],      // avionics (4x, upgraded from 2x)
-  [ 23.5, 162, 1], [-13.5, 162, 1], [ 23.5, 200, 1], [-13.5, 200, 1],      // steer hatch (4x)
+  [ 24.5, 312, 1], [-24.5, 312, 1],                                         // avionics: v5.25 MA: the pair at y = 240 sat 42 mm from the compass (152 uT each) -> removed, rear edge held by hatch_tongue_avionics
+  [ 23.5, 162, 1], [-13.5, 162, 1],                                         // steer hatch: v5.25 MA: the pair at y = 200 (55 mm from the compass) -> removed, front edge held by hatch_tongue_steer
   [ 28.5,  36, 1], [-28.5,  36, 1], [ 28.5,  66, 1], [-28.5,  66, 1],      // v5.3: FC (4x, all inside C3 >= 12 mm from y=78 seam)
   [ 101.5, 82, 1], [ 138.5, 82, 1], [ 101.5, 118, 1], [ 138.5, 118, 1],    // ESC_R (4x)
   [-101.5, 82, 1], [-138.5, 82, 1], [-101.5, 118, 1], [-138.5, 118, 1],    // ESC_L (4x)
@@ -741,6 +753,13 @@ MAGNETS = [
   [326.5, -231, 1], [326.5, -247, 1], [385.5, -231, 1], [385.5, -247, 1],  // v5.13 AY: rx hatch (4x); ANT1/ANT2 coax pass between them
   [-326.5, -231, 1], [-326.5, -247, 1], [-385.5, -231, 1], [-385.5, -247, 1] // v5.18 rev2 EA: ballast-bay hatch (4x, mirror)
 ];
+// v5.25 MA: PETG tongues, glued under the covers with thin CA / epoxy. They hook under the 4 mm skin bridge between the steering hatch and the avionics hatch.
+// [name, x0, x1, y of the hatch edge, direction (-1: the tongue points aft, +1: forward)]
+TONGUES = [["avionics", -19, -3, 220, -1], ["steer", 3, 19, 210, 1]];
+tongue_t = 1.4; tongue_out = 7.4; tongue_in = 13;     // thickness, length beyond the hatch opening, glue length under the cover
+module tongue_prism(t, c, l) { y0 = t[4] < 0 ? t[3] - l : t[3] - tongue_in; y1 = t[4] < 0 ? t[3] + tongue_in : t[3] + l; translate([t[1] - c, y0, -300]) cube([t[2] - t[1] + 2*c, y1 - y0, 600]); }
+module hatch_tongue(name) { for (t = TONGUES) if (t[0] == name) intersection() { depth_band(1, cover_t + 0.05, cover_t + 0.05 + tongue_t); tongue_prism(t, 0, tongue_out); } }
+module tongue_slots() { for (t = TONGUES) intersection() { depth_band(1, cover_t - 0.15, cover_t + 0.05 + tongue_t + 1.5); tongue_prism(t, 0.4, tongue_out + 0.5); } }   // 1.5 mm more depth: the cover goes in tilted
 // band between depth a and b below the top (s=1) or above the bottom (s=-1) surface
 module depth_band(s, a, b) { difference() { translate([0, 0, -s*a]) outer(); translate([0, 0, -s*b]) outer(); } }
 module magnet_columns(s, shift = [0,0,0]) {
@@ -791,21 +810,30 @@ module gear_cap(s) {   // PETG, two M3 x 8; the tongue holds the wire up against
 }
 
 
-// v5.24 LB: nose rib and tube block. v5.23 held the brass tube only in the 0.45 mm skin of C2.
-module nose_rib_cuts() { c = 0.15;
-    translate([-80.01, nose_pivot[1] - nose_slit/2, -60]) cube([160.02, nose_slit, 62.5]);
-    translate([-nose_slit/2, nose_pivot[1] - 32, -60]) cube([nose_slit, 64, 62.5]);      // fore-aft rib: drag of the nose wheel
-    translate([-nose_boss/2 - c, nose_pivot[1] - nose_boss/2 - c, -60]) cube([nose_boss + 2*c, nose_boss + 2*c, 62.01]);
+// v5.25 MD: one-piece PETG cross rib with the tube block in its centre, glued into C2 from below. v5.24 had only the double LW-PLA skin of a 0.3 mm slit here (limit 60 N with drag;
+// the simulated landings in 5 m/s wind gave up to 200 N). It also replaces lead in the nose.
+nose_rib_t = 1.2; nose_rib_x = 79.9; nose_rib_y = 32; nose_rib_top = 2; nose_flange = 17;   // plate, half span, half length, top (floor of the steering pocket), half size of the belly flange
+module nose_rib_env(c = 0) {
+    py = nose_pivot[1]; h = 60 + nose_rib_top;
+    intersection() { union() {
+        hx = c > 0 ? 80.01 : nose_rib_x;      // the slot is open at the C2 / I2 joints, the plate ends are glued to the wing panels too
+        translate([-hx, py - nose_rib_t/2 - c, -60]) cube([2*hx, nose_rib_t + 2*c, h + c]);
+        translate([-nose_rib_t/2 - c, py - nose_rib_y - c, -60]) cube([nose_rib_t + 2*c, 2*(nose_rib_y + c), h + c]);
+        translate([-nose_boss/2 - c, py - nose_boss/2 - c, -60]) cube([nose_boss + 2*c, nose_boss + 2*c, h + c]);
+        intersection() { depth_band(-1, -1, 1.2 + c); translate([-nose_flange - c, py - nose_flange - c, -300]) cube([2*(nose_flange + c), 2*(nose_flange + c), 300]); }   // belly flange, flush
+        } translate([-80.01, -700, -300]) cube([160.02, 1400, 600]); }
 }
-module nose_block() {   // PETG 100 %, print flange down; goes in from above through the steering hatch, epoxy it to the rib and the pocket floor, bond the brass tube inside
+module nose_rib_cuts() { nose_rib_env(0.15); }
+module nose_rib() {   // PETG 100 %, print upside down (flat top on the bed), no support
     difference() {
-        union() {
-            intersection() { translate([-nose_boss/2, nose_pivot[1] - nose_boss/2, -60]) cube([nose_boss, nose_boss, 62.5]); outer(); }
-            translate([-6.7, nose_pivot[1] - 9.7, 2]) cube([24.4, 17.4, 1.2]);      // flange on the floor of the steering pocket
-        }
+        intersection() { nose_rib_env(); outer(); }
         translate([nose_pivot[0], nose_pivot[1], -80]) cylinder(h = 90, d = nose_tube_d, $fn = 24);
+        hull() { translate([14, 333, -10]) sphere(d = 10.6, $fn = 16); translate([14, 250, -13]) sphere(d = 10.6, $fn = 16); }      // battery leads pass through
+        hull() { translate([14, 250, -13]) sphere(d = 10.6, $fn = 16); translate([14, 86, -2]) sphere(d = 10.6, $fn = 16); }
+        translate([-24.3, 190, 0.7]) cube([12.6, 24, 12]);      // signal tunnel
     }
 }
+module nose_plate() { difference() { translate([-6.7, nose_pivot[1] - 9.7, 2]) cube([24.4, 19.4, 1.2]); translate([0, nose_pivot[1], -5]) cylinder(h = 20, d = nose_tube_d, $fn = 24); } }   // v5.25 MD: PETG, glued on the pocket floor and on the top of nose_rib (goes in through the steering hatch)
 module battery_floor() { translate([-22.7, 333, -15]) cube([45.4, 74, 0.6]); }   // v5.24 LC: PETG sheet glued on the bay floor (the bare 0.45 mm floor bends under the battery in a hard landing)
 module bays() {
     // nose: battery, ballast pocket, airspeed sensor (all open into the nose hatch)
@@ -848,7 +876,7 @@ module bays() {
     translate([12, 182, 16]) cube([6, 30, 8], center = true);                          // straight pushrod slot servo (162) -> arm (202)
     // v5.0: main gear grooves, flush clamp seats, insert pockets
     for (s = [-1,1]) main_gear_cuts(s);
-    nose_rib_cuts();   // v5.24 LB
+    nose_rib_cuts();   // v5.25 MD
     for (v = [vent_fc, vent_av]) translate([v[0] - v[2]/2, v[1] - v[3]/2, -60]) cube([v[2], v[3], 60 + v[4]]);                      // v5.24 LD
     translate([lidar_pos[0] - lidar_l/2, lidar_pos[1] - lidar_w/2, -60]) cube([lidar_l, lidar_w, 60 + lidar_top]);                        // v5.24 LE: pocket of the TFmini-S, looks down
     hull() { translate([-12, lidar_pos[1] - 2, lidar_top - 2]) sphere(d = 6, $fn = 12); translate([-16, 88, 7]) sphere(d = 6, $fn = 12); }   // its cable to the FC bay
@@ -1031,7 +1059,7 @@ module vtx_tray_hdz() {   // v5.23 KC: PETG tray for the HDZero Freestyle V2 (29
             for (sx = [-1, 1]) {
                 translate([sx > 0 ? 12 : -w/2, -y1, 0]) cube([w/2 - 12, 2*y1, 2.5]);                         // rails
                 translate([sx > 0 ? hx/2 : -hx/2 - 1.2, yf - hy, 0]) cube([1.2, hy, 7]);                      // side fences 1.2 mm
-                for (dy = [2, hy/2 - 1, hy - 4]) translate([sx > 0 ? hx/2 : -w/2, yf - hy + dy, 0]) cube([w/2 - hx/2, 2, 7]);   // ribs to the pocket wall
+                for (dy = [2, hy - 4]) translate([sx > 0 ? hx/2 : -w/2, yf - hy + dy, 0]) cube([w/2 - hx/2, 2, 3.5]);   // v5.25 ME: two ribs 3.5 mm high (v5.24: three, 7 mm): half more free area for the air beside the module
                 translate([sx > 0 ? 12 : -15.9, yf - 0.01, 0]) cube([3.9, 0.81, 6]);                                 // front stops
                 translate([sx > 0 ? 12.2 : -15.9, yf - hy - 1.2, 0]) cube([3.7, 1.21, 5]);                     // rear stops (press the module in from above; the centre stays open for the U.FL plug)
             }
@@ -1201,7 +1229,7 @@ module ballast_bay_L() {   // v5.18 rev2 EA: mirror of the rx pocket box only (n
 module full_airframe_v5_15() {
     difference() {
         outer();
-        if (include_bays) { bays(); hatch_cuts(); magnet_pockets_airframe(); rx_features(); ballast_bay_L(); }
+        if (include_bays) { bays(); hatch_cuts(); magnet_pockets_airframe(); tongue_slots(); rx_features(); ballast_bay_L(); }
         if (show_elevon_gap) elevon_cuts();
         if (show_rudder_gap) rudder_cuts();
     }
@@ -1232,9 +1260,9 @@ module gear_preview() {
     gear_wire_form();
     for (s = [-1,1]) translate([s*gear_xw, gear_slot_y - (gear_wire_d + 0.3)*gear_coil_n, z_axle_main]) rotate([0, 90, 0]) cylinder(h = 18, d = main_wheel_d, center = true, $fn = 40);
     q0 = [0, nose_pivot[1], 8]; q1 = [0, nose_pivot[1], z_axle_nose + 17]; q2 = [0, y_nose_contact, z_axle_nose]; q3 = [20, y_nose_contact, z_axle_nose];
-    gear_wire_path([q0, q1, q2, q3], 3);
+    gear_wire_path([q0, q1, q2, q3], 4);
     translate([11, y_nose_contact, z_axle_nose]) rotate([0, 90, 0]) cylinder(h = 16, d = nose_wheel_d, center = true, $fn = 40);
-    translate([0, nose_pivot[1], -39 - nose_spring_l]) difference() { cylinder(h = nose_spring_l, d = 8, $fn = 24); translate([0, 0, -1]) cylinder(h = 60, d = 6, $fn = 24); }
+    translate([0, nose_pivot[1], -39 - nose_spring_l]) difference() { cylinder(h = nose_spring_l, d = 9, $fn = 24); translate([0, 0, -1]) cylinder(h = 60, d = 6.2, $fn = 24); }
     translate([0, nose_pivot[1], -39 - nose_spring_l - 5]) cylinder(h = 5, d = 8, $fn = 24);
 }
 echo(str("v5.24 gear: main axle z = ", z_axle_main, ", nose contact (y, z) = ", y_nose_contact, ", ", z_nose_contact));
@@ -1297,7 +1325,10 @@ else if (part == "camera_seat" || part == "camera_seat_DJI") camera_seat(cam_dji
 else if (part == "camera_seat_HDZero")   camera_seat(cam_hdz);
 else if (part == "vtx_tray_HDZero")      vtx_tray_hdz();
 else if (part == "belly_scoop")          belly_scoop();
-else if (part == "nose_block")           nose_block();        // v5.24 LB
+else if (part == "nose_rib")             nose_rib();          // v5.25 MD
+else if (part == "nose_plate")           nose_plate();        // v5.25 MD
+else if (part == "hatch_tongue_avionics") hatch_tongue("avionics");   // v5.25 MA
+else if (part == "hatch_tongue_steer")   hatch_tongue("steer");
 else if (part == "battery_floor")        battery_floor();     // v5.24 LC
 else if (part == "antenna_stalk_R")      antenna_stalk(1);
 else if (part == "antenna_stalk_L")      antenna_stalk(-1);
