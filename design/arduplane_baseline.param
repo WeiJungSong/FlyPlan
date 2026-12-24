@@ -1,3 +1,13 @@
+# X-40 v5.23 ArduPlane baseline, DJI O4 Pro video (SpeedyBee F405 Wing, Plane 4.7.3) - v5.22 plus the items below
+# Tested on the real ArduPlane 4.7.3 firmware (SITL) with the X-40 flight model and a virtual O4 air unit; no flight data yet.
+#   KA. Nose (SCAD): one airframe for both video systems. Lens moved 4.4 mm outside, camera cover opens straight up, antenna stalks.
+#   KE. ESC telemetry moved from the SBUS pad (inverted on this board, ArduPilot cannot read the ESC there) to R6: SERIAL6_PROTOCOL 16, SERIAL2_PROTOCOL -1.
+#       Wire: ESC TLM (both ESCs together) -> R6. Open the solder jumper of the on-board wireless module on UART6. If the ESC has no TLM wire: SERIAL6_PROTOCOL -1.
+#   KF. DJI screen: MSP_OPTIONS 8 -> 4 (Betaflight character table), OSD_OPTIONS 33 (bit 5 turns the arrows to that table), new layout without overlaps.
+#       In the goggles choose the Betaflight font. Do NOT connect the SBUS wire of the DJI 3-in-1 cable (the radio link is ELRS).
+#   KG. DJI air unit: turn on "low power until armed" in the goggles: standing on the ground at full power it overheats within minutes.
+#
+# ---- v5.22 header (where it differs from the items above, v5.23 applies) ----
 # X-40 v5.22 ArduPlane baseline (SpeedyBee F405 Wing, Plane 4.7.3) - v5.21 plus the 27 targets of "X40 v5.22 改版目標"
 # Every change below was flown on the real ArduPlane 4.7.3 firmware (SITL) with the X-40 flight model; no flight data yet.
 #   JA. Four elevon panels, one servo each (single servo or linkage failure no longer loses the aircraft):
@@ -189,17 +199,17 @@
 #
 # ---- serial ports (ArduPilot default UART order for SpeedyBeeF405WING) ----
 SERIAL1_PROTOCOL,23        # UART1: ELRS / CRSF receiver
-SERIAL2_PROTOCOL,16        # ESC telemetry (UART2 as normal UART: BRD_ALT_CONFIG 1; set -1 if no TLM wire)
+SERIAL2_PROTOCOL,-1       # v5.23 KE: RX2 is the inverted SBUS pad, ESC telemetry cannot be read there
 SERIAL3_PROTOCOL,5         # UART3: GPS (Foxeer M10Q-250 or Matek M10Q-5883; compass on I2C)
 SERIAL4_PROTOCOL,2         # UART4: MAVLink2 to Raspberry Pi Zero 2 W (x40_pi_stall_logger_v5_20.py: FC-log + crash log)
 SERIAL4_BAUD,921
-SERIAL5_PROTOCOL,42        # UART5 (DJI connector): DisplayPort OSD to DJI O4 Air Unit Pro (12V BEC on F405 Wing / VBAT on Wing Mini)
+SERIAL5_PROTOCOL,42        # UART5: DisplayPort OSD to the DJI O4 Pro
 SERIAL5_BAUD,115           # DisplayPort 115.2 kbaud
-SERIAL6_PROTOCOL,-1        # UART6: on-board wireless module off in flight
+SERIAL6_PROTOCOL,16       # v5.23 KE: ESC telemetry on R6 (-1 if the ESC has no TLM wire)
 OSD_TYPE,5                 # MSP DisplayPort
 OSD_UNITS,2                # v5.17 CR: SI units (m, m/s) matching AIRSPEED_* and stall alerts (default 0 is km/h)
 OSD_MSG_TIME,5             # v5.17 CR: 5 s hold for ArduPilot messages (fence / margin / failsafe)
-MSP_OPTIONS,8              # v5.17 CR: bit 0=0 full DisplayPort, bit 3=1 iNAV font table for DJI N3 (set 0 if garbled)
+MSP_OPTIONS,4             # v5.23 KF: Betaflight character table (DJI goggles)
 #
 # ---- outputs ----
 SERVO1_FUNCTION,77         # v5.22 JA: S1 = elevon INNER LEFT (v5.21: 77)
@@ -356,10 +366,10 @@ SERVO_DSHOT_ESC,1          # rev3 FA: BLHeli32 / AM32 / Kiss (needed for DSHOT_R
 #
 # ---- OSD (DJI O4 via MSP DisplayPort) and CRSF passthrough ----
 FRSKY_OPTIONS,1            # airspeed flag in passthrough DID 0x5005 (bit 28)
-OSD1_TXT_RES,1             # v5.17 CR: HD 50x18 DisplayPort canvas for DJI O4 / N3
+OSD1_TXT_RES,1             # 50 x 18 characters
 OSD1_ASPEED_EN,1           # v5.17 CR: active TECS/fused airspeed (shows fallback if Sensor 1 is disabled)
 OSD1_ASPD1_EN,1            # raw Airspeed Sensor 1 (keep for Flight 1 ARSPD_USE=0 check; check X/Y non-overlap on bench)
-OSD1_FENCE_EN,1
+OSD1_FENCE_EN,0
 OSD1_CLK_EN,1
 OSD1_LINK_Q_EN,1
 OSD1_MESSAGE_EN,1          # ArduPilot messages (fence, margin, failsafe); Pi STATUSTEXT does not appear here
@@ -393,3 +403,50 @@ TKOFF_OPTIONS,1            # v5.22 target 19
 TKOFF_THR_MIN,40           # v5.22 target 19
 TKOFF_THR_DELAY,20         # v5.22 target 03: 2.0 s from arming to throttle
 STICK_MIXING,0             # v5.22 target 16
+# v5.23 screen layout (50 x 18), checked for overlaps with every item filled
+OSD_OPTIONS,33            # v5.23 KF: 1 + 32 (arrows for the Betaflight table)
+OSD1_FLTMODE_X,2
+OSD1_FLTMODE_Y,1
+OSD1_CLK_X,2
+OSD1_CLK_Y,2
+OSD1_LINK_Q_X,2
+OSD1_LINK_Q_Y,3
+OSD1_SATS_X,2
+OSD1_SATS_Y,4
+OSD1_RSSI_EN,0
+OSD1_HOME_X,21
+OSD1_HOME_Y,1
+OSD1_HEADING_X,23
+OSD1_HEADING_Y,2
+OSD1_COMPASS_X,25
+OSD1_COMPASS_Y,3
+OSD1_BAT_VOLT_X,40
+OSD1_BAT_VOLT_Y,1
+OSD1_CURRENT_X,41
+OSD1_CURRENT_Y,2
+OSD1_BATUSED_X,40
+OSD1_BATUSED_Y,3
+OSD1_THROTTLE_X,41
+OSD1_THROTTLE_Y,4
+OSD1_HORIZON_X,25
+OSD1_HORIZON_Y,9
+OSD1_ASPEED_X,8
+OSD1_ASPEED_Y,8
+OSD1_GSPEED_X,8
+OSD1_GSPEED_Y,9
+OSD1_ASPD1_X,8
+OSD1_ASPD1_Y,10
+OSD1_ALTITUDE_X,36
+OSD1_ALTITUDE_Y,8
+OSD1_VSPEED_X,37
+OSD1_VSPEED_Y,9
+OSD1_MESSAGE_X,12
+OSD1_MESSAGE_Y,15
+OSD1_ESCTEMP_X,2
+OSD1_ESCTEMP_Y,14
+OSD1_ESCAMPS_X,2
+OSD1_ESCAMPS_Y,15
+OSD1_GPSLAT_X,2
+OSD1_GPSLAT_Y,16
+OSD1_GPSLONG_X,36
+OSD1_GPSLONG_Y,16

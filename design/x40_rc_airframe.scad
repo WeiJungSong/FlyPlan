@@ -1,3 +1,23 @@
+// ============================================================================
+// X-40 v5.23 parametric airframe = v5.22 with a new nose cover and new video inserts. One airframe for two video systems:
+//   v5.23 = DJI O4 Pro, v5.23-HDZero = HDZero Freestyle V2 + Micro V3. Every other part is the same file for both.
+//   Print again (compared with v5.22): C1, cover_nose. New: belly_scoop and the inserts below. No longer used: antenna_clip_R / _L, camera_seat (v5.22), vtx_heat_shield_tray.
+//   DJI inserts:    camera_seat_DJI, vtx_tray_DJI, antenna_stalk_R, antenna_stalk_L.
+//   HDZero inserts: camera_seat_HDZero, vtx_tray_HDZero, antenna_stalk_HDZero (right), antenna_blank_L.
+//   KA. Lens: v5.22 kept the lens front 2.9 mm inside the shell behind a 40 deg cone; at 155 deg the shell covered 22 % of the picture.
+//       Now the lens front stands 1.5 mm outside the shell (cam_proud) in an 18.5 mm hole (lens_bore). Measure the lens barrel first.
+//       The opening runs down to the cover edge and the left-over body skin below the camera is removed, so the cover lifts straight up.
+//       In v5.22 the cover hit the camera when it was lifted.
+//   KB. camera_seat: same foot for both cameras; the seat closes the opening below the lens. Fix the camera with 1 mm double-sided foam tape.
+//   KC. vtx_tray_HDZero: open centre, 2.5 mm air gap above and below the case, 6 mm behind it for the antenna plug.
+//   KD. antenna_stalk: holds the antenna upright beside the nose cover, element 60 (DJI) / 80 mm (HDZero) above the datum. In v5.22 the DJI antennas
+//       left the side ports without a holder; lying sideways they lost the picture in more than half of the simulated flights.
+//       Print the stalk standing (PETG, 100 % infill). Hold coax and antenna with three 2.5 mm cable ties. It breaks before the fuselage does.
+//   Nose ballast slabs now 3.0 x 19 x 17.5 mm (v5.22: 2.5 x 20.5 x 19.5, they touched the camera). Needed in total: DJI 4.1 g, HDZero 7.1 g (cut both slabs equally).
+//   KG. Cooling: in v5.22 only 0.2 g/s of air passed the transmitter at 14 m/s. New: belly_scoop (lip in front of the inlet, hood over the rear slot),
+//       rear slot 18 x 4 -> 24 x 7 mm, transmitter pocket 3 mm deeper, two 9 x 9 x 12 mm aluminium heat sinks on the transmitter through the top vent,
+//       3 mm EVA pad between the pocket and the battery (keeps the warm air off the battery). Do not close the top vent (simulated: 12 K hotter).
+//   Mass model: 1790 g (DJI), 1792 g (HDZero), CG y = -2.0 mm in both.
 // X-40 v5.22 parametric airframe (v5.21 plus the mechanical part of the 27 targets in "X40 v5.22 改版目標")
 //   Print again (geometry changed): C3, I2_R, I3_L, I3_R, I4_R, M1_R, M2_L, M2_R, T1_R, T2_R, fin_L, fin_R, cover_rx, cover_rx_L,
 //     cover_elevon_servo_R. New: elevon_in_R, elevon_out_R, cover_elevon_servo2_R, elevon_horn_in / _out, rod_guide_in / _out,
@@ -363,9 +383,16 @@ skid_thk = 6;
 
 /* [Bays] */
 batt_y = 370;  batt_w = 46; batt_l = 82; batt_h = 44.5; batt_z = 7.25;   // v5.2: back to v5.0 (bay y 329..411 opens into the VTX pocket below z = 10)
-vtx_y = 429.5; vtx_w = 35;  vtx_l = 37;  vtx_z0 = -6;  vtx_h = 16;      // v5.0: O4 Pro transmission module 33.5x33.5x13, slides in from the battery bay
+vtx_y = 429.5; vtx_w = 35;  vtx_l = 37;  vtx_z0 = -9;  vtx_h = 19;      // v5.0: O4 Pro transmission module 33.5x33.5x13, slides in from the battery bay
 cam_c = [0, 454, 43];  cam_tilt = 15;  cam_dim = [20, 25.6, 23.3];   // v5.0: O4 Pro camera module (W, L along lens axis, H)
-lens_d = 17;  lens_half_angle = 40;  lens_len = 5;                                   // conical lens window
+// v5.23 KA/KB: one nose for both video systems. Only the printed inserts differ: camera_seat, VTX tray, antenna stalks / blank plug.
+cam_dji = [20, 25.55, 23.3];        // DJI O4 Pro camera (W, L along the lens axis, H)
+cam_hdz = [19, 24, 19];             // HDZero Micro V3 camera (W, L, H)
+vtx_hdz = [29, 30, 14];             // HDZero Freestyle V2 transmitter (W, L, H)
+cam_proud = 1.5;                    // lens front stands this far outside the shell, so the shell does not cut the picture corners (v5.22: 2.9 mm inside, 20 .. 24 % of the picture blocked at 155 deg)
+lens_bore = 18.5;                   // hole for the lens barrel: MEASURE the barrel (needs barrel diameter + 0.5 mm or more; barrel length 4.4 mm or more)
+function cam_fwd(L) = cam_dim[1]/2 + cover_t + 0.4 + cam_proud - L/2;   // camera centre ahead of cam_c along the lens axis
+hdz_coax_d = 1.37;                  // coax of the HDZero antenna (measure)
 pitot_d = 6.2;  pitot_y0 = 452;  // v5.1: 4 mm solid wall ahead of VTX pocket (y=411..448)                                       // v5.0: 6 mm pitot tube on the centre line, z = 0
 ant_coax_d = 1.13;   // v5.12 AW: antenna coax outer diameter (measure the antenna; slot = d - 0.1, bore = d + 0.1)
 pack_len = 74.0;   // v5.11 AT: measured length (y) of the finished 2 x 2 21700 pack, mm
@@ -395,8 +422,8 @@ rudder_tube_bore = 3.8;   // v4.7: channel bore (0.3 mm radial clearance on the 
 main_spar_d = 8.2;  aft_spar_d = 6.2;
 main_spar_len = 460;  aft_spar_len = 1100;  aft_spar_z = 1;   // v4.6: aft spar extended 980 -> 1100 mm (x=+-550) across M/T wingtip seam x=500
 rudder_servo_y = -120; // v4.6: shifted 5 mm forward so rear magnet clears C3/C4 split at y=-142
-nose_ballast_w = 2.5; nose_ballast_l = 20.5; nose_ballast_h = 19.5;   // v5.20 GG: lead slab (11.2 g each at full size, trim to the grams that x40_v5_22_mass_cg.py asks for), reference only
-nose_ballast_xc = 7.95; nose_ballast_yc = 435.75; nose_ballast_z0 = 25.05;  // v5.20 GG: on the C1 nose-hatch floor beside the riser
+nose_ballast_w = 3.0; nose_ballast_l = 19.0; nose_ballast_h = 17.5;   // v5.20 GG: lead slab (11.2 g each at full size, trim to the grams that x40_v5_22_mass_cg.py asks for), reference only
+nose_ballast_xc = 8.1; nose_ballast_yc = 435.0; nose_ballast_z0 = 25.05;  // v5.20 GG: on the C1 nose-hatch floor beside the riser
 cg_dimple_x = 95;   cg_dimple_y = -1.0;  cg_dimple_z = -27.2;  cg_dimple_r = 2.5; // v5.19 FO: SM 8.03% (clear of I2/I3 y=2.0 seam); balance at dimple or +1 mm fwd (y=0.0, SM 8.22%)
 
 
@@ -546,23 +573,30 @@ module blister_hull(rr) {   // rr = 3: outer surface; rr = 3 - cover_t: inner su
 module camera_blister() { blister_hull(3); }
 module blister_shell() { difference() { blister_hull(3 - 0.02); blister_hull(3 - cover_t); translate([0, 0, 0.07]) main_body(); } }
 // printable 15 deg camera seat (PETG), glued to the nose hatch floor (z = 25) ahead of the VTX pocket
-module camera_seat() {
+module camera_seat(cd = cam_dji) {   // v5.23 KB: cd = cam_dji or cam_hdz (same foot, higher pad for the smaller HDZero camera)
     intersection() {   // stays inside the blister cavity / below the nose cover band (0.4 mm clearance)
       union() { blister_hull(3 - cover_t - 0.4); translate([0, 0, -(cover_t + 0.4)]) main_body(); }
       difference() {
         intersection() {
-            translate([-(cam_dim[0]/2 + 1.6), vtx_y + vtx_l/2 + 0.5, 25]) cube([cam_dim[0] + 3.2, cam_c[1] + cam_dim[1]/2*cos(cam_tilt) - (vtx_y + vtx_l/2 + 0.5), 30]);
-            cam_frame() translate([0, 0, -cam_dim[2]/2 - 2.5]) cube([cam_dim[0] + 3.2, 80, 5 + 6], center = true);
-            cam_frame() translate([0, 0, -50]) cube([cam_dim[0] + 3.2, 80, 100 - cam_dim[2] + 6], center = true);
+            translate([-(cam_dim[0]/2 + 1.6), vtx_y + vtx_l/2 + 0.5, 25]) cube([cam_dim[0] + 3.2, 463.4 - (vtx_y + vtx_l/2 + 0.5), 30]);
+            cam_frame() translate([0, 0, -50]) cube([cam_dim[0] + 3.2, 80, 100 - cam_dim[2] + 6], center = true);   // side walls 3 mm (DJI) / 1 mm (HDZero) up the camera: higher walls would be 0.3 mm thin
         }
-        cam_frame() cube([cam_dim[0] + 0.4, cam_dim[1] + 10, cam_dim[2] + 0.4], center = true);
+        cam_frame() cube([cd[0] + 0.4, 80, cd[2] + 0.4], center = true);
       }
     }
+    difference() {   // chin: closes the opening below the lens (belongs to the seat, so the cover still lifts straight up)
+        intersection() { blister_hull(3 - 0.02); translate([-(cam_dim[0]/2 + 0.4), 462.9, 25]) cube([cam_dim[0] + 0.8, 14, 12.2]); }
+        cam_frame() translate([0, -40 + cam_dim[1]/2 + 0.8, 0]) cube([40, 80, cd[2] + 0.4], center = true);   // camera body
+        lens_window();
+        minkowski_free_airframe();
+    }
 }
-module lens_window() {
-    cam_frame() translate([0, cam_dim[1]/2 + 0.2, 0]) rotate([-90, 0, 0])
-        cylinder(h = lens_len, d1 = lens_d, d2 = lens_d + 2*lens_len*tan(lens_half_angle), $fn = 40);
+module minkowski_free_airframe() { for (d = [[0, 0, 0], [0, -0.25, 0], [0, 0, 0.2]]) translate(d) full_airframe_v5_15(); }   // airframe with 0.2 .. 0.25 mm clearance
+module lens_window() {   // v5.23 KA: straight bore through the blister front (v5.22: 17 mm, 40 deg cone)
+    cam_frame() translate([0, cam_dim[1]/2 - 0.6, 0]) rotate([-90, 0, 0]) cylinder(h = 14, d = lens_bore, $fn = 64);
 }
+module lens_slot() { hull() { lens_window(); translate([0, 0, -14]) lens_window(); } translate([-(cam_dim[0]/2 + 0.8), 463.8, 15]) cube([cam_dim[0] + 1.6, 14, 22.5]);
+    translate([-12, 446, 15]) cube([24, 17.9, 23]); }   // v5.23 KA: also the leftover body skin below the camera (it hit the camera when the cover was lifted, v5.22 too)   // v5.23 KA: open at the bottom, so the cover lifts straight up past the lens barrel
 module outer() { union() { main_body(); nacelles(); fins(); skids(); camera_blister(); } }
 
 
@@ -621,7 +655,7 @@ module cover(name) {
                     prism(h[0], h[1], h[2] + 2*h[7] - 2*cover_clear, h[3] + 2*h[8] - 2*cover_clear, -300, (h[6] == "rx" || h[6] == "rx_L") ? 30 : 300); }
                 // v4.6: 5 x 1.5 mm magnet pockets on cover underside (leave 0.9 mm outer skin)
                 intersection() { depth_band(h[5], cover_t - magnet_t, cover_t + 0.5); magnet_columns(h[5]); }
-                if (name == "nose") lens_window();
+                if (name == "nose") lens_slot();
                 // v5.7 AF: 40 deg aft-facing VTX exhaust louvres, 4 x (20 x 2.4 mm normal = 192 mm2) at y 413..431 (CFD Cp -0.32 / -0.16 at 12 / 26 m/s)
                 if (name == "nose") for (ly = [413, 419, 425, 431]) translate([0, ly, 58.2]) rotate([40, 0, 0]) cube([20, 2.4, 24], center = true);
                 // ESC cover cooling slots (2 inlet, 2 outlet)
@@ -732,7 +766,7 @@ module bays() {
     // v5.7 AD: 20 x 14 mm top exhaust vent shifted 2 mm aft to y 416..430 (5.0 mm wall to battery bay, 7.5 mm wall to coax channel)
     translate([0, 423, 17.5]) cube([20, 14, 16], center = true);
     // v5.8 AH: v5.6 rear-bottom intake restored (y 415..419, 4.0 mm wall to the battery bay); with the louvres it takes air in
-    prism(0, vtx_y - vtx_l/2 + 6, 18, 4, -80, vtx_z0 + 0.5);
+    prism(0, vtx_y - vtx_l/2 + 7.5, 24, 7, -80, vtx_z0 + 0.5);   // v5.23 KG: rear bottom slot 18 x 4 -> 24 x 7 mm (y 415 .. 422), now the exhaust under belly_scoop
     // v5.5 W: pocket widened to 37 mm over y=411..440 (z -2..10) -> 1.75 mm side gaps, front corner wall restored 1.87 -> 4.27 mm
     translate([0, 425.5, (-2 + vtx_z0 + vtx_h)/2]) cube([vtx_w + 2, 29, vtx_z0 + vtx_h + 2], center = true);
     // v5.1: dedicated vertical pitot silicone-tube channel at y=451..459 (3 mm solid wall ahead of VTX pocket)
@@ -924,13 +958,85 @@ module nose_ballast(sx) {
 
 
 // ---------------------------------------------------------------------------
-module vtx_heat_shield_tray() {
-    // v5.2: PETG heat-shield side rails (print 2): the module stands 1.75 mm off the LW-PLA pocket floor,
-    // centre 24 mm open over the full length so the inlet (front) and outlet (rear) reach the module underside
+module vtx_tray_dji() {   // v5.23 KG: PETG rails (print 2 mirrored pieces, one file) for the DJI O4 Pro module: 3.5 mm air gap below and 2.5 mm above it, 28 mm open centre
+    L = vtx_l - 0.6; w = vtx_w - 0.6; g = 33.9;
+    for (sx = [-1, 1]) translate([sx > 0 ? 14 : -w/2, 0, 0]) {
+        translate([0, -L/2, 0]) cube([w/2 - 14, L, 3.5]);
+        for (sy = [-1, 1]) translate([0, sy > 0 ? g/2 : -L/2, 0]) cube([w/2 - 14, (L - g)/2, 6.5]);
+    }
+}
+module vtx_tray_hdz() {   // v5.23 KC: PETG tray for the HDZero Freestyle V2 (29 x 30 x 14): rails 2.5 mm off the pocket floor, 24 mm open centre as in the
+                          // DJI tray (the ram air passes under and beside the case), module pushed forward: 5.9 mm behind it for the U.FL plug and the coax bend
+    y1 = (vtx_l - 0.6)/2; w = vtx_w - 0.6; hy = vtx_hdz[1] + 0.4; hx = vtx_hdz[0] + 0.4; yf = y1 - 0.8;      // module y yf-hy .. yf
     difference() {
-        cube([vtx_w - 0.6, vtx_l - 0.6, 4.0], center = true);
-        translate([0, 0, 1.0]) cube([33.8, 33.8, 2.5], center = true);
-        cube([24, vtx_l + 1, 10], center = true);
+        union() {
+            for (sx = [-1, 1]) {
+                translate([sx > 0 ? 12 : -w/2, -y1, 0]) cube([w/2 - 12, 2*y1, 2.5]);                         // rails
+                translate([sx > 0 ? hx/2 : -hx/2 - 1.2, yf - hy, 0]) cube([1.2, hy, 7]);                      // side fences 1.2 mm
+                for (dy = [2, hy/2 - 1, hy - 4]) translate([sx > 0 ? hx/2 : -w/2, yf - hy + dy, 0]) cube([w/2 - hx/2, 2, 7]);   // ribs to the pocket wall
+                translate([sx > 0 ? 12 : -15.9, yf - 0.01, 0]) cube([3.9, 0.81, 6]);                                 // front stops
+                translate([sx > 0 ? 12.2 : -15.9, yf - hy - 1.2, 0]) cube([3.7, 1.21, 5]);                     // rear stops (press the module in from above; the centre stays open for the U.FL plug)
+            }
+        }
+        for (sx = [-1, 1]) translate([sx*w/2, yf - 0.5*hy, 6]) cube([1, 100, 2.4], center = true);
+    }
+}
+// v5.23 KD: antenna stalk. The foot is the v5.12 port plug; the arm rises outside the cover (the cover still lifts straight up) and holds the
+// antenna upright, so the element is above the battery and the camera instead of beside them. The same outline serves both systems.
+stalk_top = 62; stalk_x0 = 34.0; stalk_x1 = 40.0;      // arm axis at z 0 and at the top
+module stalk_sec(x, z, a, b) { translate([x, 421, z]) scale([a/b, 1, 1]) cylinder(h = 0.01, d = b, $fn = 48); }
+module antenna_stalk(s = 1, d = ant_coax_d, tube = 3.6) {
+    xz = function(z) stalk_x0 + (stalk_x1 - stalk_x0)*z/stalk_top;
+    mirror([s < 0 ? 1 : 0, 0, 0]) difference() {
+        union() {
+            intersection() { union() {
+                translate([18.7, 416.15, 0.15]) cube([8.45, 9.7, 6.7]);
+                translate([27.15, 415.15, -0.85]) cube([20, 11.7, 8.7]);
+                for (ry = [417.5, 424.5], rz = [-0.15, 6.85]) translate([19.2, ry - 0.3, rz]) cube([7.6, 0.6, 0.3]); }
+                outer(); }
+            difference() {
+                union() {
+                hull() { translate([28.4, 415.15, -0.85]) cube([0.8, 11.7, 8.7]); stalk_sec(xz(-0.85), -0.85, 6.4, 13); stalk_sec(xz(7.85), 7.85, 6.4 - 0.13, 13 - 0.5); }   // faired foot
+                hull() { stalk_sec(xz(-0.85), -0.85, 6.4, 13); stalk_sec(xz(stalk_top), stalk_top, 5.4, 9); }
+                }
+                for (dx = [0, 0.2]) translate([dx, 0, 0]) full_airframe_v5_15();   // 0.2 mm off the skin
+            }
+        }
+        translate([17, 421 - (d - 0.1)/2, 3.5]) cube([stalk_x0 - 17, d - 0.1, 12]);                            // plug slot (from the top)
+        translate([17, 421, 3.5]) rotate([0, 90, 0]) cylinder(h = stalk_x0 - 17, d = d + 0.1, $fn = 16);         // bore
+        translate([stalk_x0 - 5, 421 - (d + 0.1)/2, 2.8]) cube([20, d + 0.1, 10.5]);                           // bend window: the coax turns up with R >= 5 mm
+        for (k = [0:15]) { z0 = 8 + k*(stalk_top - 8)/16; z1 = 8 + (k + 1)*(stalk_top - 8)/16 + 0.01; w = z1 > stalk_top - 14 ? tube : d + 0.1; g = z1 > stalk_top - 14 ? tube - 0.4 : d - 0.1;
+            hull() { translate([xz(z0), 421, z0]) cylinder(h = 0.01, d = w, $fn = 20); translate([xz(z1), 421, z1]) cylinder(h = 0.01, d = w, $fn = 20); }
+            hull() { translate([xz(z0), 421 - g/2, z0]) cube([8, g, 0.01]); translate([xz(z1), 421 - g/2, z1]) cube([8, g, 0.01]); } }   // groove open to the outside
+        for (z = [18, 36, 55]) translate([xz(z), 421, z]) difference() { cylinder(h = 2.8, d = 30, center = true); scale([(6.4 - 1.4 - 0.9*z/62)/(13 - 1.4 - 3.6*z/62), 1, 1]) cylinder(h = 4, d = 13 - 1.4 - 3.6*z/62, center = true, $fn = 48); }   // three 0.7 mm grooves for 2.5 mm cable ties
+        translate([25, 419.5, -1.5]) cube([4, 3, 1.65]);
+    }
+}
+module antenna_blank(s = 1) {   // v5.23 KD: closes the port that is not used (HDZero has one antenna)
+    mirror([s < 0 ? 1 : 0, 0, 0]) difference() {
+        intersection() { union() {
+            translate([18.7, 416.15, 0.15]) cube([8.45, 9.7, 6.7]); translate([27.15, 415.15, -0.85]) cube([20, 11.7, 8.7]);
+            for (ry = [417.5, 424.5], rz = [-0.15, 6.85]) translate([19.2, ry - 0.3, rz]) cube([7.6, 0.6, 0.3]); } outer(); }
+        translate([25, 419.5, -1.5]) cube([30, 3, 1.65]); }
+}
+module belly_scoop() {   // v5.23 KG: PETG, glued under the nose. Front lip rams air into the 22 x 5 mm inlet, the rear hood covers the 24 x 7 mm slot and opens backwards (suction)
+    w = 22/2; t = 1.4; cy = vtx_y + vtx_l/2 + 3; cz = vtx_z0 - 12.5;
+    difference() {
+        union() {
+            translate([0, cy, cz]) rotate([30, 0, 0]) {
+                translate([-w - t, -2.5 - t, -17.5]) cube([2*w + 2*t, t, 14]);                                         // lip = the rear wall of the inlet, 6 mm longer
+                for (sx = [-1, 1]) hull() { translate([sx > 0 ? w : -w - t, -2.5 - t, -17.5]) cube([t, 1, 14]); translate([sx > 0 ? w : -w - t, 5, -11]) cube([t, 1, 9]); }   // side walls
+            }
+            difference() {                                                                                          // hood over the rear slot, open at the back
+                hull() { translate([-12 - t, 424.5, -34.5]) cube([24 + 2*t, 1.2, 14]); translate([-12 - t, 411.5, -41.5]) cube([24 + 2*t, 1, 20]); }
+                hull() { translate([-12, 422.5, -33.4]) cube([24, 1, 14]); translate([-12, 411, -40.1]) cube([24, 0.8, 20]); }
+            }
+            intersection() { difference() { translate([0, 0, -1.9]) main_body(); }  translate([-17, 411.5, -45]) cube([34, 50, 45]); }   // 1.9 mm glue flange (1.2 .. 1.6 mm across the slope)
+        }
+        main_body();
+        translate([0, cy, cz]) rotate([30, 0, 0]) cube([2*w, 5, 60], center = true);
+        translate([-12, 411, -33.6]) cube([24, 11, 20]);         // slot stays open
+        hull() { translate([-12, 422.5, -33.4]) cube([24, 1, 14]); translate([-12, 411, -40.1]) cube([24, 0.8, 20]); }
     }
 }
 module airspeed_mount() {
@@ -1119,7 +1225,7 @@ else if (part == "fin_L")    intersection() { full_airframe_v5_15(); fin_skin_re
 else if (part == "M2_L")     intersection() { body_core(); translate([-500, -700, -300]) cube([210, 520, 600]); }
 else if (part == "nose_ballast_R") nose_ballast(1);    // v5.20 GG reference (not printed)
 else if (part == "nose_ballast_L") nose_ballast(-1);   // v5.20 GG reference (not printed)
-else if (part == "vtx_heat_shield_tray") vtx_heat_shield_tray();
+else if (part == "vtx_tray_DJI") vtx_tray_dji();
 else if (part == "airspeed_mount")       airspeed_mount();
 else if (part == "airspeed_tray")        airspeed_tray();
 else if (part == "battery_spacer_front") battery_spacer_front();
@@ -1128,7 +1234,14 @@ else if (part == "antenna_clip_R")       antenna_clip(1);
 else if (part == "antenna_clip_L")       antenna_clip(-1);
 else if (part == "motor_mount")          motor_mount();          // v5.22 JD (replaces motor_firewall)
 else if (part == "gear_clamp_R")         gear_clamp(1);
-else if (part == "camera_seat")          camera_seat();
+else if (part == "camera_seat" || part == "camera_seat_DJI") camera_seat(cam_dji);
+else if (part == "camera_seat_HDZero")   camera_seat(cam_hdz);
+else if (part == "vtx_tray_HDZero")      vtx_tray_hdz();
+else if (part == "belly_scoop")          belly_scoop();
+else if (part == "antenna_stalk_R")      antenna_stalk(1);
+else if (part == "antenna_stalk_L")      antenna_stalk(-1);
+else if (part == "antenna_stalk_HDZero") antenna_stalk(1, hdz_coax_d);
+else if (part == "antenna_blank_L")      antenna_blank(-1);
 else if (part == "gear_preview")         gear_preview();
 else if (part == "gear_clamp_L")         gear_clamp(-1);
 else for (c = CELLS) if (c[0] == part) intersection() { body_core(); cell(c); }
