@@ -88,7 +88,23 @@ FlyPlan 版本演進摘要（每版詳細變更見對應 commit message；以 ta
 | 82 | （無新 tag） | 2026-12-23 | simulator: Add X40Sim522 scene data, restore script and file guide, refresh process data |
 | 83 | （無新 tag） | 2026-12-23 | docs: Update README and CHANGELOG for v5.22, X40Sim522 simulator and product standards v1.5 |
 | 84 | （無新 tag） | 2026-12-23 | simulator: Update X40Sim522 validation report (warnings, engine-out and crash tests) and process data |
+| 85 | （無新 tag） | 2026-12-23 | docs: Add v5.22 flight controller and DJI O4 video compatibility check (4 settings and wiring items to change) |
+| 86 | （無新 tag） | 2026-12-23 | docs: Replace the v5.22 video compatibility check with the video system selection (HDZero recommended) |
+| 87 | v5.23 | 2026-12-23 | v5.23: Rework the nose for one airframe with two video systems (DJI O4 Pro), add antenna stalks and VTX cooling, fix OSD and ESC telemetry wiring |
+| 88 | v5.23-HDZero | 2026-12-23 | v5.23-HDZero: Add the HDZero variant of the v5.23 airframe (Freestyle V2 + Micro V3) |
+| 89 | （無新 tag） | 2026-12-23 | docs: Buy HDZero first in the Taiwan procurement sheet and update X40 product standards to v1.6 (VTX-01) |
+| 90 | （無新 tag） | 2026-12-23 | docs: Add v5.23 six-field independent review report (15 potential issues) |
+| 91 | （無新 tag） | 2026-12-23 | docs: Add v5.20 simulator (SIM v1.6.4) FBWA roll wobble root-cause and handoff report |
+| 92 | v5.24 | 2026-12-24 | v5.24: Redesign the landing gear, vent the belly for barometer and ESC cooling, retune AUTOLAND flare and take-off throttle |
+| 93 | v5.24-HDZero | 2026-12-24 | v5.24-HDZero: Sync the HDZero variant with the v5.24 airframe |
+| 94 | （無新 tag） | 2026-12-24 | docs: Add v5.24 flight stability and speed envelope assessment report |
+| 95 | （無新 tag） | 2026-12-24 | docs: Add v5.24 and v5.24-HDZero re-check reports (14 issues, 3 to fix before assembly) |
+| 96 | v5.25 | 2026-12-24 | v5.25: Fix the 14 re-check findings (magnets off the compass, motor wires, nose rib, 4.5 mm gear wire, TKOFF_TIMEOUT) |
+| 97 | v5.25-HDZero | 2026-12-24 | v5.25-HDZero: Sync the HDZero variant with the v5.25 airframe, open up the VTX tray |
+| 98 | （無新 tag） | 2026-12-24 | docs: Update README and CHANGELOG for v5.23–v5.25 and the HDZero variants |
 
 備註：v5.15 先前依 MW 指示暫不納入；2026-12-21 依 MW「同步所有新增的東西」指示補入（第 32 列）。
 
 備註：v5.22 初版（第 72 列）、AUTOLAND 參數（第 74 列）與實機修正（第 78 列）依修改順序分開提交；tag `v5.22` 標在第 78 列，與 Drive「X40 v5.22」資料夾的現行設計檔一致。
+
+備註：v5.23 起分成 DJI 與 HDZero 兩條版本線，同版本號為同一架機體；tag `v5.23`、`v5.24`、`v5.25` 標在 DJI 版的 commit，`v5.23-HDZero`、`v5.24-HDZero`、`v5.25-HDZero` 標在各自的 commit（該版 HDZero 檔案從這個 commit 起才齊全）。

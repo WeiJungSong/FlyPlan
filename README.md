@@ -3,10 +3,20 @@
 X-40 Nightmare 1,000 mm 級遙控固定翼的設計、模擬、列印、採購與法規資料，依版本演進整理成 Git 歷史。
 資料來源：Google Drive《飛行計劃》。本倉庫為私人倉庫。
 
-## 最新版本一覽：X-40 v5.22（下方外觀與電路圖目前為 v5.18 rev3）
+## 最新版本一覽：X-40 v5.25 與 v5.25-HDZero（下方外觀與電路圖目前為 v5.18 rev3）
 
-v5.22 的改動、飛行限制與首飛前 9 項地面測試見 `docs/versions/v5.22/X40 v5.22 改版說明.md`；全部為設計、計算與模擬，實飛未核實。
-下方兩張圖沒有畫出 v5.22 的改動：升降副翼改為每側兩片、共四顆舵機（內片 S1／S2、外片 S7／S8），馬達座、主輪腳與外翼也已更改。
+兩條版本線並存，同版本號是同一架機體，只有圖傳相關的零件、參數與採購項目不同：
+
+| 版本 | 圖傳 | 設計檔 | 改版說明與首飛前地面測試 |
+|---|---|---|---|
+| v5.25 | DJI O4 Pro | `design/`、`models/print_parts.zip` | `docs/versions/v5.25/X40 v5.25 改版說明與驗證報告.md` |
+| v5.25-HDZero | HDZero Freestyle V2 | `design/hdzero/`、`models/hdzero/print_parts.zip` | `docs/versions/v5.25-HDZero/X40 v5.25-HDZero 改版說明與驗證報告.md` |
+
+- 設計重量 1,982 g（DJI）與 1,984 g（HDZero），組裝後要秤重確認未滿 2,000 g。
+- 全部為設計、計算與模擬，實飛未核實；改版說明第四節的地面測試全部通過才首飛，首飛限風速 3 m/s 以下並手動降落。
+- v5.23 與 v5.23-HDZero 不要拿來飛（自動降落與起落架問題，見 v5.24 改版說明）；v5.24 組裝前必改的 3 項已在 v5.25 處理，其中自動降落遇逆風仍可能受損。
+
+下方兩張圖沒有畫出 v5.22 以後的改動：升降副翼改為每側兩片、共四顆舵機（內片 S1／S2、外片 S7／S8），馬達座與外翼（v5.22）、機鼻與天線座（v5.23）、起落架與機腹通氣孔（v5.24、v5.25）也已更改。
 
 ### 最新 3D 外觀圖（v5.18 rev3）
 
@@ -45,8 +55,10 @@ v5.22 的改動、飛行限制與首飛前 9 項地面測試見 `docs/versions/v
 | `v5.18-rev3.1`、`v5.18-rev3.2` | v5.18 rev3 後續修訂（油門／偏航參數與 CG 前移至 y = 0 mm） |
 | `v5.19` ～ `v5.21` | X-40 v5.19 升版、v5.20 飛控與滿舵修正、v5.21 實秤配重與首飛空速計基準（2026-12-23 補入，v5.22 之前） |
 | `v5.22` | X-40 v5.22：四片升降副翼、預設 FBWA、失聯與低電壓自動降落；tag 標在 2026-12-23 實機修正版（圍欄只警告、連桿 v2） |
+| `v5.23`、`v5.24`、`v5.25` | X-40 DJI O4 Pro 版：機鼻與圖傳整合、起落架與自動降落重做、複查 14 項修正 |
+| `v5.23-HDZero`、`v5.24-HDZero`、`v5.25-HDZero` | 同版本號機體的 HDZero 圖傳版（設計檔在 `design/hdzero/`） |
 
-目前倉庫已同步至 **v5.22**（2026-12-23 11:09 台北時間的 Drive 內容）。v5.22 依修改順序分成多個 commit：2026-12-22 初版、AUTOLAND 參數、連桿 v2、實機修正；較早的狀態用 `git log -- design/` 查看，實機只用 tag `v5.22` 之後的檔案。
+目前倉庫已同步至 **v5.25 與 v5.25-HDZero**（2026-12-24 10:03 台北時間的 Drive 內容）。v5.22 依修改順序分成多個 commit：2026-12-22 初版、AUTOLAND 參數、連桿 v2、實機修正；較早的狀態用 `git log -- design/` 查看，實機只用 tag `v5.22` 之後的檔案。
 
 2026-12-23 先前補入 v5.18 rev3.1、v5.18 rev3.2、v5.19、v5.20、v5.21 設計與驗證檔、v5.18 crash beta 模擬器、v5.20 實景／iOS 原生模擬器及相關文件。
 
@@ -59,6 +71,8 @@ FlyPlan/
 ├── design/            X-40 設計原始檔（固定檔名，逐版覆蓋）
 │   ├── x40_rc_airframe.scad
 │   ├── arduplane_baseline.param      （v5.0 起）
+│   ├── arduplane_lidar_on.param      （v5.24 起，選配測距儀才載入）
+│   ├── hdzero/                       HDZero 圖傳版的 SCAD 與參數（v5.23-HDZero 起，逐版覆蓋）
 │   └── scripts/bowden_route.py       （v4.7 提供）
 ├── sim/               模擬與稽核數據
 │   ├── simulation_results.json
@@ -68,7 +82,8 @@ FlyPlan/
 │   ├── x40_rc_airframe_1000mm_outer_mold.stl
 │   ├── x40_rc_airframe_1000mm_print.stl
 │   ├── x40_rc_airframe_landing_gear_preview.stl
-│   └── print_parts.zip（v5.5 為 verified_stls.zip、v5.7 為 changed_parts_stls.zip）
+│   ├── print_parts.zip（v5.5 為 verified_stls.zip、v5.7 為 changed_parts_stls.zip）
+│   └── hdzero/print_parts.zip        HDZero 圖傳版的列印件（v5.23-HDZero 起）
 ├── docs/
 │   ├── versions/      每版改進說明、報告、圖表
 │   ├── images/        README 用圖：v5.18 rev3 3D 外觀圖、電路與航電架構圖
@@ -76,8 +91,8 @@ FlyPlan/
 │   ├── requirements/  飛控系統需求清單、v5.20 自主導航擴充方案草稿
 │   ├── manufacturing/ 機體 3D 列印規格與台灣列印服務比較
 │   │                  ＋機殼自印 3D 印表機台灣比較（深度擴充版）與 backup/ 深度擴充前備份
-│   ├── standards/     X40 產品標準（現行 v1.5）與 backup/ v1.0、v1.1 備份
-│   └── procurement/   v5.0 採購 BOM、v5.14、v5.20 與 v5.22 台灣採購表（每分頁一個 CSV）
+│   ├── standards/     X40 產品標準（現行 v1.6）與 backup/ v1.0、v1.1 備份
+│   └── procurement/   v5.0 採購 BOM、v5.14、v5.20、v5.22、v5.25 與 v5.25-HDZero 台灣採購表（每分頁一個 CSV）
 ├── archive/
 │   └── grok_v1/       2026-09 開源 VR FPV 專案，原結構保存
 └── simulator/         3D 模擬器，依機體版本分子資料夾（對應 Drive「3D模擬器/vX.XX」）
@@ -88,7 +103,8 @@ FlyPlan/
     ├── v5.18/         sim-v1.4.0（rev2）、實景版 sim-v1.4.1／v1.4.2（rev2）、sim-v1.4.1（rev3）、
     │                  整合版 sim-v1.4.3（rev3＋實景）、crash beta sim-v1.5.0 與撞擊物理報告 PDF
     │   └── iOS版_…/   v5.18rev3 sim-v1.4.1、v5.18rev2 sim-v1.4.2 實景、v5.18rev3 sim-v1.4.3 實景 三套 iOS App
-    ├── v5.20/         實景版 sim-v1.6.0 ～ sim-v1.6.4（離線 HTML＋各版 iOS Xcode 專案）、實景 3D 材質與建模資料包
+    ├── v5.20/         實景版 sim-v1.6.0 ～ sim-v1.6.4（離線 HTML＋各版 iOS Xcode 專案）、實景 3D 材質與建模資料包、
+    │                  FBWA 滾轉晃動根因分析報告 PDF
     │   └── iOS原生版_…/  sim-v2.0.0、sim-v2.0.1 原生 iOS（C 物理核心＋SceneKit）Xcode 專案
     └── v5.22/
         └── iOS原生版_X40Sim522/  內嵌 ArduPlane 4.7.3 的原生 iOS 模擬器：App 與韌體原始碼 zip、原始碼_Source/、
@@ -111,3 +127,7 @@ FlyPlan/
 - v5.22 資料夾的 tools.zip、radio.zip 以解壓後的檔案存放（`docs/versions/v5.22/` 與其 `radio/`），過程資料 zip 依 Drive 原檔放在 `docs/versions/v5.22/過程資料/`；Drive「舊版勿用」的檔案即歷史 commit 中的較早狀態，不另存一份。
 - v5.22 模擬器 X40Sim522 的完整專案由 app zip、firmware zip 與 `場景資料/` 的 23 個分割檔組成，用同資料夾的 `X40Sim522_restore.sh` 組回，步驟見 `X40Sim522 檔案說明.md`。`原始碼_Source/` 只供看差異與歷史，不含 `model.bin`、`break.bin` 與場景資料，不能單獨編譯。約 1.2 GB 的原始地圖圖磚與樹木原始模型沒有收錄。
 - Drive「v5.22 改版目標／過程資料」的 v5.21 原始軌跡、飛控日誌與 CFD 網格／流場分割檔（約 133 MB）未收錄，保留在 Drive；結果彙整與圖檔已收錄在 `docs/versions/v5.22/改版目標/`。
+- v5.23 起有 DJI 與 HDZero 兩條版本線：`design/`、`models/` 是 DJI 版，`design/hdzero/`、`models/hdzero/` 是 HDZero 版，各自逐版覆蓋。兩版資料夾裡相同的腳本、radio 內容、彎折圖與過程資料依 Drive 原樣各存一份，方便單獨取用。
+- v5.23 起的 tools.zip、radio.zip 同樣以解壓後的檔案存放在 `docs/versions/<版本>/`；過程資料與飛行軌跡 zip 依 Drive 原檔放在 `docs/versions/<版本>/過程資料/`。
+- 模擬器最新是 v5.22 版（X40Sim522）；Drive 沒有 v5.23 至 v5.25 對應的模擬器。
+- `docs/procurement/X40_v5.22_台灣採購表/` 的內容在 2026-12-23 更新為先買 HDZero（v5.23-HDZero 的規格），Drive 檔名沒有更改；v5.25 的採購看 v5.25 與 v5.25-HDZero 兩份。
