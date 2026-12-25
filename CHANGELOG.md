@@ -112,6 +112,7 @@ FlyPlan 版本演進摘要（每版詳細變更見對應 commit message；以 ta
 | 106 | （無新 tag） | 2026-12-25 | simulator: Add v5.27 native iOS flight simulator 3.0 (X40Sim527) with both v5.27 airframes, hangar and crash replay |
 | 107 | （無新 tag） | 2026-12-25 | docs: Add v5.27 full design process data (models, structure and aero calculations, SITL outputs, CFD mesh and fields) |
 | 108 | （無新 tag） | 2026-12-25 | docs: Update README and CHANGELOG for the X40Sim527 simulator and the v5.27 process data |
+| 109 | （無新 tag） | 2026-12-25 | docs: Add v5.21 avionics, controls and programmability guide (Markdown and PDF) |
 
 備註：v5.15 先前依 MW 指示暫不納入；2026-12-21 依 MW「同步所有新增的東西」指示補入（第 32 列）。
 
