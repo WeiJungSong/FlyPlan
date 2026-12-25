@@ -113,9 +113,12 @@ FlyPlan 版本演進摘要（每版詳細變更見對應 commit message；以 ta
 | 107 | （無新 tag） | 2026-12-25 | docs: Add v5.27 full design process data (models, structure and aero calculations, SITL outputs, CFD mesh and fields) |
 | 108 | （無新 tag） | 2026-12-25 | docs: Update README and CHANGELOG for the X40Sim527 simulator and the v5.27 process data |
 | 109 | （無新 tag） | 2026-12-25 | docs: Add v5.21 avionics, controls and programmability guide (Markdown and PDF) |
+| 110 | v5.28 | 2026-12-25 | v5.28: Fix 18 build, service and strength faults found in the mechanism review (hinges, servo mounts, rudder drive, fin keys) |
+| 111 | v5.28-HDZero | 2026-12-25 | v5.28-HDZero: Sync the HDZero variant with the v5.28 airframe |
+| 112 | （無新 tag） | 2026-12-25 | docs: Update README and CHANGELOG for v5.28 and v5.28-HDZero |
 
 備註：v5.15 先前依 MW 指示暫不納入；2026-12-21 依 MW「同步所有新增的東西」指示補入（第 32 列）。
 
 備註：v5.22 初版（第 72 列）、AUTOLAND 參數（第 74 列）與實機修正（第 78 列）依修改順序分開提交；tag `v5.22` 標在第 78 列，與 Drive「X40 v5.22」資料夾的現行設計檔一致。
 
-備註：v5.23 起分成 DJI 與 HDZero 兩條版本線，同版本號為同一架機體；tag `v5.23` ～ `v5.27` 標在 DJI 版的 commit，`v5.23-HDZero` ～ `v5.27-HDZero` 標在各自的 commit（該版 HDZero 檔案從這個 commit 起才齊全）。
+備註：v5.23 起分成 DJI 與 HDZero 兩條版本線，同版本號為同一架機體；tag `v5.23` ～ `v5.28` 標在 DJI 版的 commit，`v5.23-HDZero` ～ `v5.28-HDZero` 標在各自的 commit（該版 HDZero 檔案從這個 commit 起才齊全）。
