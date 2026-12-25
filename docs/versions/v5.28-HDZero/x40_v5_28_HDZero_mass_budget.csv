@@ -1,0 +1,206 @@
+﻿type,name,target_g,weighed_g,x_mm,y_mm,z_mm
+print,C1,23.54,,0.0,360.1,0.3
+print,C2,59.17,,-0.1,181.1,9.6
+print,C3,55.48,,-0.0,-27.5,6.0
+print,C4,36.99,,0.0,-230.2,0.1
+print,C5,5.65,,0.0,-380.9,-1.0
+print,I1_R,1.97,,89.4,239.6,2.7
+print,I1_L,1.97,,-89.4,239.6,2.7
+print,I2_R,31.77,,140.7,78.2,6.4
+print,I2_L,31.77,,-140.7,78.2,6.4
+print,I3_R,58.48,,172.2,-105.0,9.7
+print,I3_L,58.49,,-172.2,-105.0,9.7
+print,I4_R,45.95,,157.3,-290.4,12.1
+print,I4_L,45.95,,-157.3,-290.4,12.1
+print,M1_R,26.67,,376.7,-113.4,7.0
+print,M1_L,26.67,,-376.7,-113.4,7.0
+print,M2_R,26.57,,393.0,-235.2,9.9
+print,M2_L,26.32,,-391.1,-235.5,10.1
+print,T1_R,19.31,,579.8,-184.1,5.1
+print,T1_L,19.31,,-579.8,-184.1,5.1
+print,T2_R,8.08,,592.8,-270.1,8.9
+print,T2_L,8.08,,-592.8,-270.1,8.9
+print,fin_R,13.48,,315.0,-341.1,97.0
+print,fin_L,13.3,,-315.0,-340.9,96.7
+print,rudder_R,7.02,,315.0,-409.5,98.3
+print,rudder_L,7.02,,-315.0,-409.5,98.3
+print,elevon_in_R,6.43,,417.3,-318.9,11.0
+print,elevon_in_L,6.43,,-417.3,-318.9,11.0
+print,elevon_out_R,7.05,,578.8,-318.9,10.7
+print,elevon_out_L,7.05,,-578.8,-318.9,10.7
+print,cover_avionics,3.05,,0.0,286.0,59.2
+print,cover_steer,2.16,,5.0,179.0,61.7
+print,cover_fc,3.56,,-0.0,56.1,53.6
+print,cover_pi,2.18,,0.0,-75.8,39.5
+print,cover_esc_R,2.08,,119.8,100.5,37.6
+print,cover_esc_L,2.08,,-119.8,100.5,37.6
+print,cover_nose,8.14,,0.0,399.9,48.8
+print,cover_servo,0.78,,0.0,-120.0,33.4
+print,cover_gps,0.75,,0.0,-245.0,17.2
+print,cover_rx,1.49,,356.0,-239.0,21.9
+print,cover_elevon_servo_R,1.28,,409.1,-226.8,-2.8
+print,cover_elevon_servo_L,1.28,,-409.1,-226.8,-2.8
+print,cover_elevon_servo2_R,1.28,,524.1,-226.9,-3.0
+print,cover_elevon_servo2_L,1.28,,-524.1,-226.9,-3.0
+print,cover_rservo_R,0.98,,312.3,-268.0,-1.2
+print,cover_rservo_L,0.98,,-312.3,-268.0,-1.2
+component,FC SpeedyBee F405 Wing (52x32x19),35.0,,0.0,56.0,13.0
+component,v5.13 ELRS RP3-H + 2 antennas (rx pocket; right wing),5.0,,345.5,-239.0,8.2
+component,pitot tube + tubing,6.0,,0.0,440.0,10.0
+component,ESC 35A no-BEC mini L,11.0,,-120.0,100.0,22.0
+component,ESC 35A no-BEC mini R,11.0,,120.0,100.0,22.0
+component,magnet pair 5x1.5 @(26.5;360),0.44,,26.5,360.0,30.0
+component,magnet pair 5x1.5 @(-26.5;360),0.44,,-26.5,360.0,30.0
+component,magnet pair 5x1.5 @(26.5;405),0.44,,26.5,405.0,30.0
+component,magnet pair 5x1.5 @(-26.5;405),0.44,,-26.5,405.0,30.0
+component,magnet pair 5x1.5 @(24.5;312),0.44,,24.5,312.0,30.0
+component,magnet pair 5x1.5 @(-24.5;312),0.44,,-24.5,312.0,30.0
+component,magnet pair 5x1.5 @(101.5;82),0.44,,101.5,82.0,30.0
+component,magnet pair 5x1.5 @(138.5;82),0.44,,138.5,82.0,30.0
+component,magnet pair 5x1.5 @(101.5;118),0.44,,101.5,118.0,30.0
+component,magnet pair 5x1.5 @(138.5;118),0.44,,138.5,118.0,30.0
+component,magnet pair 5x1.5 @(-101.5;82),0.44,,-101.5,82.0,30.0
+component,magnet pair 5x1.5 @(-138.5;82),0.44,,-138.5,82.0,30.0
+component,magnet pair 5x1.5 @(-101.5;118),0.44,,-101.5,118.0,30.0
+component,magnet pair 5x1.5 @(-138.5;118),0.44,,-138.5,118.0,30.0
+component,magnet pair 5x1.5 @(0;-135.5),0.44,,0.0,-135.5,30.0
+component,magnet pair 5x1.5 @(0;-104.5),0.44,,0.0,-104.5,30.0
+component,magnet pair 5x1.5 @(28.5;36),0.44,,28.5,36.0,30.0
+component,magnet pair 5x1.5 @(-28.5;36),0.44,,-28.5,36.0,30.0
+component,magnet pair 5x1.5 @(28.5;66),0.44,,28.5,66.0,30.0
+component,magnet pair 5x1.5 @(-28.5;66),0.44,,-28.5,66.0,30.0
+component,v5.13 CRSF 4-wire cable 551 mm (assumed 2.5 g),2.5,,120.4,-122.4,6.1
+component,rx hatch magnet pairs x4 (right; not in v5.13 list),1.76,,356.0,-239.0,12.0
+component,elevon servo ES08MA II inner L,12.0,,-410.0,-228.0,3.7
+component,elevon linkage inner L: 1.5 mm music wire + horn + collar,2.9,,-423.0,-265.0,-5.0
+component,magnet pair 5x1.5 @(-390.5;-228),0.44,,-390.5,-228.0,-2.0
+component,magnet pair 5x1.5 @(-429.5;-228),0.44,,-429.5,-228.0,-2.0
+component,magnet pair 5x1.5 @(-505.5;-228),0.44,,-505.5,-228.0,-2.0
+component,magnet pair 5x1.5 @(-544.5;-228),0.44,,-544.5,-228.0,-2.0
+component,elevon servo ES08MA II inner R,12.0,,410.0,-228.0,3.7
+component,elevon linkage inner R: 1.5 mm music wire + horn + collar,2.9,,423.0,-265.0,-5.0
+component,magnet pair 5x1.5 @(390.5;-228),0.44,,390.5,-228.0,-2.0
+component,magnet pair 5x1.5 @(429.5;-228),0.44,,429.5,-228.0,-2.0
+component,magnet pair 5x1.5 @(505.5;-228),0.44,,505.5,-228.0,-2.0
+component,magnet pair 5x1.5 @(544.5;-228),0.44,,544.5,-228.0,-2.0
+component,rod guide + 2 wheel collars @-421,2.7,,-421.0,-271.0,-4.0
+component,rod guide + 2 wheel collars @421,2.7,,421.0,-271.0,-4.0
+component,servo rail capacitor 1000 uF 16 V,2.0,,18.0,40.0,14.0
+component,HDZero Micro V3 camera 19x19x24,7.5,,0.0,459.0,44.4
+component,HDZero MIPI cable 120 mm + clamp (assumed 2.6 g),2.6,,0.0,449.0,22.0
+component,RHCP antenna U.FL (assumed 3.0 g),3.0,,38.5,421.0,62.0
+component,cable ties + tape for camera and antenna,1.0,,0.0,430.0,30.0
+component,epoxy for gear_rib; nose_rib; battery_floor; hatch tongues,4.0,,0.0,60.0,-20.0
+component,capacitor 1000 uF 35 V at the power input,4.8,,0.0,85.0,12.0
+component,magnet pair 5x1.5 @(24.5;262),0.44,,24.5,262.0,58.0
+component,magnet pair 5x1.5 @(-24.5;262),0.44,,-24.5,262.0,58.0
+component,magnet pair 5x1.5 @(23.5;200),0.44,,23.5,200.0,60.0
+component,magnet pair 5x1.5 @(-13.5;200),0.44,,-13.5,200.0,60.0
+component,magnet pair 5x1.5 @(23.5;162),0.44,,23.5,162.0,58.0
+component,magnet pair 5x1.5 @(-13.5;162),0.44,,-13.5,162.0,58.0
+component,magnet pair 5x1.5 @(26.5;335),0.44,,26.5,335.0,55.0
+component,magnet pair 5x1.5 @(-26.5;335),0.44,,-26.5,335.0,55.0
+component,GPS Foxeer M10Q-250 (25x25x8),12.0,,0.0,-245.0,9.0
+component,GPS cable 6 x 28 AWG 40 cm,4.0,,0.0,-95.0,5.0
+component,battery_floor PETG,5.12,,0.0,334.0,-14.7
+component,belly_scoop PETG,5.38,,0.0,436.4,-29.5
+component,camera_seat_HDZero PETG,3.75,,0.0,459.2,30.6
+component,vtx_tray_HDZero PETG,2.59,,0.0,429.5,-5.5
+component,antenna_stalk_HDZero PETG,4.54,,33.6,421.0,19.9
+component,antenna_blank_L PETG,1.07,,-25.0,420.6,3.5
+component,HDZero Race V3 transmitter 28x32x5 (5.5 g) + silicone tape,6.2,,0.0,431.0,-1.0
+component,heat sink 14 x 14 x 6 mm + tape on the transmitter,2.0,,0.0,431.0,4.0
+component,capacitor 470 uF 25 V at the 9 V output,1.0,,-20.0,60.0,12.0
+component,motor EMAX ECO II 2306 1700KV (30.4 g) + 15 cm leads 20 AWG L,32.5,,-120.0,-430.0,51.0
+component,APC 7x5E + M5 nut + 5 mm ring L,9.8,,-120.0,-445.0,52.0
+component,motor_mount PA6-CF L,6.94,,-120.0,-398.0,48.5
+component,motor_plate PA6-CF L,2.74,,-120.0,-419.0,50.0
+component,"4 x M3x6 + 4 x M3x12 steel screws, 4 inserts L",6.8,,-120.0,-415.0,49.7
+component,motor phase wires 3 x 438 mm 16 AWG L,24.29,,-120.0,-120.0,32.0
+component,capacitor 470 uF 35 V at ESC L,2.6,,-120.0,80.0,20.0
+component,ESC heat sink 14 x 14 x 6 mm L,2.2,,-120.0,100.0,22.0
+component,motor EMAX ECO II 2306 1700KV (30.4 g) + 15 cm leads 20 AWG R,32.5,,120.0,-430.0,51.0
+component,APC 7x5EP + M5 nut + 5 mm ring R,9.8,,120.0,-445.0,52.0
+component,motor_mount PA6-CF R,6.94,,120.0,-398.0,48.5
+component,motor_plate PA6-CF R,2.74,,120.0,-419.0,50.0
+component,"4 x M3x6 + 4 x M3x12 steel screws, 4 inserts R",6.8,,120.0,-415.0,49.7
+component,motor phase wires 3 x 438 mm 16 AWG R,24.29,,120.0,-120.0,32.0
+component,capacitor 470 uF 35 V at ESC R,2.6,,120.0,80.0,20.0
+component,ESC heat sink 14 x 14 x 6 mm R,2.2,,120.0,100.0,22.0
+component,main spar CF 6x4 mm x 460,11.34,,0.0,45.0,-2.0
+component,ESC power leads 16 AWG 4 x 15 cm,11.08,,0.0,75.0,10.0
+component,"signal wires (airspeed, ESC, video)",8.0,,-10.0,220.0,8.0
+component,magnet pair 5x1.5 @(-39.3;-87) Pi hatch,0.44,,-39.3,-87.1,37.0
+component,magnet pair 5x1.5 @(-39.3;-67) Pi hatch,0.44,,-39.3,-67.1,37.0
+component,elevon servo ES08MA II outer L,12.0,,-525.0,-228.0,3.7
+component,elevon linkage outer L: 1.5 mm music wire + horn + collar,2.9,,-538.0,-265.0,-5.0
+component,rod guide + 2 wheel collars @-536,2.7,,-536.0,-271.0,-4.0
+component,inner servo extension lead 26 AWG 45 cm L,3.0,,-205.0,-110.0,6.0
+component,outer servo extension lead 26 AWG 55 cm L,3.6,,-262.0,-172.0,9.0
+component,gear_rib_L PETG,7.21,,-79.4,-47.9,-16.3
+component,gear_cap_L PETG,1.67,,-72.8,-48.0,-23.9
+component,2 x M3x8 + inserts for gear_cap L,2.2,,-72.5,-48.0,-30.0
+component,main wheel 55 mm foam + 2 collars L,10.2,,-160.0,-53.0,-110.5
+component,magnet pair 5x1.5 @(39.3;-87) Pi hatch,0.44,,39.3,-87.1,37.0
+component,magnet pair 5x1.5 @(39.3;-67) Pi hatch,0.44,,39.3,-67.1,37.0
+component,elevon servo ES08MA II outer R,12.0,,525.0,-228.0,3.7
+component,elevon linkage outer R: 1.5 mm music wire + horn + collar,2.9,,538.0,-265.0,-5.0
+component,rod guide + 2 wheel collars @536,2.7,,536.0,-271.0,-4.0
+component,inner servo extension lead 26 AWG 45 cm R,3.0,,205.0,-110.0,6.0
+component,outer servo extension lead 26 AWG 55 cm R,3.6,,262.0,-172.0,9.0
+component,gear_rib_R PETG,7.21,,79.4,-47.9,-16.3
+component,gear_cap_R PETG,1.67,,72.8,-48.0,-23.9
+component,2 x M3x8 + inserts for gear_cap R,2.2,,72.5,-48.0,-30.0
+component,main wheel 55 mm foam + 2 collars R,10.2,,160.0,-53.0,-110.5
+component,nose_rib PETG,15.72,,-0.1,202.0,-18.7
+component,nose_bump TPU 95A,2.13,,-0.0,169.0,-39.3
+component,nose_yoke PA6-CF 5 walls 40 %,10.83,,0.0,228.2,-55.5
+component,nose_cap PA6-CF,1.09,,0.0,226.1,-45.9
+component,2 x nose_arm PA6-CF,8.06,,0.0,213.7,-80.6
+component,nose leg: die spring SWL14-35,14.5,,0.0,245.0,-47.0
+component,nose wheel 45 mm foam,7.0,,0.0,194.0,-109.0
+component,aft spar CF 5x3 mm x 1200 (1 m tube + piece),23.68,,0.0,-195.0,1.0
+component,aft spar splice: 3 mm CF rod x 60 mm @x=+400,0.7,,400.0,-195.0,1.0
+component,Raspberry Pi Zero 2 W + microSD,11.0,,0.0,-76.5,24.0
+component,heat sink 14 x 14 x 6 mm on the Pi,2.0,,-8.0,-76.5,28.0
+component,"Pi wires: 4S to UBEC, 5 V, UART to the FC",4.0,,0.0,-26.5,6.0
+component,height sensor TFmini-S + cable,7.0,,0.0,128.0,-28.0
+component,battery leads 14 AWG 2 x 30 cm + XT60,19.9,,14.0,190.0,-5.0
+component,foam blocks in front of and behind the battery,2.5,,0.0,335.0,8.0
+component,rudder servo EMAX ES9052MD L,5.5,,-314.0,-268.0,9.0
+component,rudder rod 1.5 mm x 118 mm + collar L,2.24,,-300.5,-310.0,24.0
+component,rudder_horn L PA6-CF,0.64,,-308.7,-366.2,27.3
+component,rservo_cradle PETG + 2 tabs + 2 x M2x6 L,1.28,,-312.0,-268.0,11.0
+component,"rudder servo lead extension 26 AWG 40 cm, soldered L",2.2,,-200.0,-190.0,8.0
+component,eservo_cradle inner PETG + 2 tabs + 2 x M2x6 L,1.48,,-410.0,-227.0,12.0
+component,eservo_cradle outer PETG + 2 tabs + 2 x M2x6 L,1.48,,-525.0,-227.0,12.0
+component,6 elevon hinges PA6-CF + glue L,1.94,,-493.0,-295.0,9.0
+component,3 rudder hinges PA6-CF + glue L,0.97,,-315.0,-391.0,111.0
+component,hinge rods: glass fibre 1.0 mm 337 + 210 mm L,0.86,,-440.0,-330.0,40.0
+component,fin_key PA6-CF + glue L,3.54,,-315.0,-302.5,20.3
+component,rudder servo EMAX ES9052MD R,5.5,,314.0,-268.0,9.0
+component,rudder rod 1.5 mm x 118 mm + collar R,2.24,,300.5,-310.0,24.0
+component,rudder_horn R PA6-CF,0.64,,308.7,-366.2,27.3
+component,rservo_cradle PETG + 2 tabs + 2 x M2x6 R,1.28,,312.0,-268.0,11.0
+component,"rudder servo lead extension 26 AWG 40 cm, soldered R",2.2,,200.0,-190.0,8.0
+component,eservo_cradle inner PETG + 2 tabs + 2 x M2x6 R,1.48,,410.0,-227.0,12.0
+component,eservo_cradle outer PETG + 2 tabs + 2 x M2x6 R,1.48,,525.0,-227.0,12.0
+component,6 elevon hinges PA6-CF + glue R,1.94,,493.0,-295.0,9.0
+component,3 rudder hinges PA6-CF + glue R,0.97,,315.0,-391.0,111.0
+component,hinge rods: glass fibre 1.0 mm 337 + 210 mm R,0.86,,440.0,-330.0,40.0
+component,fin_key PA6-CF + glue R,3.54,,315.0,-302.5,20.3
+component,44 alignment pins 1.75 mm filament x 11.5 mm,1.52,,0.0,-110.0,6.0
+component,glue between the panels (hinges and horns have their own lines now),23.0,,0.0,-50.0,0.0
+component,steering servo EMAX ES08MA II,12.0,,0.0,165.0,14.0
+component,steer_servo_plate PETG + 2 x M2x8,1.54,,0.0,165.0,16.0
+component,steer_arm PA6-CF + M3x8 set screw + square nut,2.29,,0.0,201.0,18.0
+component,steering rod 1.0 mm x 85 mm with U bend,0.52,,10.0,186.0,30.0
+component,nose leg: Ti-6Al-4V shaft 4 x 88 mm + brass tube 5 x 0.45 x 41 + washers,8.2,,0.0,202.0,-18.0
+component,"nose leg: 2 x M3 x 35 + lock nuts, 2 brass sleeves 4 x 0.45 x 20, carbon rod 4 x 45, 2 x M3 x 8 + square nuts",9.6,,0.0,214.0,-78.0
+component,nose_plate PETG,0.6,,3.5,202.0,2.6
+component,airspeed_mount + airspeed_tray PETG,1.28,,0.0,432.8,34.0
+component,airspeed sensor MS4525DO + 4 x M2.5x4,3.6,,0.0,438.0,41.0
+component,"pi_tray PETG, 4 x M2.5x5",3.35,,0.0,-76.5,19.0
+component,"Hobbywing 5V 3A UBEC (Pi), rear wall of the battery bay",12.0,,-2.0,264.0,7.0
+component,"main gear wire SWP-B 4.5 mm one piece, one coil per side, 636 mm",79.4,,0.0,-51.0,-45.0
+component,battery 4S1P Molicel P50B ready-made pack 76 x 43.5 x 43.5,299.0,,0,354.2,8.0
