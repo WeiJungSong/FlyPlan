@@ -1,4 +1,23 @@
-// X-40 v5.27 parametric airframe = v5.26 with a wider wing, a sturdier landing gear and the Raspberry Pi back on board. One airframe for both video systems (v5.27 DJI, v5.27-HDZero).
+// X-40 v5.28 parametric airframe = v5.27 with the faults of the mechanism and assembly review of 2026-12-25 removed. One airframe for both video systems (v5.28 DJI, v5.28-HDZero).
+//   All-up 1.85 kg (HDZero) / 1.86 kg (DJI), v5.27: 1.81 / 1.83 kg. CG target y = -8, set with the battery (centre y 354 HDZero, 330 DJI). Wing shape, spars, motors, landing gear loads and flight controller unchanged.
+//   Print everything from the v5.28 package. Do not mix with parts of v5.27 or earlier.
+//   QA. Hinges: v5.27 had none in the model. Now 18 pairs of printed PA6-CF leaves (x 350, 409, 484, 506, 552, 655 per side; fin 22, 100, 172 mm up the hinge line) and one 1.0 mm GLASS fibre rod per hinge line.
+//       Pull the rod out at the wing tip / fin top and the surface comes off; a piece of clear tape there holds it in flight. No carbon or steel rod: it would lie parallel to antenna ANT2.
+//   QB. Elevon servos: PETG cradles with slots for the ears, closed by two servo_tab with M2 x 6 countersunk screws. v5.27: no mount, servo 1 mm too large for the bay, the arm cut into the cover.
+//       Shaft 9.0 mm above the datum (6.55), bay y -245 .. -209.9, rod 65.1 mm hole to hole (63.9), rod_guide open at the bottom: the servo comes out with its arm and rod.
+//   QC. Rudders: one EMAX ES9052MD per side under the fin (S5 right, S9 left, both function 21) with a 96.3 mm rod of 1.5 mm music wire. v5.27: one servo with two Bowden cables, 155 deg of bends, up to 9 deg of rudder play.
+//   QD. Nose steering: servo on the centre line, arm level with steer_arm (PA6-CF, on the 4 mm Ti shaft, now 88 mm). v5.27: the servo arm hit C2 and stood 13 mm higher than the shaft arm.
+//       Shaft, steer_arm, rod and servo arm go in from above as one unit, the yoke is clamped on from below. The rod is 1.0 mm music wire with a U bend, 10 mm high: spring and overload fuse for the servo.
+//       Leg bolts M3 x 35 (30: thread too short for the lock nut).
+//   QE. Fins: fin_key, a 3 x 28 mm PA6-CF blade from the lower wing skin 30 mm up into the fin. v5.27: butt joint on a 0.45 mm skin, about 110 MPa at 26 m/s, the foam breaks at 15 .. 20.
+//   QF. Nose bay: the airspeed sensor stands upright on a slide-in carrier in front of the vent, so the battery comes out past it. The 5 V UBEC stands on the rear wall of the battery bay (it was sealed below pi_tray).
+//   QG. 44 alignment pins (1.75 mm filament, 11.5 mm long) in the glue joints. Spar bores 6.4 / 5.4 mm for a 0.2 mm glue gap.
+//   QH. Lead tunnels 9 / 10 mm: a servo plug (8.0 mm) and a 6-pin JST-GH plug (9.7 mm) go through. They run in front of the servo bays, clear of the arms.
+//   QI. Main gear: straight axle 31 mm (18.6 / 22.6), room for the wheel and both collars. Same wire, same limit (168 N on one wheel).
+//   Checked with mech/check28.py: fit, joints, build order, service and lead checks, all passed for both video systems. A model has no print error: print one hinge pair and one servo cradle first and try them.
+//   Printer, filament and slicer settings: as v5.27 (Bambu Lab X2D, see below).
+// ============================================================================
+// ---- v5.27 header ---- X-40 v5.27 parametric airframe = v5.26 with a wider wing, a sturdier landing gear and the Raspberry Pi back on board. One airframe for both video systems (v5.27 DJI, v5.27-HDZero).
 //   All-up 1.82 kg (HDZero) / 1.83 kg (DJI), v5.26: 1.66 / 1.68 kg. No lead: the battery slides in its bay to set the CG (target y = -8, flown in simulation -13 .. -2).
 //   Print everything from the v5.27 package. Do not mix with parts of v5.26 or earlier (outer wing, elevons, C2, C3, nose, gear slot changed).
 //   PA. Wing: x 0 .. 345 unchanged, tip 608 -> 680 mm, tip chord 166 -> 200 mm. S 0.574 m2, span 1.360 m. Elevons split at x 494, servos at x 410 and 525. Aft spar 1200 mm.
@@ -471,8 +490,10 @@ gear_rib_b    = 1.2;     // belly plate, flush with the skin
 gear_cap_t    = 2.0;     // screwed cap, stands 2 mm proud of the belly
 gear_rib_c    = 0.15;    // glue gap
 gear_cap_screws = [[72.5, gear_slot_y - 7.9], [72.5, gear_slot_y + 7.9]];
+steer_z = 26.1;   // v5.28 QD: middle of the steering arm
 nose_pivot    = [0, 202];  // v5.5 X: shifted 3 mm aft for 8.0 mm hub/wrench drop-in access through steer hatch (y=148..210)
-steer_servo_pos = [12, 165, 14]; // v5.17 rev3: shifted +3 mm forward so 32 mm ES08MA II ears (y=149..181) clear steer hatch rear wall (y=148)
+steer_servo_pos = [0, 165, 14];   // v5.28 QD: 12 -> 0, both arms point to the right, straight rod
+// // v5.17 rev3: shifted +3 mm forward so 32 mm ES08MA II ears (y=149..181) clear steer hatch rear wall (y=148)
 nose_tube_d   = 5.2;     // v5.25 MD: brass tube 5 x 0.45 for the 4 mm Ti leg (v5.24: 4 x 0.45 for 3 mm; the 3 mm leg bends at 70 N with 0.3 drag)
 nose_boss     = 9;       // PETG block 9 x 9 mm for the brass tube
 // nose_spring_l = 44;      // v5.25 MD: installed length of the compression spring (OD 9, wire 1.4, 5 N/mm, free length about 47): leg travel 18 .. 20 mm
@@ -489,14 +510,20 @@ static_attitude = -1.5;   // v5.27 PC: 1.5 -> -1.5: the wing carries less right 
 //   // v5.21 HI: deg nose-up on the ground (v5.20: 4)
 z_main_contact = -138;   // v5.27 PB: -130 -> -138: 8 mm more propeller clearance and room for 45 mm of nose wheel travel
 //   // v5.17 rev3: +10 mm leg height -> prop strike 13.12 deg, 36.8 mm clearance at 8 deg rotation
+RS_BL = 19.9; RS_EL = 28.5; RS_W = 8.4; RS_LB = 31.2;        // EMAX ES9052MD (or any 5 g servo up to 20 x 8.4 mm)
+RS_X = 312.35; RS_Y = -268; RS_Z = 9; RS_SY = -263; RS_ARM = 10; RS_ROD = 300.5;   // ear plane, case centre, shaft height, shaft y, arm length, plane of the push rod
+RB_X0 = 297.0; RB_X1 = 327.5; RB_Y0 = -283.75; RB_Y1 = -252.25; RB_TOP = 14.9;
 eservo_x = 410; eservo2_x = 525;   // v5.22 JA: inner / outer elevon servo (horn plane = servo x + 13)
-eservo_y = -228; eservo_w = 32; eservo_l = 34; eservo_h = 17.4; eservo_z = 3.7;   // v5.22 JB: bay top z 12.4 (v5.21 8.0): 12.4 mm clear above the 2.5 mm cover for the 11.5 mm wide servo
+eservo_y = -227.45; eservo_w = 32; eservo_l = 35.1; eservo_h = 21.3; eservo_z = 3.7; eservo_top = 16.3; eservo_shaft_z = 9;   // v5.28 QB: bay y -245 .. -209.9, z up to 16.3 for the PETG cradle; the shaft is 9 mm above the datum (v5.27: 6.55), so arm and cover no longer touch
+//   // v5.22 JB: bay top z 12.4 (v5.21 8.0): 12.4 mm clear above the 2.5 mm cover for the 11.5 mm wide servo
 //    // v4.5: 9 g servo on its side, shaft outboard
 eservo_shaft_y = -233;   // horn slot centre in bottom cover
 rudder_tube_d = 3.2;      // Bowden outer tube OD
 rudder_tube_bore = 3.8;   // v4.7: channel bore (0.3 mm radial clearance on the curve)
-main_spar_d = 6.2;  aft_spar_d = 5.2;   // v5.26 NF: CF tubes 6 x 4 and 5 x 3 mm (v5.25: 8 x 6 and 6 x 4)
-main_spar_len = 460;  aft_spar_len = 1200;  aft_spar_z = 1;   // v5.27 PA: 1100 -> 1200 (x +-600)
+main_spar_d = 6.4;  aft_spar_d = 5.4;   // v5.28 QH: 0.2 mm glue gap all round (v5.27: 0.1)
+//   // v5.26 NF: CF tubes 6 x 4 and 5 x 3 mm (v5.25: 8 x 6 and 6 x 4)
+main_spar_len = 463;  aft_spar_len = 1203;  aft_spar_z = 1;   // v5.28 QH: channels 3 mm longer than the tubes (460 and 1200 mm)
+//  aft_spar_z = 1;   // v5.27 PA: 1100 -> 1200 (x +-600)
 //   // v4.6: aft spar extended 980 -> 1100 mm (x=+-550) across M/T wingtip seam x=500
 rudder_servo_y = -120; // v4.6: shifted 5 mm forward so rear magnet clears C3/C4 split at y=-142
 nose_ballast_w = 3.0; nose_ballast_l = 19.0; nose_ballast_h = 17.5;   // v5.20 GG: lead slab (11.2 g each at full size, trim to the grams that x40_v5_22_mass_cg.py asks for), reference only
@@ -607,12 +634,14 @@ module fins() {
         h = fin_height;
         root = [s*fin_x, fin_y_le, fin_z0];
         tipd = [s*h*sin(fin_cant), -fin_le_sweep_dy, h*cos(fin_cant)];
+        difference() {      // v5.28 QE: no sliver of the fin under the trailing edge of the wing, so the fin goes on from above over fin_key
         hull() {
             for (p = [[0,0], [-fin_c_root*0.35, 4.5], [-fin_c_root*0.35, -4.5], [-fin_c_root, 0]])
                 translate(root + [p[1], p[0], 0]) cube([0.1, 0.1, 0.1], center = true);
             for (p = [[0,0], [-fin_c_tip*0.35, 2.75], [-fin_c_tip*0.35, -2.75], [-fin_c_tip, 0]])
                 translate(root + tipd + [p[1], p[0], 0]) cube([0.1, 0.1, 0.1], center = true);
         }
+        translate([s*fin_x - 8, 0, 0]) rotate([90, 0, 90]) linear_extrude(height = 16) polygon([[-335, 0], [-335, (surf_z(fin_x, -335, 1) + surf_z(fin_x, -335, -1))/2], [-352, (surf_z(fin_x, -352, 1) + surf_z(fin_x, -352, -1))/2], [-368.5, (surf_z(fin_x, -366, 1) + surf_z(fin_x, -366, -1))/2], [-368.5, 0]]); }
     }
 }
 
@@ -699,6 +728,8 @@ HATCHES = [   // [x, y, w, l, z_floor, side, name, ledge_x, ledge_y]  (v4.6: 7 m
   [-eservo_x, eservo_y, eservo_w, eservo_l, eservo_z, -1, "elevon_servo_L", 7, 3],
   [ eservo2_x, eservo_y, eservo_w, eservo_l, eservo_z, -1, "elevon_servo2_R", 7, 3],   // v5.22 JA: outer panel servos
   [-eservo2_x, eservo_y, eservo_w, eservo_l, eservo_z, -1, "elevon_servo2_L", 7, 3],
+  [ (RB_X0 + RB_X1)/2, RS_Y, RB_X1 - RB_X0, RB_Y1 - RB_Y0, 5, -1, "rservo_R", 3, 3],   // v5.28 QC: rudder servo under the fin, cover held by clear tape like cover_gps
+  [-(RB_X0 + RB_X1)/2, RS_Y, RB_X1 - RB_X0, RB_Y1 - RB_Y0, 5, -1, "rservo_L", 3, 3],
   [356, -239, 52, 26, 14, 1, "rx", 7, 3]                    // v5.13 AY: ELRS receiver (right only); v5.26 NF: no ballast bay on the left
 ];
 
@@ -737,6 +768,7 @@ module cover(name) {
                 // v4.6: 5 x 1.5 mm magnet pockets on cover underside (leave 0.9 mm outer skin)
                 intersection() { depth_band(h[5], cover_t - magnet_t, cover_t + 0.5); magnet_columns(h[5]); }
                 if (name == "nose") lens_slot();
+                if (name == "nose") translate([-11, 430.5, 20]) cube([22, 13, 33.5]);        // v5.28 QF: room for the edges of the airspeed board
                 // v5.7 AF: 40 deg aft-facing VTX exhaust louvres, 4 x (20 x 2.4 mm normal = 192 mm2) at y 413..431 (CFD Cp -0.32 / -0.16 at 12 / 26 m/s)
                 if (name == "nose") for (ly = [413, 419, 425, 431]) translate([0, ly, 58.2]) rotate([40, 0, 0]) cube([20, 2.4, 24], center = true);
                 // ESC cover: outlets only (v5.24 LD; v5.23 had two slots at each end, all at the same pressure, so no air went through)
@@ -745,9 +777,10 @@ module cover(name) {
                 if (name == "pi") for (dy = [-12.5, -7.5]) translate([0, h[1] + dy, 0]) cube([40, 2.5, 600], center = true);   // v5.27 PD: air out
                 // elevon servo horn slot (servo shaft outboard)
                 if (name == "elevon_servo_R" || name == "elevon_servo_L" || name == "elevon_servo2_R" || name == "elevon_servo2_L")
-                    { translate([h[0] + sign(h[0])*13.5, eservo_shaft_y, 0]) cube([5, 20, 600], center = true); rod_slots(); }   // v5.22 JC: rod; 2026-12-23 slot 11..16 mm (was 11..15) for the bent wire end
+                    { translate([h[0] + sign(h[0])*11.6, -234.2, 0]) cube([6.0, 21, 600], center = true); rod_slots(); }   // v5.28 QB: x + 8.6 .. 14.6 (arm and rod), v5.27 was 11 .. 16
+                     // v5.22 JC: rod; 2026-12-23 slot 11..16 mm (was 11..15) for the bent wire end
             }
-            if (name == "nose") nose_tray_stop();   // v5.9 AN
+            // v5.28 QF: nose_tray_stop is not needed any more
         }
 }
 
@@ -882,7 +915,7 @@ module nose_rib() {   // PETG 100 %, print upside down (flat top on the bed), no
 module nose_bump() {   // v5.27 PC: TPU 95A pad on the belly: the nose wheel runs against it at the end of its travel (45 mm)
     intersection() { depth_band(-1, -2.5, 0); translate([-11, 153, -300]) cube([22, 32, 300]); }
 }
-module nose_plate() { difference() { translate([-6.7, nose_pivot[1] - 9.7, 2]) cube([24.4, 19.4, 1.2]); translate([0, nose_pivot[1], -5]) cylinder(h = 20, d = nose_tube_d, $fn = 24); } }   // v5.25 MD: PETG, glued on the pocket floor and on the top of nose_rib (goes in through the steering hatch)
+module nose_plate() { difference() { translate([-7.4, nose_pivot[1] - 9.7, 2]) cube([21.5, 19.4, 1.2]); translate([0, nose_pivot[1], -5]) cylinder(h = 20, d = nose_tube_d, $fn = 24); } }   // v5.25 MD: PETG, glued on the pocket floor and on the top of nose_rib (goes in through the steering hatch)
 module pi_tray() {   // v5.27 PD: PETG. 58 x 23 mm hole pattern of the Pi Zero size, M2.5 x 5 screws into the posts (2.1 mm holes)
     difference() {
         union() { translate([-35.8, pi_y - 15.8, 18]) cube([71.6, 31.6, 1.2]);
@@ -920,8 +953,8 @@ module bays() {
     // pitot tube bore through the nose tip into the VTX pocket
     translate([0, pitot_y0, 0]) rotate([-90, 0, 0]) cylinder(h = 80, d = pitot_d, $fn = 24);
     // avionics
-    hull() { translate([0, gps_pos[1] + 11, gps_pos[2] + 4]) sphere(d = 8, $fn = 16); translate([0, -198, 8.6]) sphere(d = 8, $fn = 16); }      // v5.26 NE: GPS cable over the aft spar to the rudder servo bay
-    hull() { translate([0, -198, 8.6]) sphere(d = 8, $fn = 16); translate([0, -131, 3]) sphere(d = 8, $fn = 16); }
+    hull() { translate([0, gps_pos[1] + 11, gps_pos[2] + 5]) sphere(d = 10, $fn = 16); translate([0, -198, 9.6]) sphere(d = 10, $fn = 16); }      // v5.26 NE: GPS cable over the aft spar to the rudder servo bay
+    hull() { translate([0, -198, 9.6]) sphere(d = 10, $fn = 16); translate([0, -131, 4]) sphere(d = 10, $fn = 16); }   // v5.28 QH: 8 -> 10 mm, a JST-GH 6-pin plug needs 9.7
     // v5.18 DA: battery-lead riser groove in the rear wall (two 12 AWG leads from the XT60 on the pack top to the tunnel mouth)
     translate([8, 253.4, -15]) cube([12, 4.7, 44.5]);   // v5.26 ND: at the new rear wall
     translate([-20, 318, 29]) cube([14, 12, 5]);         // v5.26 ND: signal wires pass between the pack and the skin bridge at y 319..329
@@ -930,9 +963,13 @@ module bays() {
     hull() { translate([14, 250, -12.7]) sphere(d = 10, $fn = 16); translate([14, 86, -2]) sphere(d = 10, $fn = 16); }
     // v5.5 X: steerable nose gear at y=202 (brass-tube bore + single-arm steering pocket x=-7..18, y=192..212 + EMAX ES08MA II)
     translate([nose_pivot[0], nose_pivot[1], -80]) cylinder(h = 82, d = nose_tube_d, $fn = 20);
-    translate([5.5, nose_pivot[1], 12]) cube([25, 20, 20], center = true);             // v5.5 X: +-38.7 deg sweep, 8.0 mm to GPS bay
+    translate([-8, nose_pivot[1] - 11, 2]) cube([22.5, 23.5, 27.6]);   // v5.28 QD: room for steer_arm +-38 deg
+    translate([-11, 180, 18]) cube([26, 14, 12]);
+    steer_servo_plate(0.15);
+    //             // v5.5 X: +-38.7 deg sweep, 8.0 mm to GPS bay
     translate(steer_servo_pos) cube([13, 24, 24], center = true);                      // 4th EMAX ES08MA II upright
-    translate([12, 182, 16]) cube([6, 30, 8], center = true);                          // straight pushrod slot servo (162) -> arm (202)
+    // v5.28 QD: the push rod runs in the open hatch, slot removed
+    //                        // straight pushrod slot servo (162) -> arm (202)
     // v5.0: main gear grooves, flush clamp seats, insert pockets
     for (s = [-1,1]) main_gear_cuts(s);
     nose_rib_cuts();   // v5.25 MD
@@ -946,15 +983,18 @@ module bays() {
     for (s = [-1,1]) translate([s*nacelle_x, 100, 22]) cube([30, 60, 16], center = true);
     // v5.27 PD: Pi bay
     translate([-36.5, pi_y - 16.5, 18]) cube([73, 33, 60]);
-    translate([-34, pi_y - 11, 8.5]) cube([46, 20, 10]);                                       // 5 V 3 A UBEC under the tray, next to the wiring tunnel
+    translate([-9, pi_y - 5, 8.5]) cube([18, 10, 10]);        // v5.28 QF: only the wires pass here, the 5 V UBEC now stands on the rear wall of the battery bay (y 259 .. 269) and can be reached; the CG needs it there
+    //                                       // 5 V 3 A UBEC under the tray, next to the wiring tunnel
     translate([vent_pi[0] - vent_pi[2]/2, vent_pi[1] - vent_pi[3]/2, -60]) cube([vent_pi[2], vent_pi[3], 60 + 18.1]);
     translate([cam_down[0] - cam_down[2]/2, cam_down[1] - cam_down[3]/2, -60]) cube([cam_down[2], cam_down[3], 60 + cam_down[4]]);
     translate([-9, pi_y - 16.5, cam_down[4] - 6]) cube([18, 5, 18 - cam_down[4] + 7]);         // flat cable of the camera
-    // rudder servo
+    // v5.28 QC: no servo here any more, the wiring of both wings and of the GPS meets under this hatch
     translate([0, rudder_servo_y, 4]) cube([13, 24, 24], center = true);
     // elevon servos (bottom access)
-    for (s = [-1,1], ex = [eservo_x, eservo2_x]) translate([s*ex, eservo_y, eservo_z]) cube([eservo_w, eservo_l, eservo_h], center = true);
-    for (s = [-1,1]) hull() for (ex = [eservo_x, eservo2_x]) translate([s*ex, eservo_y - 6, 7]) sphere(d = 7, $fn = 12);   // v5.22 JA: outer servo lead -> inner bay
+    for (s = [-1,1], ex = [eservo_x, eservo2_x]) translate([s*ex - eservo_w/2, eservo_y - eservo_l/2, eservo_top - eservo_h]) cube([eservo_w, eservo_l, eservo_h]);
+    // v5.28 QH: servo leads run ahead of the bays (v5.27: through the arm of the inner servo), 9 mm: a servo plug needs 8.0
+    for (s = [-1,1]) { for (p = [[[518, -212, 9], [507, -202, 11]], [[507, -202, 11], [392, -202, 11]], [[403, -212, 9], [392, -202, 11]], [[392, -202, 11], [286, -195, 11.2]]]) hull() for (e = p) translate([s*e[0], e[1], e[2]]) sphere(d = 9, $fn = 16);
+        for (ex = [eservo_x, eservo2_x]) translate([s*(ex - 18) - 2.5, eservo_y - eservo_l/2, 3.4]) cube([5, eservo_l, 10]); }      // the lead passes behind the case
     horn_slots(); rod_slots();
 
 
@@ -963,12 +1003,10 @@ module bays() {
     translate([0, -33, 4]) cube([12, 162, 10], center = true);            // rudder servo -> FC
     for (s = [-1,1]) {
         // elevon servo -> rudder servo bay, routed over the aft spar (v4.4 tunnel ran through it)
-        hull() { translate([s*eservo_x, eservo_y, eservo_z + 1.5]) sphere(d = 7, $fn = 12);
-                 translate([s*286, -195, 11]) sphere(d = 7, $fn = 12); }
-        hull() { translate([s*286, -195, 11]) sphere(d = 7, $fn = 12);
-                 translate([0, rudder_servo_y, 2]) sphere(d = 7, $fn = 12); }
-        hull() { translate([s*nacelle_x, 64, 10]) sphere(d = 8, $fn = 12);
-                 translate([s*20, 64, 10]) sphere(d = 8, $fn = 12); }      // ESC -> FC
+        hull() { translate([s*286, -195, 11.2]) sphere(d = 10, $fn = 16);
+                 translate([0, rudder_servo_y, 2]) sphere(d = 10, $fn = 16); }   // three servo leads per side
+        hull() { translate([s*nacelle_x, 64, 10]) sphere(d = 9, $fn = 16);
+                 translate([s*20, 64, 10]) sphere(d = 9, $fn = 16); }      // ESC -> FC
         // motor wires: ESC bay -> nacelle front -> along thrust axis to motor
         hull() { translate([s*nacelle_x, 85, 20]) sphere(d = motor_wire_d, $fn = 12);
                  translate([s*nacelle_x, nacelle_front_y, nacelle_front_z]) sphere(d = motor_wire_d, $fn = 12); }
@@ -977,33 +1015,7 @@ module bays() {
     }
     // v4.5: motor mount face holes (cross pattern) + centre hole
     for (s = [-1,1]) motor_mount_holes(s);
-    // v4.7: smooth Bowden channels (min bend radius 66.9 mm), 3.8 mm bore for the 3.2 mm tube,
-    // servo-horn height start heading aft, exit aimed at the rudder horn (+-305, -368, 26)
-    BOWDEN_PTS = [
-        [4.00, -132.00, 17.00], [4.17, -138.08, 17.00], [4.72, -144.14, 16.99], [5.68, -150.15, 16.97],
-        [7.09, -156.07, 16.92], [8.98, -161.85, 16.85], [11.36, -167.45, 16.75], [14.23, -172.82, 16.62],
-        [17.57, -177.90, 16.45], [21.35, -182.66, 16.25], [25.52, -187.08, 16.01], [30.03, -191.16, 15.73],
-        [34.82, -194.90, 15.41], [39.84, -198.32, 15.06], [45.04, -201.45, 14.67], [50.40, -204.30, 14.26],
-        [55.88, -206.91, 13.81], [61.46, -209.30, 13.33], [67.11, -211.49, 12.83], [72.83, -213.52, 12.31],
-        [78.59, -215.39, 11.77], [84.40, -217.13, 11.22], [90.24, -218.76, 10.67], [96.10, -220.29, 10.10],
-        [101.98, -221.74, 9.54], [107.89, -223.11, 8.98], [113.80, -224.43, 8.42], [119.73, -225.70, 7.88],
-        [125.67, -226.93, 7.36], [131.61, -228.13, 6.85], [137.56, -229.31, 6.36], [143.52, -230.49, 5.90],
-        [149.47, -231.66, 5.47], [155.43, -232.85, 5.08], [161.38, -234.05, 4.71], [167.33, -235.28, 4.38],
-        [173.28, -236.55, 4.09], [179.22, -237.86, 3.84], [185.14, -239.23, 3.62], [191.05, -240.66, 3.44],
-        [196.95, -242.17, 3.29], [202.82, -243.77, 3.18], [208.66, -245.47, 3.10], [214.47, -247.28, 3.05],
-        [220.24, -249.23, 3.02], [225.96, -251.31, 3.00], [231.61, -253.55, 3.00], [237.20, -255.97, 3.00],
-        [242.69, -258.59, 2.95], [248.08, -261.41, 2.82], [253.34, -264.47, 2.60], [258.44, -267.77, 2.30],
-        [263.36, -271.34, 1.98], [268.07, -275.18, 1.67], [272.53, -279.31, 1.46], [276.72, -283.73, 1.40],
-        [280.58, -288.42, 1.56], [284.10, -293.37, 2.00], [287.22, -298.53, 2.77], [289.95, -303.86, 3.86],
-        [292.27, -309.31, 5.27], [294.20, -314.82, 6.96], [295.77, -320.39, 8.85], [297.00, -326.00, 10.86],
-        [297.71, -329.70, 12.20], [298.45, -333.70, 13.65], [299.20, -338.00, 15.25]   // v5.22 JI: exit through the thicker wing
-    ];
-    for (s = [-1,1]) for (i = [0:len(BOWDEN_PTS)-2]) {
-        pA = [s*BOWDEN_PTS[i][0],   BOWDEN_PTS[i][1],   BOWDEN_PTS[i][2]];
-        pB = [s*BOWDEN_PTS[i+1][0], BOWDEN_PTS[i+1][1], BOWDEN_PTS[i+1][2]];
-        hull() { translate(pA) sphere(d = rudder_tube_bore, $fn = 16);
-                 translate(pB) sphere(d = rudder_tube_bore, $fn = 16); }
-    }
+    // v5.28 QC: the Bowden channels are gone, each rudder has its own servo
     // carbon spars, CG dimples
     translate([0, 45, -2])   rotate([0,90,0]) cylinder(h = main_spar_len, d = main_spar_d, center = true, $fn = 24);
     translate([0, -195, aft_spar_z]) rotate([0,90,0]) cylinder(h = aft_spar_len, d = aft_spar_d, center = true, $fn = 24);
@@ -1052,7 +1064,7 @@ module rod_guide(k) { x = horn_x(k) - rod_in; zs = surf_z(x, guide_y, -1);
             translate([x - guide_w/2, guide_y - guide_t/2, zs - 9.5]) cube([guide_w, guide_t, 11]);
             intersection() { translate([x - 12, guide_y - 12, -40]) cube([24, 24, 80]); translate([0, 0, -1.4]) main_body(); } }
         main_body();
-        translate([2.2 - rod_in, 0, 0]) rod_slot(k, 2.6);
+        rod_slot(k, 2.7); translate([x - 1.35, guide_y - 5, -60]) cube([2.7, 10, 55.5]);     // v5.28 QB: open at the bottom, so the servo comes out with its rod
         for (e = [-1, 1]) translate([x - 3.6, guide_y + (e > 0 ? guide_t/2 : -20), -30]) cube([7.2, 20 - (e > 0 ? guide_t/2 : guide_t/2), 60]); } }   // room for the collars
 module elevon_horn(k) {
     x = horn_x(k); zh = hinge_zc(x);
@@ -1063,12 +1075,13 @@ module elevon_horn(k) {
     }
 }
 // v5.22 JC: push rod (1.5 mm music wire, hole to hole 63.9 mm) runs 2.8 mm inboard of the horn plane (slots below are centred at 2.2 mm, checked for 2.8); envelope for -24 .. +15 deg with 1 mm clearance
-rod_env = [[-25.5, -51.5], [-15, -22.8], [-5, 0], [7, 27.4], [15, 48.5]];   // [elevon deg, servo arm deg]
-module rod_slot(k, dr = 3.5) { x = horn_x(k) - 2.2; zh = hinge_zc(x); zs = 6.55;
+rod_env = [[-26, -37.1], [-15, -12.8], [-5, 7.7], [7, 33.4], [15, 53.9]];   // v5.28 QB: rod 65.1 mm hole to hole, shaft at z 9
+//   // [elevon deg, servo arm deg]
+module rod_slot(k, dr = 3.5) { x = horn_x(k) - rod_in; zh = hinge_zc(x); zs = eservo_shaft_z;
     for (e = rod_env) hull() {
         translate([x, elevon_hinge_y + horn_arm*sin(e[0]), zh - horn_arm*cos(e[0])]) sphere(d = dr, $fn = 12);
         translate([x, eservo_shaft_y + 8*sin(e[1]), zs - 8*cos(e[1])]) sphere(d = dr, $fn = 12); } }
-module collar_pocket(k) { x = horn_x(k) - 2.2; translate([x - 3.6, -283, -30]) cube([7.2, 31.5, 30 + 2.0]); }   // wheel collars, 5.2 mm diameter at most
+module collar_pocket(k) { x = horn_x(k) - rod_in; translate([x - 3.6, -283, -30]) cube([7.2, 31.5, 30 + 2.0]); }   // wheel collars, 5.2 mm diameter at most
 module rod_slots() { for (s = [-1, 1], k = [0, 1]) mirror([s < 0 ? 1 : 0, 0, 0]) { rod_slot(k); collar_pocket(k); } }
 module horn_slots() { for (s = [-1, 1], k = [0, 1]) mirror([s < 0 ? 1 : 0, 0, 0]) horn_plate(k, 0.25); }
 module elevon_region(s) {
@@ -1099,6 +1112,94 @@ module fin_skin_region(s) {   // fin material standing outside the wing, excludi
     difference() { intersection() { fins(); translate([s > 0 ? 0 : -700, -700, -300]) cube([700, 1400, 600]); }
                    main_body(); rudder_region(s); }
 }
+
+
+
+// ===========================================================================
+// v5.28 QA: hinges.  Printed PA6-CF leaves and one 1.0 mm GLASS fibre rod per hinge line (no carbon or steel: the rod lies parallel to antenna ANT2, 20 mm away).  Pull the rod out at the wing tip / fin top and the surface comes off.
+//   Print them standing on their edge (hinge axis vertical, brim 4 mm): the hole comes out round and the pull runs along the layers.  Clear the hole with a 1.1 mm drill.
+//   hinge_leaf_w: 2 knuckles, glued into the wing / fin.  hinge_leaf_s: 1 knuckle, glued into the elevon / rudder.  Local frame: x = hinge axis, +y = wing side.
+HG_PIN = 1.0; HG_OD = 3.2; HG_T = 1.0; HG_L = 10.8; HG_W = 8.2;
+EH_X = [350, 409, 484, 506, 552, 655];                      // stations along the elevons (x), three per panel
+RH_S = [22, 100, 172];                                       // stations along the rudder axis, measured from its lower end
+function eh_z(x) = ZC_IN + (ZC_OUT - ZC_IN)*(x - elevon_x_in)/(elevon_x_out - elevon_x_in);
+EH_A = atan((ZC_OUT - ZC_IN)/(elevon_x_out - elevon_x_in));
+module eh_frame(x) { translate([x, elevon_hinge_y, eh_z(x)]) rotate([0, -EH_A, 0]) children(); }
+RH_D = tip_hinge(1) - root_hinge(1); RH_U = RH_D/norm(RH_D);
+module rh_frame(q) { p = root_hinge(1) + RH_U*q; multmatrix([[0, 0, -1, p[0]], [RH_U[1], RH_U[2], 0, p[1]], [RH_U[2], -RH_U[1], 0, p[2]], [0, 0, 0, 1]]) children(); }   // right-hand fin: local x = up the axis, y = forward, z = inboard
+module hg_cyl(d, h, x = 0) { translate([x, 0, 0]) rotate([0, 90, 0]) cylinder(h = h, d = d, center = true, $fn = 32); }
+module hinge_leaf_w() { difference() {
+        union() { for (m = [-1, 1]) { hg_cyl(HG_OD, 2.4, m*2.9); translate([m*2.9 - 1.2, 0, -HG_T/2]) cube([2.4, 3, HG_T]); }
+            translate([-HG_W/2, 2.1, -HG_T/2]) cube([HG_W, HG_L - 2.1, HG_T]); }
+        hg_cyl(HG_PIN + 0.1, 20); for (m = [-1, 1]) translate([m*2.2, 7, -2]) cylinder(h = 4, d = 1.8, $fn = 16); } }
+module hinge_leaf_s() { difference() {
+        union() { hg_cyl(HG_OD, 2.8); translate([-1.4, -3, -HG_T/2]) cube([2.8, 3, HG_T]);
+            translate([-HG_W/2, -HG_L, -HG_T/2]) cube([HG_W, HG_L - 2.1, HG_T]); }
+        hg_cyl(HG_PIN + 0.1, 20); for (m = [-1, 1]) translate([m*2.2, -7, -2]) cylinder(h = 4, d = 1.8, $fn = 16); } }
+module hinge_pocket() { hg_cyl(3.9, HG_W + 0.6); translate([-HG_W/2 - 0.15, -HG_L - 0.3, -HG_T/2 - 0.1]) cube([HG_W + 0.3, 2*HG_L + 0.6, HG_T + 0.2]); }
+module hinge_cuts() { for (sd = [0, 1]) mirror([sd, 0, 0]) {
+        for (x = EH_X) eh_frame(x) hinge_pocket();
+        for (q = RH_S) rh_frame(q) hinge_pocket();
+        eh_frame(673) hg_cyl(1.5, 20);                       // way in for the elevon rod through the wing tip
+        rh_frame(-2.5) hg_cyl(1.5, 6); } }                   // lower end stop of the rudder rod
+
+// v5.28 QB / QC: PETG servo cradles.  Bonded to the roof and the end walls of the bay after the linkage is lined up; the servo slides in from below with its ears in the two slots,
+// two servo_tab with M2 x 6 countersunk screws close them.  Local frame: x along the shaft (0 = middle of the ears), y along the case, z = 0 at the shaft.
+module servo_cradle(bl, el, w, lb) { zr = w/2 + 0.3; zb = -w/2 - 0.25; difference() {
+        union() { translate([-3.9, -lb/2, zr]) cube([9.1, lb, 0.9]);
+            for (m = [-1, 1]) { translate([-2.4, m > 0 ? bl/2 + 0.2 : -lb/2, zb]) cube([4.8, lb/2 - bl/2 - 0.2, zr - zb + 0.1]);        // post with the slot for the ear
+                translate([3.3, m*(bl/2 + 0.2 + lb/2)/2, zb]) cylinder(h = 7.5, d = 3.8, $fn = 24); translate([1.5, m*(bl/2 + 0.2 + lb/2)/2 - 1.9, zb]) cube([1.8, 3.8, 7.5]); } }     // screw boss
+        for (m = [-1, 1]) { translate([-0.95, m > 0 ? 0 : -el/2 - 0.3, zb - 1]) cube([1.9, el/2 + 0.3, zr - zb + 1]);
+            translate([3.3, m*(bl/2 + 0.2 + lb/2)/2, zb - 1]) cylinder(h = 7.8, d = 1.6, $fn = 16); } } }
+module servo_tab() { difference() { translate([-2.4, -2.5, 0]) cube([7.8, 5.0, 1.4]); translate([3.3, 0, -1]) cylinder(h = 4, d = 2.2, $fn = 20); translate([3.3, 0, -0.01]) cylinder(h = 1.0, d1 = 4.1, d2 = 2.2, $fn = 24); } }   // head side z 0
+ES_BL = 23; ES_EL = 32; ES_W = 11.5; ES_LB = 34.8;           // EMAX ES08MA II
+module eservo_cradle_at(k) { translate([(k == 0 ? eservo_x : eservo2_x) + 0.8, eservo_y, eservo_shaft_z]) servo_cradle(ES_BL, ES_EL, ES_W, ES_LB); }
+module rservo_cradle_at() { translate([RS_X, RS_Y, RS_Z]) rotate([0, 0, 180]) servo_cradle(RS_BL, RS_EL, RS_W, RS_LB); }
+// rudder linkage: horn hole on the hinge axis, 14.5 mm inboard; rod env = [rudder deg (+ = trailing edge to the right), arm deg (+ = forward)]
+RHN_S = 11; RHN_W = 14.5; RHN_T = 2.4;
+rrod_env = [[-36, 52.3], [-18, 28.8], [0, 5.7], [18, -17.8], [36, -43.7]];
+module rudder_horn_2d(g = 0) { offset(delta = g) polygon([[1.3, -7], [1.3, -16], [-3.8, -16], [-17.7, -1.8], [-17.7, 1.4], [-15.9, 3.2], [-13.1, 3.2], [-4.2, -6.6]]); }
+module rudder_horn_plate(g = 0) { rh_frame(RHN_S) translate([-RHN_T/2 - g/2, 0, 0]) rotate([0, 90, 0]) linear_extrude(height = RHN_T + g) rudder_horn_2d(g/2); }
+module rudder_horn() { difference() { union() { rudder_horn_plate();
+            intersection() { rh_frame(RHN_S) translate([-5.5, -18.5, -1]) cube([11, 13.3, 14]); difference() { translate([-1.4, 0, 0]) fins(); fins(); }
+                translate([280, -400, fin_z0 + 13.4]) cube([40, 60, 60]); } }
+        rh_frame(RHN_S) translate([0, 0, RHN_W]) hg_cyl(1.2, 20); } }                            // drill to 1.5 mm by hand
+function rh_rot(a, v) = let(u = RH_U) v*cos(a) + cross(u, v)*sin(a) + u*(u*v)*(1 - cos(a));      // about the hinge axis
+function rhole(a) = root_hinge(1) + RH_U*RHN_S + rh_rot(a, [-RHN_W, 0, 0]);
+function rarm(b) = [RS_ROD, RS_SY + RS_ARM*sin(b), RS_Z + RS_ARM*cos(b)];
+module rudder_drive_cuts() { for (sd = [0, 1]) mirror([sd, 0, 0]) {
+        translate([RB_X0, RB_Y0, 0]) cube([RB_X1 - RB_X0, RB_Y1 - RB_Y0, RB_TOP]);
+        translate([RS_ROD - 2.3, RS_SY - 11.5, RS_Z]) cube([6, 24.2, 14]);                          // the arm comes up to the top skin
+        intersection() { for (e = rrod_env) hull() { translate(rhole(e[0])) sphere(d = 3.7, $fn = 12); translate(rarm(e[1])) sphere(d = 3.7, $fn = 12); } translate([290.5, -345, -20]) cube([15.2, 100, 60]); }
+        rudder_horn_plate(0.25);
+        hull() { translate([323.5, -253, 8.6]) sphere(d = 9, $fn = 16); translate([323.5, -200, 10.5]) sphere(d = 9, $fn = 16); }   // servo lead to the wing trunk
+    } }
+// v5.28 QE: fin joint.  A PA6-CF blade 3.0 mm thick, 28 mm wide, stands on the lower wing skin and reaches 30 mm into the fin.  It is as wide as that because the side load goes into the 0.45 mm skins in their own plane.
+FK_Y0 = -316.5; FK_Y1 = -288.5; FK_T = 3.0;
+module fin_key(g = 0) { difference() { translate([fin_x - FK_T/2 - g, 0, 0]) rotate([90, 0, 90]) linear_extrude(height = FK_T + 2*g) offset(delta = g)
+            polygon([[FK_Y0 + 3, surf_z(fin_x, FK_Y0 + 3, -1) + 0.8], [FK_Y1 - 4, surf_z(fin_x, FK_Y1 - 4, -1) + 0.8], [FK_Y1, 12], [FK_Y1, 21], [FK_Y1 - 9, 43], [FK_Y0 + 8, 43], [FK_Y0, 21], [FK_Y0, 12]]);
+        if (g == 0) for (z = [6.5, 28, 37]) translate([fin_x - 5, (FK_Y0 + FK_Y1)/2, z]) rotate([0, 90, 0]) cylinder(h = 10, d = 5, $fn = 24); } }   // glue holes
+module fin_joint_cuts() { for (sd = [0, 1]) mirror([sd, 0, 0]) fin_key(0.12); }
+
+// v5.28 QD: nose steering.  Servo on the centre line, both arms 10 mm to the right, rod of 1.0 mm music wire, 31.4 mm hole to hole, with a U bend in the middle (5 mm wide, 10 mm high, upwards).
+// The U is a spring and a fuse: a rigid rod put up to 0.53 N m on the servo (stall 0.20) when the nose wheel touched down in a slip; with the U 0.28 N m at most, and the wire bends before the servo gears break.  steer_arm: PA6-CF, 4.05 mm bore, M3 x 8 set screw, square nut from the top.
+// Fixed to the shaft on the bench; shaft, steer_arm, rod (Z-bend at both ends) and servo arm go in together from above, the yoke is clamped on from below.  Its foot stands on nose_plate and holds the leg.
+module steer_arm() { py = nose_pivot[1]; difference() {
+        union() { translate([0, py, 3.4]) cylinder(h = 18, d = 6.6, $fn = 36);
+            hull() { translate([0, py, 18.5]) cylinder(h = 9.1, d = 8.6, $fn = 36); translate([-4.6, py - 8.4, 18.5]) cube([9.2, 8, 9.1]); }
+            hull() { translate([0, py, steer_z - 1.5]) cylinder(h = 3, d = 8.6, $fn = 36); translate([10, py, steer_z - 1.5]) cylinder(h = 3, d = 5.6, $fn = 28); } }
+        translate([0, py, 0]) cylinder(h = 40, d = 4.05, $fn = 28);
+        translate([0, py, 23]) rotate([90, 0, 0]) cylinder(h = 12, d = 3.2, $fn = 20);
+        translate([-2.85, py - 6.3, 23 - 2.85]) cube([5.7, 2.4, 20]);                             // square nut M3 (5.5 x 1.8 .. 2.4)
+        translate([10, py, 0]) cylinder(h = 40, d = 1.0, $fn = 16); } }                          // drill to 1.1 mm
+module steer_servo_plate(g = 0) { py = steer_servo_pos[1]; difference() {                         // PETG, bonded flush into the hatch floor (z 18); servo screws go down into it
+        union() { translate([-9 - g, py - 16.6 - g, 16.4 - g]) cube([18 + 2*g, 33.2 + 2*g, 1.6 + g + (g > 0 ? 0.1 : 0)]);
+            for (m = [-1, 1]) translate([-4 - g, py + (m > 0 ? 12.1 : -16.6) - g, 10.4 - g]) cube([8 + 2*g, 4.5 + 2*g, 6.5 + g]); }
+        if (g == 0) { translate([-6.05, py - 11.9, 0]) cube([12.1, 23.8, 40]); for (m = [-1, 1]) translate([0, py + m*13.95, 9]) cylinder(h = 12, d = 1.6, $fn = 16); } } }
+// v5.28 QG: alignment holes for 1.75 mm filament pins, 11.5 mm long, in the glue joints between two panels: [x, y, z, axis]
+DOWELS = [[-60.3, 298, 3.4, 1], [59.7, 298, 3.4, 1], [-66, 78, 11.2, 1], [66, 78, 11.2, 1], [-66, -142, -13.3, 1], [66, -142, -13.3, 1], [-66, -362, -0.8, 1], [66, -362, -0.8, 1], [80, 208, 6.6, 0], [-80, 208, 6.6, 0], [80, -12, 9.8, 0], [-80, -12, 9.8, 0], [80, -348, -1.2, 0], [-80, -348, -1.2, 0], [105, 222, 1.1, 1], [-105, 222, 1.1, 1], [94, 2, 9.8, 1], [-94, 2, 9.8, 1], [274, 2, 0.8, 1], [-274, 2, 0.8, 1], [94, -218, 0.9, 1], [-94, -218, 0.9, 1], [274, -218, 8.9, 1], [-274, -218, 8.9, 1], [290, -166, 10.2, 0], [-290, -166, 10.2, 0], [290, -14, 2.2, 0], [-290, -14, 2.2, 0], [290, -349.9, 9.2, 0], [-290, -349.9, 9.2, 0], [290, -233.9, 9.2, 0], [-290, -233.9, 9.2, 0], [304, -180, 9.8, 1], [-304, -180, 9.8, 1], [484, -180, 8.8, 1], [-484, -180, 8.8, 1], [500, -102, -1.9, 0], [-500, -102, -1.9, 0], [500, -253.2, 10.1, 0], [-500, -253.2, 10.1, 0], [546, -245, 10.9, 1], [-546, -245, 10.9, 1], [666, -245, 6.9, 1], [-666, -245, 6.9, 1]];
+module dowel_cuts() { for (d = DOWELS) translate([d[0], d[1], d[2]]) rotate(d[3] == 0 ? [0, 90, 0] : [90, 0, 0]) cylinder(h = 12.4, d = 2.0, center = true, $fn = 16); }
+module v528_cuts() { hinge_cuts(); rudder_drive_cuts(); fin_joint_cuts(); dowel_cuts(); }
 
 
 // v5.20 GG: nose ballast reference body (lead / tungsten putty, NOT printed; for fit checks and the mass model)
@@ -1184,33 +1285,18 @@ module belly_scoop() {   // v5.23 KG: PETG, glued under the nose. Front lip rams
         hull() { translate([-12, 422.5, -33.4]) cube([24, 1, 14]); translate([-12, 411, -40.1]) cube([24, 0.8, 20]); }
     }
 }
-module airspeed_mount() {
-    // v5.9 AL/AO: PETG mount glued on the nose-hatch floor (z = 25) between the battery drop opening (y <= 411) and the VTX vent
-    //             (x +-10, y 416..430). Glue footprint 155 mm2. Tray slot x +-10.0, y 411.0..413.6, z 31.8..34.0.
+module airspeed_mount() {   // v5.28 QF: PETG, glued on the nose floor (z 25) just ahead of the exhaust vent (y 416 .. 430).  The sensor stands upright and the battery passes behind it
     difference() {
-        union() {
-            translate([-12.2, 413.6, 25]) cube([24.4, 2.0, 11.2]);                  // back plate x +-12.2, y 413.6..415.6, z 25..36.2
-            for (s = [-1, 1]) translate([s > 0 ? 8.3 : -12.2, 411.2, 25]) cube([3.9, 2.4, 11.2]);   // rails x +-8.3..12.2, floor to z 36.2
-            translate([-12.2, 411.2, 25]) cube([24.4, 2.4, 2.0]);                   // U-foot front strip y 411.2..413.6
-            for (s = [-1, 1]) translate([s > 0 ? 10.5 : -13.5, 415.6, 25]) cube([3.0, 8.4, 2.0]);   // U-foot wings beside the vent
-        }
-        translate([-10.0, 411.0, 31.8]) cube([20.0, 2.6, 2.2]);                     // tongue slot (1.5 mm ledges at x +-8.3..10.0)
-        translate([-6.5, 413.4, 33.8]) cube([13.0, 2.4, 3.0]);                      // AO: port / tube notch
-    }
+        union() { for (m = [-1, 1]) translate([m > 0 ? 8.8 : -12.5, 430.4, 25]) cube([3.7, 4.4, 5.6]);
+            translate([-12.5, 430.4, 25]) cube([25, 4.4, 1.4]);
+            for (m = [-1, 1]) translate([m > 0 ? 7.2 : -12.5, 434.7, 25]) cube([5.3, 4.6, 1.4]); }
+        translate([-10.7, 431.6, 26.4]) cube([21.4, 1.7, 30]); }
 }
-module airspeed_tray() {
-    // v5.9 AM: slide-in PETG tray for Matek ASPD-4525 / Holybro MS4525DO (20 x 20 mm board, 15 mm M2.5 holes; a flat
-    //          platform, so foam tape also works). Platform y 391.0..411.0, z 32.0..33.8; tongue x +-9.8, y 411.0..413.4.
-    //          Put a 3 mm EVA pad under the platform rear (y 391..399): it rests on the pack top (z 28.4).
-    difference() {
-        union() {
-            translate([-11.25, 391.0, 32.0]) cube([22.5, 20.0, 1.8]);              // platform
-            translate([-9.8, 411.0, 32.0]) cube([19.6, 2.4, 1.8]);                 // tongue: 0.2 mm side / top / bottom / front clearance
-            for (s = [-1, 1]) translate([s > 0 ? 10.25 : -11.25, 391.0, 33.8]) cube([1.0, 20.0, 1.4]);   // lips, 20.5 mm apart
-        }
-        for (sx = [-1, 1], sy = [-1, 1])
-            translate([sx * 7.5, 401.0 + sy * 7.5, 32.9]) cylinder(h = 6, d = 2.6, center = true, $fn = 16);
-    }
+module airspeed_tray() {    // v5.28 QF: carrier for a 20 x 20 mm board (Matek ASPD-4525 / MS4525DO, 15 mm M2.5 holes), slides in from above, no tools.  The nose cover (0.6 mm above the tongue) keeps it down
+    difference() { union() { translate([-10.45, 431.75, 26.6]) cube([20.9, 1.4, 25.2]); translate([-4, 431.75, 50]) cube([8, 1.4, 6.2]);
+            for (a = [-7.5, 7.5], b = [-7.5, 7.5]) translate([a, 433.1, 41 + b]) rotate([-90, 0, 0]) cylinder(h = 1.2, d = 4.6, $fn = 24); }
+        for (a = [-7.5, 7.5], b = [-7.5, 7.5]) translate([a, 430, 41 + b]) rotate([-90, 0, 0]) cylinder(h = 10, d = 2.1, $fn = 18);
+        translate([-4.5, 430, 36.5]) cube([9, 10, 9]); translate([-6, 430, 26]) cube([12, 10, 3]); }
 }
 module nose_tray_stop() {
     // v5.9 AN: post on the cover_nose underside, 0.4 mm behind the tray rear edge (y 391.0), fused to the spine wall and roof
@@ -1265,7 +1351,8 @@ ANT1_WING_COAX = [[[319.074, -279.432, 17.458], [319.074, -279.432, 21.558]], [[
 ANT1_J = [318.611, -335.5, 78.0];  ANT1_N = [1, 0, 0];  ANT1_E1 = [0, 0, 1];   // v5.26 NA: upright fin
 ANT2_J = [370.000, -275.000, 20.032];   // v5.22 JI
 rx_pocket = [330, -252, 4, 52, 26, 10];   // v5.15 CA (was 46)   // v5.13 AY: x0, y0, z0, dx, dy, dz
-ant_el_bore = 3.8;  ant_coax_bore = 1.8;  crsf_d = 6.8;  // v5.14 BF: 6.8 mm clears JST-GH 4-pin plug without de-pinning
+ant_el_bore = 3.8;  ant_coax_bore = 1.8;  crsf_d = 8.4;   // v5.28 QH (v5.27: 6.8)
+//  // v5.14 BF: 6.8 mm clears JST-GH 4-pin plug without de-pinning
 module groove_chain(P, d) {   // open groove: each entry = [inner centre, point outside the skin]
     for (i = [0 : len(P) - 2]) hull() for (q = [P[i][0], P[i][1], P[i+1][0], P[i+1][1]]) translate(q) sphere(d = d, $fn = 16);
 }
@@ -1280,12 +1367,12 @@ module rx_features() {   // v5.13 AY..BB (right side only)
     groove_chain(ANT2_EL, ant_el_bore);
     groove_chain(ANT2_COAX, ant_coax_bore);
     translate(ANT2_J + [-5, -3.5, -4.6]) cube([10, 7, 7.6]);                     // ANT2 T-junction pocket
-    hull() { translate([338, -227, 8.2]) sphere(d = crsf_d, $fn = 16); translate([338, -208.3, 8.0]) sphere(d = crsf_d, $fn = 16); }   // v5.14 BD+BF
+    hull() { translate([338, -227, 8.2]) sphere(d = crsf_d, $fn = 16); translate([338, -201, 9.8]) sphere(d = crsf_d, $fn = 16); }   // v5.14 BD+BF
 }
 module full_airframe_v5_15() {
     difference() {
         outer();
-        if (include_bays) { bays(); hatch_cuts(); magnet_pockets_airframe(); rx_features(); }
+        if (include_bays) { bays(); hatch_cuts(); magnet_pockets_airframe(); rx_features(); v528_cuts(); }
         if (show_elevon_gap) elevon_cuts();
         if (show_rudder_gap) rudder_cuts();
     }
@@ -1306,11 +1393,11 @@ y_nose_contact = nose_pivot[1] - nose_trail;
 z_nose_contact = z_main_contact - (y_nose_contact - gear_y_main)*tan(static_attitude);
 z_axle_nose = z_nose_contact + nose_wheel_d/2;
 module gear_wire_path(pts, d) { for (i = [0:len(pts) - 2]) hull() { translate(pts[i]) sphere(d = d, $fn = 10); translate(pts[i + 1]) sphere(d = d, $fn = 10); } }
-function gear_leg_pts(s) = let(R = gear_coil_d/2, cx = gear_xr + R, n = round(24*gear_coil_n), tot = 360*gear_coil_n, ax = gear_xw - 14, az = z_axle_main + 4, p = gear_wire_d + 0.3) concat(
+function gear_leg_pts(s) = let(R = gear_coil_d/2, cx = gear_xr + R, n = round(24*gear_coil_n), tot = 360*gear_coil_n, ax = gear_xw - 22, az = z_axle_main + 1.5, p = gear_wire_d + 0.3) concat(
     [[0, gear_slot_y, gear_run_z], [s*(gear_xr - gear_bend_r), gear_slot_y, gear_run_z]],
     [for (a = [15:15:90]) [s*(gear_xr - gear_bend_r + gear_bend_r*sin(a)), gear_slot_y, gear_run_z - gear_bend_r + gear_bend_r*cos(a)]],
     [for (k = [0:n]) let(a = 180 + tot*k/n) [s*(cx + R*cos(a)), gear_slot_y - p*(tot*k/n)/360, gear_coil_z + R*sin(a)]],
-    [[s*ax, gear_slot_y - p*gear_coil_n, az], [s*(gear_xw - 8), gear_slot_y - p*gear_coil_n, z_axle_main], [s*(gear_xw + 11), gear_slot_y - p*gear_coil_n, z_axle_main]]);
+    [[s*ax, gear_slot_y - p*gear_coil_n, az], [s*(gear_xw - 19.8), gear_slot_y - p*gear_coil_n, z_axle_main], [s*(gear_xw + 16), gear_slot_y - p*gear_coil_n, z_axle_main]]);
 module gear_wire_form() { for (s = [-1, 1]) gear_wire_path(gear_leg_pts(s), gear_wire_d); }   // bending template: project to the x-z plane
 // v5.27 PC: steered trailing-arm nose leg. Prints: nose_yoke 1x, nose_arm 2x (mirror one), nose_cap 1x, all PA6-CF, 5 walls, 40 % infill, arms flat on the bed.
 // Arms and yoke turn on a brass sleeve 4 x 0.45 x 20 mm clamped between the arms by an M3 x 30 screw, 28 mm ahead of the steering axis; the wheel runs on the same kind of sleeve. Its horn pushes nose_cap against a die spring (MISUMI SWL14-35: 14 x 7 x 35 mm, 19.6 N/mm, 14 mm / 275 N at most).
@@ -1347,7 +1434,7 @@ module nose_cap() {   // the horns push here; 4 mm carbon rod, 45 mm, glued into
 module gear_preview() {
     gear_wire_form();
     for (s = [-1,1]) translate([s*gear_xw, gear_y_main, z_axle_main]) rotate([0, 90, 0]) cylinder(h = 18, d = main_wheel_d, center = true, $fn = 40);
-    gear_wire_path([[0, nose_pivot[1], 18], [0, nose_pivot[1], -61]], 4);                    // v5.27 PC: 4 mm Ti-6Al-4V steering shaft, 79 mm
+    gear_wire_path([[0, nose_pivot[1], 27], [0, nose_pivot[1], -61]], 4);                    // v5.28 QD: 4 mm Ti-6Al-4V steering shaft, 88 mm
     nose_yoke(); nose_cap(); for (m = [0, 1]) mirror([m, 0, 0]) nose_arm();
     translate([0, NL_A[0], NL_A[1]]) rotate([0, 90, 0]) { cylinder(h = 16, d = nose_wheel_d, center = true, $fn = 40); cylinder(h = 30, d = 4, center = true, $fn = 16); }
     translate([0, NL_P[0], NL_P[1]]) rotate([0, 90, 0]) cylinder(h = 34, d = 4, center = true, $fn = 16);
@@ -1386,6 +1473,18 @@ else if (part == "cover_nose")           difference() {   // v5.6 AC: lip trimme
 }
 else if (part == "cover_avionics")       cover("avionics");
 else if (part == "cover_fc")             cover("fc");
+else if (part == "hinge_leaf_w")         hinge_leaf_w();                            // v5.28
+else if (part == "hinge_leaf_s")         hinge_leaf_s();
+else if (part == "eservo_cradle")        servo_cradle(ES_BL, ES_EL, ES_W, ES_LB);
+else if (part == "rservo_cradle")        servo_cradle(RS_BL, RS_EL, RS_W, RS_LB);
+else if (part == "servo_tab")            servo_tab();
+else if (part == "rudder_horn_R")        rudder_horn();
+else if (part == "rudder_horn_L")        mirror([1, 0, 0]) rudder_horn();
+else if (part == "fin_key")              fin_key();
+else if (part == "steer_arm")            steer_arm();
+else if (part == "steer_servo_plate")    steer_servo_plate();
+else if (part == "cover_rservo_R")       cover("rservo_R");
+else if (part == "cover_rservo_L")       cover("rservo_L");
 else if (part == "cover_pi")             cover("pi");       // v5.27 PD
 else if (part == "pi_tray")              pi_tray();         // v5.27 PD
 else if (part == "nose_bump")            nose_bump();       // v5.27 PC

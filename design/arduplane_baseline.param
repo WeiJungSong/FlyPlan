@@ -1,3 +1,13 @@
+# X-40 v5.28 ArduPlane baseline, DJI O4 Pro video (SpeedyBee F405 Wing, Plane 4.7.3) = v5.27 plus the items below. Only for the v5.28 airframe.
+#   QC. Two rudder servos (EMAX ES9052MD), one under each fin: right on S5, left on S9, both function 21 (rudder), same direction. The servos sit as mirror images, so the same signal turns both rudders to the same side.
+#       Bench check: right stick to the right -> both trailing edges move to the right. If both are wrong: SERVO5_REVERSED and SERVO9_REVERSED 1. If only one is wrong the servo is mounted the wrong way round.
+#       Trim each rudder with SERVO5_TRIM / SERVO9_TRIM. Full stick = 27 .. 30 deg, limit it with MIN / MAX so that no servo pushes against its fin.
+#   QD. Nose steering: servo on the centre line, rod of 1.0 mm music wire with a U bend (spring and overload fuse), 1 deg of servo = 1 deg of wheel. SERVO6 1300 / 1700 as before (about 20 deg). Check: rudder right -> wheel right, otherwise SERVO6_REVERSED 1.
+#   QB. Elevon rods 65.1 mm (v5.27: 63.9): set the end points on the bench again (24 deg up / 12 deg down), then the stop collars (25.5 / 13.4 deg).
+#   All flight gains are those of v5.27, tested again at 1.85 / 1.86 kg with the new steering rod: 280 automatic landings (CG -13 .. -2 mm, both video versions), 0 damaged. Wind up to 5 m/s: sink up to 1.67 m/s, up to 108 N on one main wheel.
+#       Head wind 8 m/s: harder than v5.27, up to 2.0 m/s and 154 N (limit 168 N). Keep the limit of 5 m/s for automatic landings, first flights 3 m/s. Without the height sensor 0 of 70 damaged, up to 153 N.
+#
+# ---- v5.27 header (where it differs from the items above, v5.28 applies) ----
 # X-40 v5.27 ArduPlane baseline, DJI O4 Pro video (SpeedyBee F405 Wing, Plane 4.7.3) - v5.26 plus the items below. Only for the v5.27 airframe (1.82 .. 1.83 kg, wing 1.36 m, trailing-arm nose leg).
 # Tested on the real ArduPlane 4.7.3 firmware (SITL) with the X-40 flight model at 1.72 .. 1.95 kg; no flight data yet.
 #   PF. Pitch loop: PTCH2SRV_TCONST 0.35, PTCH_RATE_P 0.22, I 0.9, FF 0.27 (v5.26: 0.5 / 0.08 / 0.4 / 0.345). In the flare of v5.26 the nose stayed 4 .. 8 deg below the demanded pitch, the aircraft kept sinking: this made the hard landings.
@@ -71,7 +81,7 @@
 #       If an elevon servo buzzes or gets warm in level flight: RLL_RATE_D 0 and RLL_RATE_P 0.12.
 #   LG. BRD_ALT_CONFIG 1 -> 0 (left over from the ESC telemetry on the SBUS pad).
 #   Before the first power-up: solder jumper of the video BEC (VTX pad) to 12 V, measure it, then connect the video transmitter.
-#   Bench: SERVO1/2/7/8_MIN / _MAX / _TRIM are not in this file, the firmware starts with 1100 / 1900 / 1500. They MUST be set on the aircraft, see JA BENCH below. Then save the full parameter list of the aircraft and run x40_v5_27_param_check.py on it: it warns while they are still the start values.
+#   Bench: SERVO1/2/7/8_MIN / _MAX / _TRIM are not in this file, the firmware starts with 1100 / 1900 / 1500. They MUST be set on the aircraft, see JA BENCH below. Then save the full parameter list of the aircraft and run x40_v5_28_param_check.py on it: it warns while they are still the start values.
 #
 # ---- v5.23 header (where it differs from the items above, v5.24 applies) ----
 # X-40 v5.23 ArduPlane baseline, DJI O4 Pro video (SpeedyBee F405 Wing, Plane 4.7.3) - v5.22 plus the items below
@@ -102,7 +112,7 @@
 #       Update 2026-12-23 (AUTOLAND_WP_ALT 24, TECS_APPR_SMAX 3): needs 130 m clear ahead of that point, 100 m behind it and 40 m to each side; behind it nothing
 #       higher than 6 m at 60 m or 12 m at 100 m. Wind up to 5 m/s, no tailwind: with 2.5 m/s tailwind it rolls to 170 m. Without a stored take-off direction it falls back to RTL.
 #   JF. Default mode FBWA. CH12: low FBWA, middle TAKEOFF, high CRUISE. CH10 high = MANUAL. CH6 = RTL (SC middle for 0.6 s, stays on in SC down). CH11 = AUTOLAND (0.5 s after SC down). CH9 middle = GPS height.
-#       CH5 (arm) and CH7 (fence) come from logic on the radio, see "x40_v5_27_radio_setup": arming only in FBWA; fence off below 8 m with less than 25 % throttle, on the landing switch, and while the GPS alert is on.
+#       CH5 (arm) and CH7 (fence) come from logic on the radio, see "x40_v5_28_radio_setup": arming only in FBWA; fence off below 8 m with less than 25 % throttle, on the landing switch, and while the GPS alert is on.
 #       Update 2026-12-23: with the first radio setup SC middle -> down fell back to FBWA after 0.3 s (CH6 going low resets the mode); see L12 .. L14 in the radio setup.
 #   JH. Fence 180 m (v5.21: 235). Update 2026-12-23: FENCE_ACTION 0, the fence only warns; nothing turns the aircraft back except the pilot.
 #       The radio script x40s27.lua says "fence, turn back" at 150 m, earlier when the aircraft is fast. Turning back within 3 s of the voice, 55 % throttle,
@@ -277,7 +287,7 @@
 SERIAL1_PROTOCOL,23        # UART1: ELRS / CRSF receiver
 SERIAL2_PROTOCOL,-1       # v5.23 KE: RX2 is the inverted SBUS pad, ESC telemetry cannot be read there
 SERIAL3_PROTOCOL,5         # UART3: GPS (Foxeer M10Q-250 or Matek M10Q-5883; compass on I2C)
-SERIAL4_PROTOCOL,2         # UART4: MAVLink2 to Raspberry Pi Zero 2 W (x40_pi_stall_logger_v5_27.py: FC-log + crash log)
+SERIAL4_PROTOCOL,2         # UART4: MAVLink2 to Raspberry Pi Zero 2 W (x40_pi_stall_logger_v5_28.py: FC-log + crash log)
 SERIAL4_BAUD,921
 SERIAL5_PROTOCOL,42        # UART5: DisplayPort OSD to the DJI O4 Pro
 SERIAL5_BAUD,115           # DisplayPort 115.2 kbaud
@@ -292,7 +302,7 @@ SERVO1_FUNCTION,77         # v5.22 JA: S1 = elevon INNER LEFT (v5.21: 77)
 SERVO2_FUNCTION,78         # v5.22 JA: S2 = elevon INNER RIGHT (v5.21: 78)
 SERVO3_FUNCTION,73         # S3 ESC left  (throttle left)   PWM group 2 (S3, S4): isolated for DShot300
 SERVO4_FUNCTION,74         # S4 ESC right (throttle right)
-SERVO5_FUNCTION,21         # S5 rudder servo (PWM group 3: S5-S7, 50 Hz)
+SERVO5_FUNCTION,21         # S5 rudder servo RIGHT (PWM group 3: S5-S7, 50 Hz)
 SERVO6_FUNCTION,26         # S6 GroundSteering: steerable nose gear (EMAX ES08MA II)
 SERVO6_MIN,1300
 SERVO6_TRIM,1500
@@ -551,3 +561,5 @@ SERVO_BLH_3DMASK,12       # v5.27 PH: S3 + S4 can reverse (the firmware switches
 THR_MIN,-1                # v5.27 PH: makes reverse thrust possible at all. The autopilot itself can use 1 % at most. Only together with RC8_OPTION 64
 USE_REV_THRUST,4096       # v5.27 PH: reverse thrust in FBWA (bit 12). Without it the brake button only stops the motors
 THR_PASS_STAB,1           # v5.27 PH: FBWA takes the throttle stick directly. With 0 the limit THR_MIN -1 also limits the brake to 1 %. THR_MAX no longer acts in FBWA: the radio limits CH3 (+77.5 % = 75 % throttle)
+# v5.28 additions
+SERVO9_FUNCTION,21         # v5.28 QC: S9 rudder servo LEFT (same timer group as S8, 50 Hz)
