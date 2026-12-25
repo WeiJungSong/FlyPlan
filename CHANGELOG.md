@@ -116,6 +116,7 @@ FlyPlan 版本演進摘要（每版詳細變更見對應 commit message；以 ta
 | 110 | v5.28 | 2026-12-25 | v5.28: Fix 18 build, service and strength faults found in the mechanism review (hinges, servo mounts, rudder drive, fin keys) |
 | 111 | v5.28-HDZero | 2026-12-25 | v5.28-HDZero: Sync the HDZero variant with the v5.28 airframe |
 | 112 | （無新 tag） | 2026-12-25 | docs: Update README and CHANGELOG for v5.28 and v5.28-HDZero |
+| 113 | （無新 tag） | 2026-12-25 | docs: Update the v5.27 and v5.27-HDZero Taiwan procurement sheets with the 2026-12-25 price and stock re-check |
 
 備註：v5.15 先前依 MW 指示暫不納入；2026-12-21 依 MW「同步所有新增的東西」指示補入（第 32 列）。
 
