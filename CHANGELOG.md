@@ -117,9 +117,16 @@ FlyPlan 版本演進摘要（每版詳細變更見對應 commit message；以 ta
 | 111 | v5.28-HDZero | 2026-12-25 | v5.28-HDZero: Sync the HDZero variant with the v5.28 airframe |
 | 112 | （無新 tag） | 2026-12-25 | docs: Update README and CHANGELOG for v5.28 and v5.28-HDZero |
 | 113 | （無新 tag） | 2026-12-25 | docs: Update the v5.27 and v5.27-HDZero Taiwan procurement sheets with the 2026-12-25 price and stock re-check |
+| 114 | v5.28.1 | 2026-12-27 | v5.28.1: Fix 11 wiring faults found in the circuit review (ESC signal ground, UBEC feed and fuse, height sensor supply, C2 servo lead channel) |
+| 115 | v5.28.1-HDZero | 2026-12-27 | v5.28.1-HDZero: Sync the HDZero variant with the v5.28.1 wiring fixes |
+| 116 | v5.29 | 2026-12-27 | v5.29: Fix 13 assembly and service faults (battery bay lead channel and battery bar, capacitor clips, ESC tunnel, Pi SD access) |
+| 117 | v5.29-HDZero | 2026-12-27 | v5.29-HDZero: Sync the HDZero variant with the v5.29 airframe |
+| 118 | v5.29.1 | 2026-12-27 | v5.29.1: Bring the servo and height sensor supplies inside their ratings (R12 5.4-5.7 V, 5.0 V regulator U1) and re-run the flight simulations |
+| 119 | v5.29.1-HDZero | 2026-12-27 | v5.29.1-HDZero: Sync the HDZero variant with the v5.29.1 supply fixes |
+| 120 | （無新 tag） | 2026-12-27 | docs: Update README and CHANGELOG for v5.28.1, v5.29 and v5.29.1, add the Drive folder guide |
 
 備註：v5.15 先前依 MW 指示暫不納入；2026-12-21 依 MW「同步所有新增的東西」指示補入（第 32 列）。
 
 備註：v5.22 初版（第 72 列）、AUTOLAND 參數（第 74 列）與實機修正（第 78 列）依修改順序分開提交；tag `v5.22` 標在第 78 列，與 Drive「X40 v5.22」資料夾的現行設計檔一致。
 
-備註：v5.23 起分成 DJI 與 HDZero 兩條版本線，同版本號為同一架機體；tag `v5.23` ～ `v5.28` 標在 DJI 版的 commit，`v5.23-HDZero` ～ `v5.28-HDZero` 標在各自的 commit（該版 HDZero 檔案從這個 commit 起才齊全）。
+備註：v5.23 起分成 DJI 與 HDZero 兩條版本線，同版本號為同一架機體；tag `v5.23` ～ `v5.29.1` 標在 DJI 版的 commit，`v5.23-HDZero` ～ `v5.29.1-HDZero` 標在各自的 commit（該版 HDZero 檔案從這個 commit 起才齊全）。
