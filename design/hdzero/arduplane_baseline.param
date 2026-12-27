@@ -1,3 +1,7 @@
+# X-40 v5.29-HDZero ArduPlane baseline: every parameter value is that of v5.28.1. v5.29 changes only mechanical parts and the places of leads and electronics.
+#   RA .. RF: see the header of x40_rc_airframe_v5_29_HDZero_parametric.scad. Wiring: x40_v5_29_HDZero "接線圖與線路審查".pdf replaces every older wiring note.
+#
+# ---- v5.28.1 header ----
 # X-40 v5.28.1-HDZero ArduPlane baseline: every parameter value is that of v5.28, only the wiring notes are corrected.
 #   QJ. Wiring: follow x40_v5_28_1_HDZero "接線圖與線路審查".pdf. It replaces every older wiring note.
 #       Video BEC jumper: 9 V as delivered. The Race V3 takes 4 .. 12 V. Servo BEC jumper: 6 V.
