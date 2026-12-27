@@ -1,3 +1,12 @@
+# X-40 v5.28.1 ArduPlane baseline: every parameter value is that of v5.28, only the wiring notes are corrected.
+#   QJ. Wiring: follow x40_v5_28_1 "接線圖與線路審查".pdf. It replaces every older wiring note.
+#       Video BEC jumper: 12 V (delivered: 9 V). Measure it before the O4 Pro is connected. Red and black of the O4 Pro are soldered (24 AWG). Servo BEC jumper: 6 V.
+#       Do not fit the wireless module of the flight controller: UART6 (T6 / R6) belongs to the height sensor. T6 and R6 are soldered on the underside before the boards are stacked.
+#       Height sensor: 5V pad -> 1N5819 -> red lead, 4.75 .. 5.1 V at the sensor.
+#       Raspberry Pi: 5 V from the UBEC. The UBEC takes 4S from the ESC pads of the power board through a 2 A fuse, never from the XT60.
+#       ESC signal: S3 / S4 and their G, the black lead ends open at the ESC. The Vx pin of S3 and S4 stays empty.
+#
+# ---- v5.28 header ----
 # X-40 v5.28 ArduPlane baseline, DJI O4 Pro video (SpeedyBee F405 Wing, Plane 4.7.3) = v5.27 plus the items below. Only for the v5.28 airframe.
 #   QC. Two rudder servos (EMAX ES9052MD), one under each fin: right on S5, left on S9, both function 21 (rudder), same direction. The servos sit as mirror images, so the same signal turns both rudders to the same side.
 #       Bench check: right stick to the right -> both trailing edges move to the right. If both are wrong: SERVO5_REVERSED and SERVO9_REVERSED 1. If only one is wrong the servo is mounted the wrong way round.
@@ -14,7 +23,7 @@
 #       Stable in the model at 1.5 times these gains. If the elevons buzz in level flight: PTCH_RATE_P 0.15, PTCH_RATE_I 0.6 (then the landings get harder again).
 #       Roll loop: RLL2SRV_TCONST 0.25, P 0.22, D 0.007, I 0.36 for the longer elevons. Stable at 1.5 times these gains, also with slow servos; at 2 times they start to oscillate. Rocking in 6 m/s side wind 4.1 deg peak to peak (v5.26 3.7, v5.25 5.0).
 #       If a servo buzzes or gets warm: RLL_RATE_D 0.005 and RLL_RATE_P 0.16.
-#   PG. Height sensor TFmini-S on UART6 (T6 / R6, 5 V, G). AUTOLAND takes the flare height from it; without a reading it goes on with the barometer. No ESC telemetry any more.
+#   PG. Height sensor TFmini-S on UART6 (T6 / R6; 5 V through a diode, see QJ). AUTOLAND takes the flare height from it; without a reading it goes on with the barometer. No ESC telemetry any more.
 #       No sensor fitted: RNGFND1_TYPE 0, RNGFND_LANDING 0, SERIAL6_PROTOCOL -1.
 #   PH. Reverse thrust as a brake after the touch-down: SERVO_BLH_3DMASK 12, SERVO3 / 4_TRIM 1500, THR_MIN -1, RC8_OPTION 64, USE_REV_THRUST 4096, THR_PASS_STAB 1. While SE is pressed the radio goes back to FBWA (CH6, CH10, CH11, CH12 low), switches to reverse (CH8) and 0.5 s later gives half throttle (CH3 = 42 %): see the radio setup.
 #       Not in MANUAL: there a press in the flare damaged the aircraft (simulation: 48 of 48 at 2 m, 47 of 48 at 1 m, 17 of 48 at 0.5 m wheel height). In FBWA: 48 / 3 / 0 of 48.
@@ -47,7 +56,6 @@
 #       Never set LAND_FLARE_ALT below 4: if the barometer height reads 1.5 m too high, a 3 m flare ends on the nose (28 of 30). Check BARO.Alt against GPS.Alt in the log of the first flight.
 #   NE. GPS / compass in the tail: GPS1_POS_X -0.244, INS_POS1_X 0.057. Calibrate the compass again with all hatches closed.
 #   Video BEC: solder jumper of the VTX pad to 12 V, measure it, then connect the video transmitter (as v5.24).
-#   No Raspberry Pi on this aircraft: UART4 stays free.
 #
 # ---- v5.25 header (where it differs from the items above, v5.26 applies) ----
 # X-40 v5.25 ArduPlane baseline, DJI O4 Pro video (SpeedyBee F405 Wing, Plane 4.7.3) - v5.24 plus the items below
@@ -80,15 +88,13 @@
 #   LH. Roll loop: RLL_RATE_P 0.12 -> 0.16, RLL_RATE_D 0 -> 0.005. FBWA in 6 m/s side wind with gusts: rocking 6.4 -> 4.9 deg peak to peak, kick-back after a rudder input 4.3 -> 3.3 deg.
 #       If an elevon servo buzzes or gets warm in level flight: RLL_RATE_D 0 and RLL_RATE_P 0.12.
 #   LG. BRD_ALT_CONFIG 1 -> 0 (left over from the ESC telemetry on the SBUS pad).
-#   Before the first power-up: solder jumper of the video BEC (VTX pad) to 12 V, measure it, then connect the video transmitter.
 #   Bench: SERVO1/2/7/8_MIN / _MAX / _TRIM are not in this file, the firmware starts with 1100 / 1900 / 1500. They MUST be set on the aircraft, see JA BENCH below. Then save the full parameter list of the aircraft and run x40_v5_28_param_check.py on it: it warns while they are still the start values.
 #
 # ---- v5.23 header (where it differs from the items above, v5.24 applies) ----
 # X-40 v5.23 ArduPlane baseline, DJI O4 Pro video (SpeedyBee F405 Wing, Plane 4.7.3) - v5.22 plus the items below
 # Tested on the real ArduPlane 4.7.3 firmware (SITL) with the X-40 flight model and a virtual O4 air unit; no flight data yet.
 #   KA. Nose (SCAD): one airframe for both video systems. Lens moved 4.4 mm outside, camera cover opens straight up, antenna stalks.
-#   KE. ESC telemetry moved from the SBUS pad (inverted on this board, ArduPilot cannot read the ESC there) to R6: SERIAL6_PROTOCOL 16, SERIAL2_PROTOCOL -1.
-#       Wire: ESC TLM (both ESCs together) -> R6. Open the solder jumper of the on-board wireless module on UART6. If the ESC has no TLM wire: SERIAL6_PROTOCOL -1.
+#   KE. (dropped in v5.27: no ESC telemetry. UART6 belongs to the height sensor)
 #   KF. DJI screen: MSP_OPTIONS 8 -> 4 (Betaflight character table), OSD_OPTIONS 33 (bit 5 turns the arrows to that table), new layout without overlaps.
 #       In the goggles choose the Betaflight font. Do NOT connect the SBUS wire of the DJI 3-in-1 cable (the radio link is ELRS).
 #   KG. DJI air unit: turn on "low power until armed" in the goggles: standing on the ground at full power it overheats within minutes.
