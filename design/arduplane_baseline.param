@@ -1,3 +1,7 @@
+# X-40 v5.29 ArduPlane baseline: every parameter value is that of v5.28.1. v5.29 changes only mechanical parts and the places of leads and electronics.
+#   RA .. RF: see the header of x40_rc_airframe_v5_29_parametric.scad. Wiring: x40_v5_29 "接線圖與線路審查".pdf replaces every older wiring note.
+#
+# ---- v5.28.1 header ----
 # X-40 v5.28.1 ArduPlane baseline: every parameter value is that of v5.28, only the wiring notes are corrected.
 #   QJ. Wiring: follow x40_v5_28_1 "接線圖與線路審查".pdf. It replaces every older wiring note.
 #       Video BEC jumper: 12 V (delivered: 9 V). Measure it before the O4 Pro is connected. Red and black of the O4 Pro are soldered (24 AWG). Servo BEC jumper: 6 V.

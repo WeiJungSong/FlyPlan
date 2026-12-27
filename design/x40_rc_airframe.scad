@@ -1,4 +1,14 @@
-// X-40 v5.28.1 parametric airframe = v5.28 plus the items below (date 2026-12-27). Both video versions use the same model.
+// X-40 v5.29 parametric airframe = v5.28.1 plus the items below (date 2026-12-27). Both video versions use the same model.
+//   RA. C1, C2: channel 5.6 x 10 mm in the left wall of the battery bay (y 246 .. 414) for the leads of video transmitter and airspeed sensor. Before, they lay across the pack and it could not be taken out.
+//   RB. C1: roof of the bay under the skin bridge 29.5 -> 32 mm (the pack had 0.4 mm of room).
+//   RC. New: battery_bar in two bar_rail glued into C1. Down at y 342, 13 mm forward to the stop. Holds the pack down; before only foam friction did.
+//   RD. New: cap_clip_13 (C1) and cap_clip_10 (C4, C5, one per ESC). Electronics have fixed places now, see the wiring document, page 2 F and page 3.
+//   RE. C3: room beside the Pi to pull the micro SD card out.
+//   RF. I2: the lead tunnel opens straight into the ESC bay (before a slit about 4 mm wide into the bore of the motor leads).
+//   Order: slide I1 .. I4 on first, then push gear_rib up. Motor leads: solder at the motor first, then feed them forward to the ESC.
+//   Mass 1895 g, battery centre y = 323 mm for a CG at y = -8.
+//
+// ---- v5.28.1 header ---- X-40 v5.28.1 parametric airframe = v5.28 plus the items below (date 2026-12-27). Both video versions use the same model.
 //   QJ. C2: channel 17 x 33 x 10 mm from the bay of the steering servo to the signal tunnel. In v5.28 this was a solid wall and the servo lead had no way out. Only C2 changes, print it from this set.
 //   QK. The 5 V UBEC moves from the rear wall of the battery bay to the left wall above the flight controller (x -24.6 .. -14.6, y 45 .. 88, z 25 .. 42), next to the pads that feed it. No printed part changes.
 //       Above the flight controller: servo plugs upright on straight pins (y 30 .. 38), C1 at (0, 27, 42), C4 at (19, 51, 31), C5 (HDZero) at (0, 86, 28), USB board at (2, 62, 42). Hatch closed: 0.9 mm or more to every part.
@@ -481,6 +491,11 @@ hdz_coax_d = 1.37;                  // coax of the HDZero antenna (measure)
 pitot_d = 6.2;  pitot_y0 = 452;  // v5.1: 4 mm solid wall ahead of VTX pocket (y=411..448)                                       // v5.0: 6 mm pitot tube on the centre line, z = 0
 ant_coax_d = 1.13;   // v5.12 AW: antenna coax outer diameter (measure the antenna; slot = d - 0.1, bore = d + 0.1)
 pack_len = 74.0;   // v5.11 AT: measured length (y) of the finished 2 x 2 21700 pack, mm
+/* [Battery bay, v5.29] */
+bay_ceiling = 32.0;                      // RB: roof of the bay under the skin bridge at y 319 .. 329 (v5.28: 29.5, only 0.4 mm above the pack)
+lead_x0 = -28.5; lead_y0 = 246; lead_y1 = 414; lead_z0 = 1; lead_z1 = 11;     // RA: channel in the left wall for the leads of the video transmitter and the airspeed sensor
+bar_y = 355; bar_w = 20; bar_t = 2.4; bar_z = 31.2;                          // RC: battery_bar across the bay, under side at bar_z; the pack ends at z 29.15, 3 mm EVA in between (squeezed to 2)
+bar_tab = 12; bar_e = 3.0; bar_slide = 13;   // two end tabs 12 mm wide reach 3 mm behind the bay walls; the bar goes straight down 13 mm further aft and slides forward under the roof of the rails
 /* [Landing gear] */
 gear_wire_d   = 4.5;     // v5.27 PB: 4.5 mm SWP-B with one coil per side again (limit 168 N on one wheel, v5.26 4.0 mm without a coil 113 N); contact 8 mm lower. // v5.26 NC: 4.0 mm SWP-B without a coil at 1.6 kg: 1100 MPa at 2.0 m/s on one wheel, 91 N (v5.25: 975 MPa, 107 N), 42 g instead of 73 g // v5.25 MB: 4.5 mm SWP-B (v5.24: 4.0): elastic up to 2.0 m/s on one wheel instead of 1.8, 20 % less travel at the same sink rate = more propeller clearance
 gear_y_main   = -53.0;     // v5.27 PB: main wheel plane, 45 mm behind the CG (v5.26: -46)
@@ -933,9 +948,32 @@ module pi_tray() {   // v5.27 PD: PETG. 58 x 23 mm hole pattern of the Pi Zero s
     }
 }
 module battery_floor() { translate([-22.7, 260, -15]) cube([45.4, 148, 0.6]); }   // v5.24 LC: PETG sheet glued on the bay floor (the bare 0.45 mm floor bends under the battery in a hard landing)
+// v5.29 RC: battery_bar holds the pack down (before: only the friction of the foam blocks; under the skin bridge the pack was caught at one end only).  PETG.
+// In: straight down through the nose hatch at y 342 (tabs in the open rear half of the rails), press the 40 x 18 x 3 mm EVA pad down 1 mm, slide 13 mm forward to the stop.  One strip of tape behind it.
+// The stop is at the front, so a hard landing pushes the bar against it.  Two bar_rail, glued into the walls of C1.
+bar_y1 = bar_y + bar_w/2;                // front edge of bar and tabs
+module bar_rail_env(sd, g = 0) { w = 1.2;
+    mirror([sd < 0 ? 1 : 0, 0, 0]) translate([23 - (g > 0 ? 0.1 : 0), bar_y1 - bar_tab - bar_slide - 0.6 - w - g, bar_z - 0.25 - w - g]) cube([bar_e + 0.4 + w + g + (g > 0 ? 0.1 : 0), bar_tab + bar_slide + 0.9 + 2*w + 2*g, bar_t + 0.5 + 2*w + 2*g]); }
+module bar_rail(sd) { y0 = bar_y1 - bar_tab - bar_slide - 0.6; difference() { bar_rail_env(sd);
+    mirror([sd < 0 ? 1 : 0, 0, 0]) { translate([22, y0, bar_z - 0.25]) cube([bar_e + 1.4, bar_tab + bar_slide + 0.9, bar_t + 0.5]);
+        translate([22, y0, bar_z]) cube([bar_e + 1.4, bar_slide + 0.3, 20]);                                                  // open for the way down
+        translate([22, y0 + bar_slide + 0.3, bar_z + bar_t + 0.25]) rotate([45, 0, 0]) translate([0, -0.9, -0.9]) cube([bar_e + 1.4, 1.8, 1.8]); } } }     // lead-in under the roof
+module battery_bar() { difference() { union() { translate([-22.6, bar_y - bar_w/2, bar_z]) cube([45.2, bar_w, bar_t]); translate([-23 - bar_e, bar_y1 - bar_tab, bar_z]) cube([46 + 2*bar_e, bar_tab, bar_t]);
+            for (y = [bar_y - 6, bar_y + 6]) translate([-22, y - 0.8, bar_z + bar_t - 0.01]) cube([44, 1.6, 2.2]); }               // two ribs
+        for (x = [-12, 0, 12]) translate([x, bar_y, bar_z - 1]) cylinder(h = 10, d = 8, $fn = 32); } }                              // lighter, finger holes
+// v5.29 RD: snap-in clip for an electrolytic capacitor, PETG, base glued to the wall of the bay.  z = axis of the capacitor, the wall is at y = -(d/2 + 1.3)
+module cap_clip(d) { r = d/2 + 0.1; t = 1.2; linear_extrude(height = 10) difference() {
+        union() { circle(r = r + t, $fn = 64); translate([-r, -r - t]) square([2*r, t + 1.0]); }
+        circle(r = r, $fn = 64); polygon([[0, 0], [2*d*cos(30), 2*d*sin(30)], [0, 3*d], [-2*d*cos(30), 2*d*sin(30)]]); } }
 module bays() {
     // nose: battery, ballast pocket, airspeed sensor (all open into the nose hatch)
     translate([0, batt_y, batt_z]) cube([batt_w, batt_l, batt_h], center = true);
+    translate([-23, 316.5, 28]) cube([46, 14.5, bay_ceiling - 28]);                                   // v5.29 RB
+    translate([lead_x0, lead_y0, lead_z0]) cube([-22.9 - lead_x0, lead_y1 - lead_y0, lead_z1 - lead_z0]);     // v5.29 RA: from the signal tunnel along the left wall ..
+    translate([lead_x0, 402, lead_z0]) cube([-18 - lead_x0, lead_y1 - 402, 9]);                       // .. round the corner into the pocket of the video transmitter
+    for (sd = [1, -1]) translate([sd*112.5 - 6, 59.5, 7.5]) cube([12, 12, 13]);     // v5.29 RF: the lead tunnel opens straight into the ESC bay (before: only a 4 x 6 mm slit into the bore of the motor leads)
+    translate([-51, -82.75, 21.5]) cube([15, 12.5, 6.8]); translate([-42, -82.75, 21.5]) cube([6, 12.5, 20]);     // v5.29 RE: room to pull the micro SD card of the Pi out to the left, open to the hatch
+    for (sd = [1, -1]) { bar_rail_env(sd, 0.15); mirror([sd < 0 ? 1 : 0, 0, 0]) translate([22.9, bar_y1 - bar_tab - 0.3 - bar_slide - 0.6, bar_z]) cube([bar_e + 0.4 + 0.1, bar_slide + 0.6, 40]); }   // v5.29 RC, open upwards to the nose hatch over the rear half
     // v5.0: O4 Pro transmission module pocket, opens into the battery bay below z = vtx_z0 + vtx_h (battery stops on the wall above),
     // coax / pitot-tube channel up to the nose hatch floor, cooling inlet / outlet slots in the nose bottom
     translate([0, vtx_y, vtx_z0 + vtx_h/2]) cube([vtx_w, vtx_l, vtx_h], center = true);
@@ -1480,6 +1518,11 @@ else if (part == "cover_nose")           difference() {   // v5.6 AC: lip trimme
 }
 else if (part == "cover_avionics")       cover("avionics");
 else if (part == "cover_fc")             cover("fc");
+else if (part == "battery_bar")          battery_bar();                             // v5.29
+else if (part == "bar_rail_R")           bar_rail(1);
+else if (part == "bar_rail_L")           bar_rail(-1);
+else if (part == "cap_clip_13")          cap_clip(13);
+else if (part == "cap_clip_10")          cap_clip(10);
 else if (part == "hinge_leaf_w")         hinge_leaf_w();                            // v5.28
 else if (part == "hinge_leaf_s")         hinge_leaf_s();
 else if (part == "eservo_cradle")        servo_cradle(ES_BL, ES_EL, ES_W, ES_LB);
