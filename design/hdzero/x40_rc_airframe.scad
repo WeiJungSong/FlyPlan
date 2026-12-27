@@ -1,4 +1,10 @@
-// X-40 v5.28-HDZero parametric airframe (same model as x40_rc_airframe_v5_28_parametric.scad) = v5.27 with the faults of the mechanism and assembly review of 2026-12-25 removed. One airframe for both video systems (v5.28 DJI, v5.28-HDZero).
+// X-40 v5.28.1-HDZero parametric airframe = v5.28 plus the items below (date 2026-12-27). Both video versions use the same model.
+//   QJ. C2: channel 17 x 33 x 10 mm from the bay of the steering servo to the signal tunnel. In v5.28 this was a solid wall and the servo lead had no way out. Only C2 changes, print it from this set.
+//   QK. The 5 V UBEC moves from the rear wall of the battery bay to the left wall above the flight controller (x -24.6 .. -14.6, y 45 .. 88, z 25 .. 42), next to the pads that feed it. No printed part changes.
+//       Above the flight controller: servo plugs upright on straight pins (y 30 .. 38), C1 at (0, 27, 42), C4 at (19, 51, 31), C5 (HDZero) at (0, 86, 28), USB board at (2, 62, 42). Hatch closed: 0.9 mm or more to every part.
+//   Mass 1865 g, battery centre y = 356 mm for a CG at y = -8.
+//
+// X-40 v5.28 parametric airframe = v5.27 with the faults of the mechanism and assembly review of 2026-12-25 removed. One airframe for both video systems (v5.28 DJI, v5.28-HDZero).
 //   All-up 1.85 kg (HDZero) / 1.86 kg (DJI), v5.27: 1.81 / 1.83 kg. CG target y = -8, set with the battery (centre y 354 HDZero, 330 DJI). Wing shape, spars, motors, landing gear loads and flight controller unchanged.
 //   Print everything from the v5.28 package. Do not mix with parts of v5.27 or earlier.
 //   QA. Hinges: v5.27 had none in the model. Now 18 pairs of printed PA6-CF leaves (x 350, 409, 484, 506, 552, 655 per side; fin 22, 100, 172 mm up the hinge line) and one 1.0 mm GLASS fibre rod per hinge line.
@@ -10,7 +16,7 @@
 //       Shaft, steer_arm, rod and servo arm go in from above as one unit, the yoke is clamped on from below. The rod is 1.0 mm music wire with a U bend, 10 mm high: spring and overload fuse for the servo.
 //       Leg bolts M3 x 35 (30: thread too short for the lock nut).
 //   QE. Fins: fin_key, a 3 x 28 mm PA6-CF blade from the lower wing skin 30 mm up into the fin. v5.27: butt joint on a 0.45 mm skin, about 110 MPa at 26 m/s, the foam breaks at 15 .. 20.
-//   QF. Nose bay: the airspeed sensor stands upright on a slide-in carrier in front of the vent, so the battery comes out past it. The 5 V UBEC stands on the rear wall of the battery bay (it was sealed below pi_tray).
+//   QF. Nose bay: the airspeed sensor stands upright on a slide-in carrier in front of the vent, so the battery comes out past it. The 5 V UBEC stood on the rear wall of the battery bay (v5.28.1: above the flight controller, QK) (it was sealed below pi_tray).
 //   QG. 44 alignment pins (1.75 mm filament, 11.5 mm long) in the glue joints. Spar bores 6.4 / 5.4 mm for a 0.2 mm glue gap.
 //   QH. Lead tunnels 9 / 10 mm: a servo plug (8.0 mm) and a 6-pin JST-GH plug (9.7 mm) go through. They run in front of the servo bays, clear of the arms.
 //   QI. Main gear: straight axle 31 mm (18.6 / 22.6), room for the wheel and both collars. Same wire, same limit (168 N on one wheel).
@@ -968,6 +974,7 @@ module bays() {
     steer_servo_plate(0.15);
     //             // v5.5 X: +-38.7 deg sweep, 8.0 mm to GPS bay
     translate(steer_servo_pos) cube([13, 24, 24], center = true);                      // 4th EMAX ES08MA II upright
+    translate([-13, 148.5, 2]) cube([17, 33, 10]);      // v5.28.1 QJ: lead of the steering servo to the signal tunnel (v5.28 had no opening here): a servo plug (8 mm) goes through, 4.5 mm free at both ends of the case
     // v5.28 QD: the push rod runs in the open hatch, slot removed
     //                        // straight pushrod slot servo (162) -> arm (202)
     // v5.0: main gear grooves, flush clamp seats, insert pockets
@@ -983,7 +990,7 @@ module bays() {
     for (s = [-1,1]) translate([s*nacelle_x, 100, 22]) cube([30, 60, 16], center = true);
     // v5.27 PD: Pi bay
     translate([-36.5, pi_y - 16.5, 18]) cube([73, 33, 60]);
-    translate([-9, pi_y - 5, 8.5]) cube([18, 10, 10]);        // v5.28 QF: only the wires pass here, the 5 V UBEC now stands on the rear wall of the battery bay (y 259 .. 269) and can be reached; the CG needs it there
+    translate([-9, pi_y - 5, 8.5]) cube([18, 10, 10]);        // v5.28 QF: only the wires pass here, the 5 V UBEC stands above the flight controller since v5.28.1 (QK)
     //                                       // 5 V 3 A UBEC under the tray, next to the wiring tunnel
     translate([vent_pi[0] - vent_pi[2]/2, vent_pi[1] - vent_pi[3]/2, -60]) cube([vent_pi[2], vent_pi[3], 60 + 18.1]);
     translate([cam_down[0] - cam_down[2]/2, cam_down[1] - cam_down[3]/2, -60]) cube([cam_down[2], cam_down[3], 60 + cam_down[4]]);
