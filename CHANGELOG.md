@@ -131,6 +131,9 @@ FlyPlan 版本演進摘要（每版詳細變更見對應 commit message；以 ta
 | 125 | v5.30 | 2026-12-27 | v5.30: Add the fuselage and inner wing Bambu Lab X2D projects (9 plates) |
 | 126 | v5.30-HDZero | 2026-12-27 | v5.30-HDZero: Add the fuselage and inner wing Bambu Lab X2D projects (9 plates) |
 | 127 | （無新 tag） | 2026-12-27 | docs: Update README and CHANGELOG for the complete v5.30 print projects |
+| 128 | （無新 tag） | 2026-12-27 | docs: Update the v5.30 and v5.30-HDZero Taiwan procurement sheets with the 2026-12-27 evening price and stock re-check |
+| 129 | （無新 tag） | 2026-12-27 | docs: Update the Drive folder guide and X40 product standards with the v5.30 design comparison, add the v5.30 print information |
+| 130 | （無新 tag） | 2026-12-28 | docs: Update README and CHANGELOG for the 2026-12-27 evening Drive document updates |
 
 備註：v5.15 先前依 MW 指示暫不納入；2026-12-21 依 MW「同步所有新增的東西」指示補入（第 32 列）。
 

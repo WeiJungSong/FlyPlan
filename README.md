@@ -74,7 +74,7 @@ X-40 Nightmare 1,000 mm 級遙控固定翼的設計、模擬、列印、採購�
 | `v5.30` | X-40 DJI O4 Pro 版：發泡件改成薄殼，附 Bambu Lab X2D 列印專案檔；接線與參數和 v5.29.1 相同 |
 | `v5.23-HDZero` ～ `v5.30-HDZero` | 同版本號機體的 HDZero 圖傳版（設計檔在 `design/hdzero/`） |
 
-目前倉庫已同步至 **v5.30 與 v5.30-HDZero**（2026-12-27 23:01 台北時間的 Drive 內容）；模擬器最新是 v5.27 版。v5.22 依修改順序分成多個 commit：2026-12-22 初版、AUTOLAND 參數、連桿 v2、實機修正；較早的狀態用 `git log -- design/` 查看，實機只用 tag `v5.22` 之後的檔案。
+目前倉庫已同步至 **v5.30 與 v5.30-HDZero**（2026-12-27 23:53 台北時間的 Drive 內容，含當晚更新的採購表、資料夾說明、產品標準與新增的列印資訊）；模擬器最新是 v5.27 版。v5.22 依修改順序分成多個 commit：2026-12-22 初版、AUTOLAND 參數、連桿 v2、實機修正；較早的狀態用 `git log -- design/` 查看，實機只用 tag `v5.22` 之後的檔案。
 
 2026-12-23 先前補入 v5.18 rev3.1、v5.18 rev3.2、v5.19、v5.20、v5.21 設計與驗證檔、v5.18 crash beta 模擬器、v5.20 實景／iOS 原生模擬器及相關文件。
 
@@ -110,7 +110,8 @@ FlyPlan/
 │   ├── manufacturing/ 機體 3D 列印規格與台灣列印服務比較
 │   │                  ＋機殼自印 3D 印表機台灣比較（深度擴充版）與 backup/ 深度擴充前備份
 │   │                  ＋v5.28 自印 3D 印表機比較（2026-12-26，含 PA6-CF 試印件）
-│   ├── standards/     X40 產品標準（現行 v1.6）與 backup/ v1.0、v1.1 備份
+│   │                  ＋v5.30 列印資訊（根目錄，2026-12-27）
+│   ├── standards/     X40 產品標準（現行 v1.6，文末附 v5.30 設計對照）與 backup/ v1.0、v1.1 備份
 │   └── procurement/   v5.0 採購 BOM、v5.14、v5.20、v5.22、v5.25 至 v5.30 與各自 HDZero 版的台灣採購表（每分頁一個 CSV）
 ├── archive/
 │   └── grok_v1/       2026-09 開源 VR FPV 專案，原結構保存
@@ -152,7 +153,7 @@ FlyPlan/
 - v5.23 起有 DJI 與 HDZero 兩條版本線：`design/`、`models/` 是 DJI 版，`design/hdzero/`、`models/hdzero/` 是 HDZero 版，各自逐版覆蓋。兩版資料夾裡相同的腳本、radio 內容、彎折圖與過程資料依 Drive 原樣各存一份，方便單獨取用。
 - v5.23 起的 tools.zip、radio.zip 同樣以解壓後的檔案存放在 `docs/versions/<版本>/`；過程資料與飛行軌跡 zip 依 Drive 原檔放在 `docs/versions/<版本>/過程資料/`。
 - 模擬器最新是 v5.27 版（模擬器 3.0，X40Sim527），組成與還原方式和 X40Sim522 相同：app zip、firmware zip 與 `場景資料/` 的 26 個分割檔，用 `X40Sim527_restore.sh` 組回 1,943 個檔案，步驟見 `X40Sim527 檔案說明.md`；`原始碼_Source/` 只供看差異與歷史，不能單獨編譯。v5.23 至 v5.26、v5.28 至 v5.30 沒有對應的模擬器，App 裡的機體仍是 v5.27。
-- v5.30 起列印件改用 Bambu Studio 專案檔（.3mf），放在 `models/print_3mf/` 與 `models/hdzero/print_3mf/`，檔名去掉版本號；Drive 的「列印與組裝說明」放在 `docs/versions/<版本>/`。Drive 上檔名開頭是「可刪除_有一處數字漏印」的兩個 txt 是印錯的副本，沒有收錄。
+- v5.30 起列印件改用 Bambu Studio 專案檔（.3mf），放在 `models/print_3mf/` 與 `models/hdzero/print_3mf/`，檔名去掉版本號；Drive 的「列印與組裝說明」放在 `docs/versions/<版本>/`。Drive 上檔名開頭是「可刪除_有一處數字漏印」的兩個 txt 是印錯的副本，沒有收錄（2026-12-28 已從 Drive 移到垃圾桶）。
 - v5.27 設計過程的完整原始檔（模型、計算、模擬輸出、CFD 網格與流場）放在 `docs/versions/v5.27/過程資料/過程資料（完整）/`，DJI 與 HDZero 共用一份；第 8 包切成 8 個分割檔，合併方法見同資料夾的說明。
 - v5.26、v5.26-HDZero 沒有提供 `lidar_on.param`（光達選配沒有用新機重新驗證），依慣例從 `design/` 與 `design/hdzero/` 移除，可由 v5.25 的 commit 取回。
 - `docs/procurement/X40_v5.22_台灣採購表/` 的內容在 2026-12-23 更新為先買 HDZero（v5.23-HDZero 的規格），Drive 檔名沒有更改；v5.25 以後的採購看各版本與其 HDZero 版自己的採購表。
