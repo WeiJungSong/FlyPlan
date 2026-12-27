@@ -1,3 +1,7 @@
+// X-40 v5.29.1 parametric airframe: every printed part is that of v5.29 (date 2026-12-27). Only two supplies in the wiring changed, see x40_v5_29_1 "接線圖與線路審查".pdf.
+//   Mass 1896 g, battery centre y = 323 mm for a CG at y = -8.
+//
+// ---- v5.29 header ----
 // X-40 v5.29 parametric airframe = v5.28.1 plus the items below (date 2026-12-27). Both video versions use the same model.
 //   RA. C1, C2: channel 5.6 x 10 mm in the left wall of the battery bay (y 246 .. 414) for the leads of video transmitter and airspeed sensor. Before, they lay across the pack and it could not be taken out.
 //   RB. C1: roof of the bay under the skin bridge 29.5 -> 32 mm (the pack had 0.4 mm of room).
