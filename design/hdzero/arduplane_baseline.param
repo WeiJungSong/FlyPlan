@@ -1,12 +1,16 @@
+# X-40 v5.29.1-HDZero ArduPlane baseline: every parameter value is that of v5.29. v5.29.1 changes only two supplies: servo rail 5.4 .. 5.7 V (was 6 V) and 5.0 V regulator U1 for the height sensor (was a diode).
+#   Wiring: x40_v5_29_1_HDZero "接線圖與線路審查".pdf replaces every older wiring note.
+#
+# ---- v5.29 header ----
 # X-40 v5.29-HDZero ArduPlane baseline: every parameter value is that of v5.28.1. v5.29 changes only mechanical parts and the places of leads and electronics.
 #   RA .. RF: see the header of x40_rc_airframe_v5_29_HDZero_parametric.scad. Wiring: x40_v5_29_HDZero "接線圖與線路審查".pdf replaces every older wiring note.
 #
 # ---- v5.28.1 header ----
 # X-40 v5.28.1-HDZero ArduPlane baseline: every parameter value is that of v5.28, only the wiring notes are corrected.
 #   QJ. Wiring: follow x40_v5_28_1_HDZero "接線圖與線路審查".pdf. It replaces every older wiring note.
-#       Video BEC jumper: 9 V as delivered. The Race V3 takes 4 .. 12 V. Servo BEC jumper: 6 V.
+#       Video BEC jumper: 9 V as delivered. The Race V3 takes 4 .. 12 V. Servo BEC jumper: resistor R12, 5.4 .. 5.7 V (v5.29.1).
 #       Do not fit the wireless module of the flight controller: UART6 (T6 / R6) belongs to the height sensor. T6 and R6 are soldered on the underside before the boards are stacked.
-#       Height sensor: 5V pad -> 1N5819 -> red lead, 4.75 .. 5.1 V at the sensor.
+#       Height sensor: 5V pad and G -> 5.0 V regulator board U1 (ADP3338-5) -> red and black lead, 4.9 .. 5.1 V at the sensor (v5.29.1).
 #       Raspberry Pi: 5 V from the UBEC. The UBEC takes 4S from the ESC pads of the power board through a 2 A fuse, never from the XT60.
 #       ESC signal: S3 / S4 and their G, the black lead ends open at the ESC. The Vx pin of S3 and S4 stays empty.
 #
@@ -27,7 +31,7 @@
 #       Stable in the model at 1.5 times these gains. If the elevons buzz in level flight: PTCH_RATE_P 0.15, PTCH_RATE_I 0.6 (then the landings get harder again).
 #       Roll loop: RLL2SRV_TCONST 0.25, P 0.22, D 0.007, I 0.36 for the longer elevons. Stable at 1.5 times these gains, also with slow servos; at 2 times they start to oscillate. Rocking in 6 m/s side wind 4.1 deg peak to peak (v5.26 3.7, v5.25 5.0).
 #       If a servo buzzes or gets warm: RLL_RATE_D 0.005 and RLL_RATE_P 0.16.
-#   PG. Height sensor TFmini-S on UART6 (T6 / R6; 5 V through a diode, see QJ). AUTOLAND takes the flare height from it; without a reading it goes on with the barometer. No ESC telemetry any more.
+#   PG. Height sensor TFmini-S on UART6 (T6 / R6; 5 V through the regulator board U1, see QJ). AUTOLAND takes the flare height from it; without a reading it goes on with the barometer. No ESC telemetry any more.
 #       No sensor fitted: RNGFND1_TYPE 0, RNGFND_LANDING 0, SERIAL6_PROTOCOL -1.
 #   PH. Reverse thrust as a brake after the touch-down: SERVO_BLH_3DMASK 12, SERVO3 / 4_TRIM 1500, THR_MIN -1, RC8_OPTION 64, USE_REV_THRUST 4096, THR_PASS_STAB 1. While SE is pressed the radio goes back to FBWA (CH6, CH10, CH11, CH12 low), switches to reverse (CH8) and 0.5 s later gives half throttle (CH3 = 42 %): see the radio setup.
 #       Not in MANUAL: there a press in the flare damaged the aircraft (simulation: 48 of 48 at 2 m, 47 of 48 at 1 m, 17 of 48 at 0.5 m wheel height). In FBWA: 48 / 3 / 0 of 48.
@@ -73,7 +77,7 @@
 #       damaged landings (nose over 115 N, one main wheel over 168 N, propeller on the ground or rolled over): calm 0 of 20, side wind 3 m/s 0 of 60, head wind 3 m/s 3 of 50, 5 m/s 5 of 50, 8 m/s 14 of 20.
 #   MH. Compass: calibrate with all hatches closed and the magnets fitted, then COMPASS_OFS and a MAGFit from the log of the first flight. compassmot does not exist in Plane.
 #   MI. The level trim is PTCH_TRIM_DEG (degrees). TRIM_PITCH_CD does not exist in 4.7.3.
-#   MJ. Servo rail: jumper of the servo BEC to 6 V (as delivered 4.9 V: 18 % less torque).
+#   MJ. Servo rail: 5.4 .. 5.7 V, resistor R12 (0805, start with 33 kohm) across the middle and lower pad of the servo BEC jumper. A solder bridge gives 5.9 .. 6.1 V, the servos take 6.0 V.
 #   Radio script: x40s27.lua (there is no x40s24.lua).
 #
 # ---- v5.24 header (where it differs from the items above, v5.25 applies) ----
