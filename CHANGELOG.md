@@ -139,6 +139,7 @@ FlyPlan 版本演進摘要（每版詳細變更見對應 commit message；以 ta
 | 133 | v5.31 | 2026-12-28 | v5.31: Strengthen the thin-shell airframe for hard landings and overspeed pull-ups (root frames, belly strap, carbon strips) |
 | 134 | v5.31-HDZero | 2026-12-28 | v5.31-HDZero: Sync the HDZero variant with the v5.31 strengthened airframe |
 | 135 | （無新 tag） | 2026-12-28 | docs: Update README and CHANGELOG for v5.31 and v5.31-HDZero, add the updated Drive folder guide |
+| 136 | （無新 tag） | 2026-12-28 | docs: Refresh README with v5.31 renders, the current wiring diagram and iOS simulator 3.0 screenshots |
 
 備註：v5.15 先前依 MW 指示暫不納入；2026-12-21 依 MW「同步所有新增的東西」指示補入（第 32 列）。
 
