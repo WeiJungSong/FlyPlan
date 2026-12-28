@@ -134,11 +134,16 @@ FlyPlan 版本演進摘要（每版詳細變更見對應 commit message；以 ta
 | 128 | （無新 tag） | 2026-12-27 | docs: Update the v5.30 and v5.30-HDZero Taiwan procurement sheets with the 2026-12-27 evening price and stock re-check |
 | 129 | （無新 tag） | 2026-12-27 | docs: Update the Drive folder guide and X40 product standards with the v5.30 design comparison, add the v5.30 print information |
 | 130 | （無新 tag） | 2026-12-28 | docs: Update README and CHANGELOG for the 2026-12-27 evening Drive document updates |
+| 131 | （無新 tag） | 2026-12-28 | docs: Correct the location of the v5.14 print specifications and v5.28 printer comparison |
+| 132 | （無新 tag） | 2026-12-28 | docs: Add the X40 v5.30 printer choice re-check (P2S and X2D, 2026-12-28 prices) |
+| 133 | v5.31 | 2026-12-28 | v5.31: Strengthen the thin-shell airframe for hard landings and overspeed pull-ups (root frames, belly strap, carbon strips) |
+| 134 | v5.31-HDZero | 2026-12-28 | v5.31-HDZero: Sync the HDZero variant with the v5.31 strengthened airframe |
+| 135 | （無新 tag） | 2026-12-28 | docs: Update README and CHANGELOG for v5.31 and v5.31-HDZero, add the updated Drive folder guide |
 
 備註：v5.15 先前依 MW 指示暫不納入；2026-12-21 依 MW「同步所有新增的東西」指示補入（第 32 列）。
 
 備註：v5.22 初版（第 72 列）、AUTOLAND 參數（第 74 列）與實機修正（第 78 列）依修改順序分開提交；tag `v5.22` 標在第 78 列，與 Drive「X40 v5.22」資料夾的現行設計檔一致。
 
-備註：v5.23 起分成 DJI 與 HDZero 兩條版本線，同版本號為同一架機體；tag `v5.23` ～ `v5.30` 標在 DJI 版的 commit，`v5.23-HDZero` ～ `v5.30-HDZero` 標在各自的 commit（該版 HDZero 檔案從這個 commit 起才齊全）。
+備註：v5.23 起分成 DJI 與 HDZero 兩條版本線，同版本號為同一架機體；tag `v5.23` ～ `v5.31` 標在 DJI 版的 commit，`v5.23-HDZero` ～ `v5.31-HDZero` 標在各自的 commit（該版 HDZero 檔案從這個 commit 起才齊全）。
 
 備註：v5.30 的設計檔（第 122、123 列）與機身、內翼兩個大型列印檔（第 125、126 列）分開提交；tag `v5.30` 標在第 125 列、`v5.30-HDZero` 標在第 126 列，該版檔案從這兩個 commit 起才齊全。
