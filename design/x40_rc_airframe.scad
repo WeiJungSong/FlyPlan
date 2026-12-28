@@ -1,3 +1,12 @@
+// X-40 v5.31 parametric airframe = v5.30 made strong enough for hard landings and for full stick in an overspeed dive (date 2026-12-28). Both video versions use the same model.
+//   This file holds the solid shapes. The hollow shells and all their reinforcements (closed seam walls, floors under the nacelles, slanted bulkheads, denser ribs, thicker zones) are only in the .3mf project files; their data: print/reinf31.py.
+//   SA. gear_rib: channel walls 1.8 mm, roof and end wall, belly plate runs out to x = 135; its upright plate now stands outside of C3 (x 80 .. 81.2).
+//   SB. gear_strap (PA6-CF, one piece from side to side, two carbon strips 1 x 5 x 157 mm) replaces the two gear_cap.
+//   SC. Groove in the belly of I3 and M1 for two carbon strips 1 x 5 x 250 mm per side (x 94.6 .. 345.5).
+//   SD. root_frame_R / _L: flat PETG frame 1.2 mm between C3 and the inner wing. C3 is 1.35 mm narrower on each side to make room.
+//   Outer shape, spars, hinges, nose leg, wire of the main gear, electronics, wiring and flight controller parameters are those of v5.30.
+//   Mass 1997 g, battery centre y = 317 mm for a CG at y = -8.
+//
 // X-40 v5.30 parametric airframe = v5.29.1 with the changes for real thin-shell printing on the Bambu Lab X2D (date 2026-12-27). Both video versions use the same model.
 //   This file holds the solid shapes. The hollow shells (0.45 mm skin, ribs, glue flanges, inside fins, pointed roofs of tunnels and spar bores, open bay ceilings) are only in the .3mf project files.
 //   SA. C2 is split at the nose rib into C2a (rear) and C2b (front). In one piece the wall over the slot of nose_rib had to be printed in the air.
@@ -517,9 +526,12 @@ gear_bend_r   = 7;       // bend radius (wire centre line)
 gear_coil_n   = 1.1; gear_coil_d = 24.5; gear_coil_z = -44;   // v5.27 PB (as v5.25): one coil below the belly, axis fore-aft, wound so that the landing load closes it
 gear_xw       = 160;     // wheel centre (v5.23: 112): wider track, softer leg, does not tip over when one motor stops on the ground
 gear_rib_p    = 1.2;     // rib plate in the C3 / I3 joint
-gear_rib_t    = 1.2;     // wall of the wire saddle
+gear_rib_t    = 1.8;     // v5.31 SA: wall of the wire saddle (v5.30: 1.2)
 gear_rib_b    = 1.2;     // belly plate, flush with the skin
-gear_cap_t    = 2.0;     // screwed cap, stands 2 mm proud of the belly
+gear_cap_t    = 2.0;     // v5.31 SB: gear_strap, one piece from side to side in place of the two caps, stands 2 mm proud of the belly
+gear_strap_w  = 17.7;    // width between the two screwed ends
+gear_tongue_x = 135;     // v5.31 SA: the belly plate of gear_rib runs out to here under the inner wing
+strip_t = 1.0; strip_w = 10.4; strip_x0 = 94.6; strip_x1 = 345.5;     // v5.31 SB / SC: two pultruded carbon strips 1 x 5 mm side by side
 gear_rib_c    = 0.15;    // glue gap
 gear_cap_screws = [[72.5, gear_slot_y - 7.9], [72.5, gear_slot_y + 7.9]];
 steer_z = 26.1;   // v5.28 QD: middle of the steering arm
@@ -892,14 +904,25 @@ module below0() { translate([-700, -700, -300]) cube([1400, 1400, 300]); }
 module gear_rib_2d(c) { polygon([[gear_slot_y - 30 - c, -60], [gear_slot_y + 30 + c, -60], [gear_slot_y + 30 + c, -16], [gear_slot_y + 14 + c, 12 + c], [gear_slot_y - 14 - c, 12 + c], [gear_slot_y - 30 - c, -16]]); }   // (y, z)
 module gear_belt(x0, x1, w, c) { translate([x0 - c, gear_slot_y - w - c, -150]) cube([x1 - x0 + 2*c, 2*(w + c), 150]); }
 module gear_rib_env(s, c = 0) {   // outer shape, grown by c
-    zr = gear_run_z + gear_wire_d/2 + 0.2 + 1.6 + c; w = gear_wire_d/2 + 0.2 + gear_rib_t + c;
+    zr = gear_run_z + gear_wire_d/2 + 0.2 + gear_rib_t + c; w = gear_wire_d/2 + 0.2 + gear_rib_t + c;
     mirror([s < 0 ? 1 : 0, 0, 0]) {
-        translate([80 - gear_rib_p - c, 0, 0]) rotate([90, 0, 90]) linear_extrude(height = gear_rib_p + c) gear_rib_2d(c);
-        translate([67 - c, gear_slot_y - w, -60]) cube([27 + 2*c, 2*w, 60 + zr]);
+        translate([80, 0, 0]) rotate([90, 0, 90]) linear_extrude(height = gear_rib_p + c) gear_rib_2d(c);      // v5.31: on the outer face of root_frame (v5.30: x 78.8 .. 80)
+        translate([67 - c, gear_slot_y - w, -60]) cube([27.25 + 2*c, 2*w, 60 + zr]);
         for (p = gear_cap_screws) translate([p[0], p[1], -60]) cylinder(h = 60 - 17 + c, d = 7.6 + 2*c, $fn = 32);      // screw bosses
-        intersection() { depth_band(-1, -1, gear_rib_b + c); union() { gear_belt(62, 99, 15, c); gear_belt(75, 80, 30, c); } translate([0, -700, -300]) cube([140, 1400, 300]); }   // belly plate
+        intersection() { depth_band(-1, -1, gear_rib_b + c); union() { gear_belt(62, 99, 15, c); gear_belt(75, 81.2, 30, c); gear_tongue_2d(c); } translate([0, -700, -300]) cube([140, 1400, 300]); }   // belly plate
+        if (c > 0) {      // the recess in the foam: its front edge slopes at 45 deg (steps of 0.35 mm), so it prints without support
+            for (k = [1:3]) intersection() { depth_band(-1, -1, gear_rib_b + c - 0.35*k); translate([0, 0.35*k, 0]) union() { gear_belt(62, 99, 15, c); gear_belt(75, 81.2, 30, c); gear_tongue_2d(c); } translate([0, -700, -300]) cube([140, 1400, 300]); }
+            for (k = [1:3]) intersection() { depth_band(-1, -1, strip_t + 0.05 + gear_rib_b + c - 0.35*k); translate([0, 0.35*k, 0]) intersection() { gear_tongue_2d(c); gear_belt(94, 140, 8.5, c); } translate([0, -700, -300]) cube([140, 1400, 300]); }
+        }
+        intersection() { depth_band(-1, -1, strip_t + 0.05 + gear_rib_b + c); intersection() { gear_tongue_2d(c); gear_belt(94, 140, 8.5, c); } translate([0, -700, -300]) cube([140, 1400, 300]); }   // v5.31: thicker over the outer strips, they lie flush in a groove
     }
 }
+module gear_tongue_2d(c) { translate([0, 0, -150]) linear_extrude(height = 150) offset(delta = c) polygon([[93, gear_slot_y - 15], [gear_tongue_x, gear_slot_y - 4.5], [gear_tongue_x, gear_slot_y + 4.5], [93, gear_slot_y + 15]]); }
+module belly_strip_cut(s) {   // v5.31 SC: groove for two carbon strips 1 x 5 mm, side by side, from the end of the wire channel to x = 345 (I3 and M1; crosses the joint x = 290)
+    mirror([s < 0 ? 1 : 0, 0, 0]) for (k = [0:2]) intersection() { depth_band(-1, -1, strip_t + 0.05 - 0.35*k); translate([strip_x0, gear_slot_y - strip_w/2, -150]) cube([strip_x1 - strip_x0, strip_w + 0.35*k, 200]); }
+}
+module belly_strip(s) { intersection() { mirror([s < 0 ? 1 : 0, 0, 0]) translate([strip_x0 + 0.2, gear_slot_y - 5, -150]) cube([strip_x1 - strip_x0 - 0.4, 10, 200]); outer(); depth_band(-1, -1, strip_t); } }   // reference: two carbon strips 1 x 5 x 250
+module strap_strips() { intersection() { translate([-78.5, gear_slot_y - 5, -150]) cube([157, 10, 150]); depth_band(-1, -gear_cap_t, -gear_cap_t + strip_t); } }   // reference: two carbon strips 1 x 5 x 157
 module gear_wire_slot() { w = gear_wire_d/2 + 0.45; translate([-70, gear_slot_y - w, -60]) cube([140, 2*w, 60 + gear_run_z + gear_wire_d/2 + 0.3]); }   // free space of the centre run, close it with clear tape
 module main_gear_cuts(s) { gear_rib_env(s, gear_rib_c); gear_wire_slot(); }
 module gear_rib(s) {   // PETG, print on the belly plate with a brim
@@ -908,15 +931,24 @@ module gear_rib(s) {   // PETG, print on the belly plate with a brim
         intersection() { gear_rib_env(s); outer(); }
         mirror([m, 0, 0]) translate([60, gear_slot_y - gear_wire_d/2 - 0.2, -60]) cube([gear_xr + gear_wire_d/2 + 0.2 - 60, gear_wire_d + 0.4, 60 + gear_run_z + gear_wire_d/2 + 0.2]);
         for (p = gear_cap_screws) translate([s*p[0], p[1], -60]) cylinder(h = 60 - 18.5, d = 4.0, $fn = 24);          // M3 heat-set insert, 5 mm long, opens at the belly
+        belly_strip_cut(s);
     }
 }
-module gear_cap(s) {   // PETG, two M3 x 8; the tongue holds the wire up against the saddle
+// v5.31 SD: flat PETG frame, 1.2 mm, glued between C3 and the inner wing (both sides of the joint x = 80). It carries the wheel load from gear_rib to the main tube, the upper and the lower skin;
+// in v5.30 this joint was two foam skins of 0.45 mm. Outline from cad/frame31.py (cross section of the aircraft at x = 80), in (y, z).
+root_frame_pts = [[-141.8,-1.15],[-141.75,-0.97],[-141.58,-0.85],[-139.96,-0.81],[-137.94,-0.01],[-136.41,1.49],[-135.6,3.35],[-135.56,3.56],[-135.57,5.62],[-136.36,7.5],[-136.47,7.66],[-137.89,9.06],[-138.08,9.19],[-139.98,9.97],[-141.56,10.03],[-141.71,10.11],[-141.79,10.26],[-141.8,33.42],[-141.73,33.61],[-141.56,33.72],[-128.31,35.28],[-100.67,38.34],[-72.85,41.17],[-45.03,43.69],[-17.38,45.83],[9.92,47.5],[36.74,48.65],[62.87,49.21],[77.49,49.17],[77.69,49.11],[77.79,48.93],[77.8,-27.65],[77.73,-27.85],[77.56,-27.95],[62.88,-28.04],[36.8,-28.04],[9.95,-27.93],[-17.55,-27.7],[-17.72,-27.65],[-17.84,-27.48],[-17.86,-26.15],[-17.96,-25.97],[-18.12,-25.91],[-43.16,-25.47],[-43.33,-25.37],[-43.4,-25.17],[-43.4,-5.9],[-43.49,-5.69],[-43.7,-5.6],[-52.3,-5.6],[-52.47,-5.65],[-52.58,-5.79],[-52.6,-25.01],[-52.67,-25.2],[-52.85,-25.31],[-77.87,-24.89],[-78.06,-24.97],[-78.14,-25.13],[-78.16,-26.55],[-78.29,-26.71],[-78.46,-26.76],[-100.9,-26.28],[-128.26,-25.53],[-141.54,-25.09],[-141.73,-24.98],[-141.8,-24.79],[26.26,22.28],[25.68,22.28],[25.11,22.16],[24.57,21.93],[24.09,21.61],[23.68,21.19],[23.35,20.71],[23.13,20.17],[23.01,19.57],[23.0,-17.99],[23.06,-18.6],[23.23,-19.16],[23.51,-19.67],[23.89,-20.12],[24.31,-20.48],[24.83,-20.76],[25.13,-20.87],[25.71,-20.98],[36.82,-21.04],[67.81,-21.01],[68.41,-20.95],[68.97,-20.77],[69.49,-20.49],[69.94,-20.12],[70.31,-19.66],[70.58,-19.14],[70.74,-18.58],[70.8,-18.0],[70.8,39.19],[70.74,39.8],[70.57,40.36],[70.29,40.87],[69.91,41.33],[69.46,41.7],[68.94,41.97],[68.38,42.14],[67.8,42.2],[62.9,42.21],[36.94,41.65],[28.57,41.27],[27.76,41.04],[27.23,40.73],[26.62,40.14],[26.3,39.62],[26.04,38.81],[26.0,38.2],[26.15,37.37],[26.39,36.83],[43.39,6.93],[43.81,6.45],[44.26,6.11],[44.55,5.95],[45.12,5.74],[46.48,5.55],[47.25,5.35],[47.96,5.1],[48.61,4.79],[49.29,4.38],[49.89,3.93],[50.42,3.45],[50.96,2.86],[51.38,2.29],[51.74,1.69],[52.1,0.96],[52.35,0.25],[52.54,-0.48],[52.65,-1.22],[52.69,-1.98],[52.65,-2.73],[52.55,-3.48],[52.36,-4.21],[52.11,-4.92],[51.79,-5.61],[51.41,-6.25],[50.96,-6.86],[50.45,-7.42],[49.89,-7.93],[49.29,-8.38],[48.64,-8.77],[47.96,-9.1],[47.21,-9.36],[46.48,-9.55],[45.73,-9.65],[44.98,-9.69],[44.22,-9.65],[43.48,-9.54],[42.79,-9.36],[41.99,-9.07],[41.36,-8.77],[40.71,-8.38],[40.14,-7.96],[39.58,-7.45],[39.07,-6.89],[38.62,-6.29],[38.21,-5.61],[37.9,-4.96],[37.65,-4.25],[37.45,-3.48],[37.35,-2.78],[37.31,-2.02],[37.35,-1.22],[37.46,-0.48],[37.65,0.25],[37.89,0.92],[38.23,1.69],[38.38,2.27],[38.39,3.13],[38.16,3.93],[28.46,21.01],[28.08,21.45],[27.6,21.83],[26.83,22.18],[48.14,-1.39],[47.96,-0.79],[47.67,-0.23],[47.27,0.25],[46.79,0.65],[46.24,0.95],[45.64,1.13],[45.01,1.2],[44.39,1.14],[43.79,0.96],[43.23,0.67],[42.75,0.27],[42.35,-0.21],[42.05,-0.76],[41.87,-1.36],[41.8,-1.99],[41.86,-2.61],[42.04,-3.21],[42.33,-3.77],[42.73,-4.25],[43.21,-4.65],[43.76,-4.95],[44.36,-5.13],[44.99,-5.2],[45.61,-5.14],[46.21,-4.96],[46.77,-4.67],[47.25,-4.27],[47.65,-3.79],[47.95,-3.24],[48.13,-2.64],[48.2,-2.01],[15.39,-20.6],[15.91,-20.26],[16.31,-19.86],[16.5,-19.6],[16.76,-19.11],[16.87,-18.81],[17.0,-17.95],[17.0,19.1],[16.94,19.69],[16.77,20.25],[16.49,20.76],[16.12,21.21],[15.67,21.58],[15.16,21.86],[14.6,22.03],[14.02,22.09],[13.16,21.97],[12.39,21.63],[11.91,21.25],[11.38,20.56],[-9.36,-16.31],[-9.67,-17.13],[-9.73,-17.45],[-9.74,-18.02],[-9.64,-18.6],[-9.53,-18.91],[-9.26,-19.43],[-8.91,-19.87],[-8.67,-20.09],[-8.18,-20.43],[-7.63,-20.65],[-7.05,-20.77],[13.98,-20.95],[14.59,-20.89],[-15.7,-8.68],[-15.19,-8.96],[-14.63,-9.14],[-14.05,-9.2],[-13.44,-9.15],[-12.88,-8.99],[-12.15,-8.57],[-11.73,-8.17],[-11.38,-7.67],[13.33,36.3],[13.45,36.59],[13.57,37.16],[13.59,37.74],[13.49,38.31],[13.29,38.85],[12.98,39.34],[12.58,39.77],[12.12,40.11],[11.31,40.43],[10.46,40.52],[-14.19,39.01],[-14.79,38.91],[-15.59,38.56],[-16.09,38.17],[-16.62,37.48],[-16.87,36.9],[-16.98,36.33],[-17.0,36.01],[-17.0,-6.2],[-16.94,-6.8],[-16.66,-7.6],[-16.32,-8.11],[-59.6,1.09],[-59.51,1.31],[-59.29,1.4],[-36.71,1.4],[-36.56,1.36],[-36.44,1.24],[-36.4,1.09],[-36.4,-15.65],[-36.27,-16.52],[-35.9,-17.31],[-35.53,-17.76],[-35.08,-18.13],[-34.32,-18.5],[-33.76,-18.62],[-26.04,-18.77],[-25.18,-18.65],[-24.87,-18.55],[-24.37,-18.29],[-23.89,-17.9],[-23.53,-17.46],[-23.36,-17.18],[-23.06,-16.37],[-23.0,-15.78],[-23.01,-13.32],[-23.06,-13.0],[-23.23,-12.44],[-42.89,34.74],[-43.16,35.25],[-43.53,35.7],[-43.98,36.08],[-44.49,36.36],[-45.05,36.53],[-45.66,36.6],[-51.1,36.1],[-51.9,35.82],[-52.4,35.49],[-52.82,35.08],[-53.17,34.56],[-73.36,-13.86],[-73.52,-14.4],[-73.59,-14.98],[-73.57,-15.3],[-73.46,-15.87],[-73.25,-16.39],[-72.93,-16.88],[-72.72,-17.12],[-72.27,-17.49],[-71.49,-17.87],[-70.65,-18.01],[-62.37,-18.14],[-61.78,-18.03],[-61.2,-17.8],[-60.51,-17.3],[-60.13,-16.84],[-59.96,-16.56],[-59.74,-16.04],[-59.66,-15.72],[-59.6,-15.15],[-35.7,36.04],[-35.94,35.49],[-36.06,34.91],[-36.06,34.31],[-35.94,33.7],[-28.65,16.19],[-28.32,15.7],[-27.91,15.29],[-27.42,14.96],[-26.88,14.73],[-26.3,14.62],[-25.72,14.61],[-25.14,14.73],[-24.6,14.95],[-24.08,15.29],[-23.51,15.92],[-23.22,16.47],[-23.06,17.0],[-23.01,17.32],[-23.0,35.13],[-23.12,35.98],[-23.35,36.54],[-23.87,37.24],[-24.56,37.77],[-25.38,38.07],[-26.22,38.13],[-33.62,37.54],[-34.19,37.37],[-34.94,36.94],[-35.37,36.53],[-76.64,32.43],[-76.87,31.86],[-77.0,30.99],[-76.98,7.69],[-76.87,7.12],[-76.64,6.57],[-76.31,6.09],[-75.89,5.67],[-75.4,5.35],[-74.86,5.13],[-74.28,5.01],[-73.7,5.02],[-73.15,5.12],[-72.84,5.23],[-72.11,5.67],[-71.68,6.1],[-71.23,6.84],[-61.26,30.77],[-61.05,31.61],[-61.04,32.23],[-61.15,32.77],[-61.37,33.32],[-61.54,33.6],[-61.91,34.05],[-62.36,34.42],[-62.88,34.7],[-63.44,34.87],[-63.99,34.93],[-72.16,34.2],[-74.58,33.94],[-75.14,33.77],[-75.68,33.48],[-76.13,33.11],[-121.61,27.67],[-121.83,27.13],[-121.91,26.82],[-121.95,25.95],[-121.83,25.38],[-121.63,24.87],[-121.11,24.15],[-88.15,-9.42],[-87.67,-9.81],[-87.16,-10.09],[-86.59,-10.27],[-86.0,-10.32],[-85.42,-10.27],[-84.85,-10.1],[-84.33,-9.82],[-83.88,-9.44],[-83.5,-8.98],[-83.23,-8.46],[-83.06,-7.9],[-83.0,-7.32],[-83.0,29.77],[-83.06,30.38],[-83.24,30.94],[-83.52,31.46],[-83.89,31.91],[-84.35,32.28],[-85.12,32.65],[-85.7,32.76],[-86.3,32.76],[-99.94,31.37],[-119.29,29.23],[-119.88,29.11],[-120.64,28.74],[-121.11,28.35],[-133.53,-17.86],[-132.76,-18.25],[-131.89,-18.41],[-100.72,-19.28],[-93.67,-19.42],[-93.34,-19.38],[-92.77,-19.21],[-92.25,-18.94],[-91.79,-18.57],[-91.41,-18.12],[-91.12,-17.6],[-90.95,-17.07],[-90.88,-16.48],[-90.93,-15.89],[-91.09,-15.32],[-91.36,-14.8],[-91.75,-14.32],[-129.65,24.29],[-130.1,24.67],[-130.62,24.95],[-131.18,25.13],[-131.77,25.19],[-132.35,25.14],[-132.92,24.98],[-133.44,24.7],[-133.9,24.33],[-134.28,23.88],[-134.56,23.36],[-134.74,22.8],[-134.8,22.2],[-134.8,-15.42],[-134.74,-16.0],[-134.47,-16.79],[-134.14,-17.29]];
+root_frame_paths = [[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65],[66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177],[178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209],[210,211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,240,241,242,243],[244,245,246,247,248,249,250,251,252,253,254,255,256,257,258,259,260,261,262,263,264,265,266,267,268,269,270,271,272,273,274,275],[276,277,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,301,302,303,304,305,306,307,308,309,310,311,312,313,314,315,316,317,318,319,320,321,322,323,324,325,326,327,328,329,330,331,332,333],[334,335,336,337,338,339,340,341,342,343,344,345,346,347,348,349,350,351,352,353,354,355,356,357,358,359,360,361,362,363],[364,365,366,367,368,369,370,371,372,373,374,375,376,377,378,379,380,381,382,383,384,385,386,387,388,389,390,391,392,393,394,395,396],[397,398,399,400,401,402,403,404,405,406,407,408,409,410,411,412,413,414,415,416,417,418,419,420,421,422,423,424,425,426,427,428,429,430],[431,432,433,434,435,436,437,438,439,440,441,442,443,444,445,446,447,448,449,450,451,452,453,454,455,456,457,458,459,460,461,462,463,464]];
+module root_frame(s) { mirror([s < 0 ? 1 : 0, 0, 0]) translate([80 - root_frame_t, 0, 0]) rotate([90, 0, 90]) linear_extrude(height = root_frame_t) polygon(points = root_frame_pts, paths = root_frame_paths); }
+root_frame_t = 1.2;
+module gear_strap() {   // v5.31 SB: PA6-CF, four M3 x 8, print standing on its rear edge (ends and middle in one line there, no support). Takes the side pull of both wheel legs across the belly and closes the wire slot; the tongues hold the wire up against the saddle.
+    // Two carbon strips 1 x 5 x 157 mm are glued side by side into the groove on the outside.
     difference() {
         union() {
-            intersection() { depth_band(-1, -gear_cap_t, 0); mirror([s < 0 ? 1 : 0, 0, 0]) gear_belt(66.5, 78.5, 12, 0); }
-            intersection() { mirror([s < 0 ? 1 : 0, 0, 0]) translate([67.5, gear_slot_y - gear_wire_d/2, -60]) cube([11, gear_wire_d, 60 + gear_run_z - gear_wire_d/2 - 0.1]); outer(); }
+            intersection() { depth_band(-1, -gear_cap_t, 0); union() { for (s = [0, 1]) mirror([s, 0, 0]) gear_belt(66.5, 78.5, 12, 0); translate([-67, gear_slot_y - 12, -150]) cube([134, gear_strap_w, 150]); } }
+            for (s = [0, 1]) intersection() { mirror([s, 0, 0]) translate([67.5, gear_slot_y - gear_wire_d/2, -60]) cube([11, gear_wire_d, 60 + gear_run_z - gear_wire_d/2 - 0.1]); outer(); }
         }
-        for (p = gear_cap_screws) translate([s*p[0], p[1], -60]) { cylinder(h = 60, d = 3.4, $fn = 20); }
+        intersection() { depth_band(-1, -gear_cap_t - 1, -gear_cap_t + strip_t + 0.05); translate([-79, gear_slot_y - strip_w/2, -150]) cube([158, strip_w, 150]); }
+        for (s = [-1, 1], p = gear_cap_screws) translate([s*p[0], p[1], -60]) cylinder(h = 60, d = 3.4, $fn = 20);
     }
 }
 
@@ -1033,7 +1065,7 @@ module bays() {
     // v5.28 QD: the push rod runs in the open hatch, slot removed
     //                        // straight pushrod slot servo (162) -> arm (202)
     // v5.0: main gear grooves, flush clamp seats, insert pockets
-    for (s = [-1,1]) main_gear_cuts(s);
+    for (s = [-1,1]) { main_gear_cuts(s); belly_strip_cut(s); }
     nose_rib_cuts();   // v5.25 MD
     for (v = [vent_fc]) translate([v[0] - v[2]/2, v[1] - v[3]/2, -60]) cube([v[2], v[3], 60 + v[4]]);                      // v5.24 LD
     translate([lidar_pos[0] - lidar_l/2, lidar_pos[1] - lidar_w/2, -60]) cube([lidar_l, lidar_w, 60 + lidar_top]);                        // v5.24 LE: pocket of the TFmini-S, looks down
@@ -1510,7 +1542,7 @@ echo(str("v5.24 gear: main axle z = ", z_axle_main, ", nose contact (y, z) = ", 
 // v4.4 print split (220 x 220 x 250 mm bed). Grid cells: [name, x0, x1, y0, y1]
 BIG = 800;
 CELLS = [
-  ["C1", -80,  80,  298,  BIG], ["C2a", -80, 80,  78, 201.25], ["C2b", -80, 80, 202.75, 298], ["C3", -80, 80, -142, 78],
+  ["C1", -80,  80,  298,  BIG], ["C2a", -80, 80,  78, 201.25], ["C2b", -80, 80, 202.75, 298], ["C3", -78.65, 78.65, -142, 78],
   ["C4", -80,  80, -362, -142], ["C5", -80, 80, -BIG, -362],
   ["I1_R", 80, 290,  222,  BIG], ["I2_R", 80, 290,    2, 222], ["I3_R", 80, 290, -218,    2], ["I4_R", 80, 290, -BIG, -218],  // I4 keeps motor + aft nacelle with the wing
   ["M1_R", 290, 500, -180, BIG], ["M2_R", 290, 500, -BIG, -180],
@@ -1578,7 +1610,12 @@ else if (part == "motor_mount")          motor_mount();          // v5.26 NB
 else if (part == "motor_plate")          motor_plate();          // v5.26 NB
 else if (part == "gear_rib_R")       gear_rib(1);   // v5.24 LA
 else if (part == "gear_rib_L")       gear_rib(-1);
-else if (part == "gear_cap_R")           gear_cap(1);
+else if (part == "root_frame_R")     root_frame(1);       // v5.31 SD
+else if (part == "root_frame_L")     root_frame(-1);
+else if (part == "belly_strip_R")    belly_strip(1);      // reference: carbon, not printed
+else if (part == "belly_strip_L")    belly_strip(-1);
+else if (part == "strap_strips")     strap_strips();      // reference: carbon, not printed
+else if (part == "gear_strap")           gear_strap();        // v5.31 SB
 else if (part == "gear_wire_form")       gear_wire_form();   // reference: not printed
 else if (part == "camera_seat" || part == "camera_seat_DJI") camera_seat(cam_dji);
 else if (part == "camera_seat_HDZero")   camera_seat(cam_hdz);
@@ -1593,5 +1630,4 @@ else if (part == "antenna_stalk_L")      antenna_stalk(-1);
 else if (part == "antenna_stalk_HDZero") antenna_stalk(1, hdz_coax_d);
 else if (part == "antenna_blank_L")      antenna_blank(-1);
 else if (part == "gear_preview")         gear_preview();
-else if (part == "gear_cap_L")           gear_cap(-1);
 else for (c = CELLS) if (c[0] == part) intersection() { body_core(); cell(c); }
