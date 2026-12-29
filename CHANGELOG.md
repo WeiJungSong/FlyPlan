@@ -142,11 +142,14 @@ FlyPlan 版本演進摘要（每版詳細變更見對應 commit message；以 ta
 | 136 | （無新 tag） | 2026-12-28 | docs: Refresh README with v5.31 renders, the current wiring diagram and iOS simulator 3.0 screenshots |
 | 137 | （無新 tag） | 2026-12-28 | docs: Add the X40 airframe weight-reduction assessment and update the Drive folder guide |
 | 138 | （無新 tag） | 2026-12-28 | docs: Update README and CHANGELOG for the weight-reduction assessment |
+| 139 | v5.32 | 2026-12-29 | v5.32: Cut 81 g from the airframe (0.38 mm walls, 4.0 mm gear wire, taped hatches) and reinforce the outer wing against surface suction |
+| 140 | v5.32-HDZero | 2026-12-29 | v5.32-HDZero: Sync the HDZero variant with the v5.32 lighter airframe |
+| 141 | （無新 tag） | 2026-12-29 | docs: Update README and CHANGELOG for v5.32 and v5.32-HDZero, add the updated Drive folder guide |
 
 備註：v5.15 先前依 MW 指示暫不納入；2026-12-21 依 MW「同步所有新增的東西」指示補入（第 32 列）。
 
 備註：v5.22 初版（第 72 列）、AUTOLAND 參數（第 74 列）與實機修正（第 78 列）依修改順序分開提交；tag `v5.22` 標在第 78 列，與 Drive「X40 v5.22」資料夾的現行設計檔一致。
 
-備註：v5.23 起分成 DJI 與 HDZero 兩條版本線，同版本號為同一架機體；tag `v5.23` ～ `v5.31` 標在 DJI 版的 commit，`v5.23-HDZero` ～ `v5.31-HDZero` 標在各自的 commit（該版 HDZero 檔案從這個 commit 起才齊全）。
+備註：v5.23 起分成 DJI 與 HDZero 兩條版本線，同版本號為同一架機體；tag `v5.23` ～ `v5.32` 標在 DJI 版的 commit，`v5.23-HDZero` ～ `v5.32-HDZero` 標在各自的 commit（該版 HDZero 檔案從這個 commit 起才齊全）。
 
 備註：v5.30 的設計檔（第 122、123 列）與機身、內翼兩個大型列印檔（第 125、126 列）分開提交；tag `v5.30` 標在第 125 列、`v5.30-HDZero` 標在第 126 列，該版檔案從這兩個 commit 起才齊全。
