@@ -1,3 +1,12 @@
+// X-40 v5.32-HDZero parametric airframe = v5.31 made lighter, plan 2 of the weight study (date 2026-12-29). Both video versions use the same model.
+//   This file holds the solid shapes. The hollow shells and all their reinforcements are only in the .3mf project files; their data: print/reinf32.py.
+//   TA. Main gear wire 4.0 mm, coil 24 mm mean diameter (20 mm mandrel). Channels of gear_rib, gear_strap, C3 and I3 and the cut-out of root_frame follow it.
+//   TB. 12 small hatches are closed with taped PET sheets 0.1 mm (list TAPED): no ledge, no magnets, no printed cover. module sheet(name) shows the sheet.
+//   TC. cover_steer and cover_fc hold with a front tongue 16 x 4 mm and two magnet pairs at the rear edge. 12 magnet pairs in the aircraft (44 before).
+//   TD. rod_stop: printed rings 5 x 5 mm (PA6-CF), glued on the elevon rods in place of 8 steel collars.
+//   Foam walls 0.38 mm also in C1, C4, I1, I3 and M2 (only in the .3mf files). Outer shape, spars, hinges, nose leg and electronics are those of v5.31.
+//   Mass 1899 g, battery centre y = 322 mm.
+//
 // X-40 v5.31-HDZero parametric airframe = v5.30 made strong enough for hard landings and for full stick in an overspeed dive (date 2026-12-28). Both video versions use the same model.
 //   This file holds the solid shapes. The hollow shells and all their reinforcements (closed seam walls, floors under the nacelles, slanted bulkheads, denser ribs, thicker zones) are only in the .3mf project files; their data: print/reinf31.py.
 //   SA. gear_rib: channel walls 1.8 mm, roof and end wall, belly plate runs out to x = 135; its upright plate now stands outside of C3 (x 80 .. 81.2).
@@ -517,13 +526,13 @@ lead_x0 = -28.5; lead_y0 = 246; lead_y1 = 414; lead_z0 = 1; lead_z1 = 11;     //
 bar_y = 355; bar_w = 20; bar_t = 2.4; bar_z = 31.2;                          // RC: battery_bar across the bay, under side at bar_z; the pack ends at z 29.15, 3 mm EVA in between (squeezed to 2)
 bar_tab = 12; bar_e = 3.0; bar_slide = 13;   // two end tabs 12 mm wide reach 3 mm behind the bay walls; the bar goes straight down 13 mm further aft and slides forward under the roof of the rails
 /* [Landing gear] */
-gear_wire_d   = 4.5;     // v5.27 PB: 4.5 mm SWP-B with one coil per side again (limit 168 N on one wheel, v5.26 4.0 mm without a coil 113 N); contact 8 mm lower. // v5.26 NC: 4.0 mm SWP-B without a coil at 1.6 kg: 1100 MPa at 2.0 m/s on one wheel, 91 N (v5.25: 975 MPa, 107 N), 42 g instead of 73 g // v5.25 MB: 4.5 mm SWP-B (v5.24: 4.0): elastic up to 2.0 m/s on one wheel instead of 1.8, 20 % less travel at the same sink rate = more propeller clearance
+gear_wire_d   = 4.0;     // v5.32 TA: 4.0 mm SWP-B, one coil per side, stays straight up to 118 N on one wheel; in a harder landing the wire bends first and is changed (v5.31: 4.5 mm, 168 N, 17 g more).  Older: // v5.27 PB: 4.5 mm SWP-B with one coil per side again (limit 168 N on one wheel, v5.26 4.0 mm without a coil 113 N); contact 8 mm lower. // v5.26 NC: 4.0 mm SWP-B without a coil at 1.6 kg: 1100 MPa at 2.0 m/s on one wheel, 91 N (v5.25: 975 MPa, 107 N), 42 g instead of 73 g // v5.25 MB: 4.5 mm SWP-B (v5.24: 4.0): elastic up to 2.0 m/s on one wheel instead of 1.8, 20 % less travel at the same sink rate = more propeller clearance
 gear_y_main   = -53.0;     // v5.27 PB: main wheel plane, 45 mm behind the CG (v5.26: -46)
 gear_slot_y   = -48.0;     // plane of the centre run (the coils walk 5 mm aft to the wheel plane)
 gear_run_z    = -10;     // centre run of the wire, straight from side to side inside the belly slot
 gear_xr       = 90;      // the wire bends down here and leaves the belly
 gear_bend_r   = 7;       // bend radius (wire centre line)
-gear_coil_n   = 1.1; gear_coil_d = 24.5; gear_coil_z = -44;   // v5.27 PB (as v5.25): one coil below the belly, axis fore-aft, wound so that the landing load closes it
+gear_coil_n   = 1.1; gear_coil_d = 24.0; gear_coil_z = -44;   // wound on the same 20 mm mandrel.  v5.27 PB (as v5.25): one coil below the belly, axis fore-aft, wound so that the landing load closes it
 gear_xw       = 160;     // wheel centre (v5.23: 112): wider track, softer leg, does not tip over when one motor stops on the ground
 gear_rib_p    = 1.2;     // rib plate in the C3 / I3 joint
 gear_rib_t    = 1.8;     // v5.31 SA: wall of the wire saddle (v5.30: 1.2)
@@ -754,6 +763,13 @@ module outer() { union() { main_body(); nacelles(); fins(); skids(); camera_blis
 
 
 // vertical prism through everything (footprint centered at [x, y])
+/* v5.32 TB: hatches that are opened only for repairs are closed with a sheet of white PET, 0.1 mm, taped on all four sides (12 mm clear tape on a base layer of the same tape that stays on the skin).
+   No ledge in the airframe, no printed cover, no magnets: a smaller opening and 24 g less.  The sheet laps 7 mm over the skin (4.5 .. 6 mm where a neighbour is close). */
+sheet_t = 0.1;
+TAPED = ["gps", "pi", "esc_R", "esc_L", "servo", "elevon_servo_R", "elevon_servo_L", "elevon_servo2_R", "elevon_servo2_L", "rservo_R", "rservo_L", "rx"];
+function taped(n) = search([n], TAPED, 1)[0] != [];
+function is_eservo(h) = h[5] < 0 && abs(h[0]) > 390;
+function lap(h) = h[6] == "rx" ? [5, 7, 7, 7] : h[6] == "pi" ? [7, 7, 4.5, 7] : h[6] == "servo" ? [7, 7, 7, 4.5] : is_eservo(h) ? [7, 7, 6, 7] : [7, 7, 7, 7];   // x-, x+, y-, y+
 module prism(x, y, w, l, z0 = -300, z1 = 300) { translate([x - w/2, y - l/2, z0]) cube([w, l, z1 - z0]); }
 
 
@@ -761,20 +777,20 @@ module prism(x, y, w, l, z0 = -300, z1 = 300) { translate([x - w/2, y - l/2, z0]
 HATCHES = [   // [x, y, w, l, z_floor, side, name, ledge_x, ledge_y]  (v4.6: 7 mm ledge for 5x1.5 mm magnets)
   [0,       399.5, 46, 141,  25,  1, "nose",            7, 3],   // v5.2: opening y 329..470 = battery bay rear wall .. nose (pack drops straight in)
   [0,       286,   42,  66,  20,  1, "avionics",       7, 3],   // v5.26 ND: y 253..319, over the battery leads; a Raspberry Pi Zero 2 W (65 x 30 mm, optional) fits here on top of the pack (v5.25: 220..319)
-  [gps_pos[0], gps_pos[1], 26.6, 26.6, gps_pos[2], 1, "gps", 3, 3],   // v5.26 NE: GPS / compass in the tail, cover held by clear tape (no magnets)
+  [gps_pos[0], gps_pos[1], 26.6, 26.6, gps_pos[2], 1, "gps", 0, 0],   // v5.26 NE: GPS / compass in the tail, cover held by clear tape (no magnets)
   [5,       179,   30,  62,  18,  1, "steer",          7, 3],   // v5.3: y 148..210 -> 4.0 mm skin bridge to avionics hatch (y=217)
-  [0,       -76.5, 73,  33,  18,  1, "pi",              5.5, 3],   // v5.27 PD: Raspberry Pi Zero 2 W (65 x 30 mm, also fits a Radxa Zero 3W) across the aircraft, component side up, on pi_tray
+  [0,       -76.5, 73,  33,  18,  1, "pi",              0, 0],   // v5.27 PD: Raspberry Pi Zero 2 W (65 x 30 mm, also fits a Radxa Zero 3W) across the aircraft, component side up, on pi_tray
   [0,       56,    50,  72,  20,  1, "fc",              7, 3],   // v5.3: enlarged 50x72 mm for full-size SpeedyBee F405 Wing + side plugs
-  [ nacelle_x, 100, 30, 60,  26,  1, "esc_R",           7, 3],
-  [-nacelle_x, 100, 30, 60,  26,  1, "esc_L",           7, 3],
-  [0, rudder_servo_y, 13, 34, 7.5, 1, "servo",          7, 3], // v5.17 rev3: 34 mm slot lets 32 mm ES08MA II ears seat at z=7.5 (horn at z=17 Bowden height)
-  [ eservo_x, eservo_y, eservo_w, eservo_l, eservo_z, -1, "elevon_servo_R", 7, 3],
-  [-eservo_x, eservo_y, eservo_w, eservo_l, eservo_z, -1, "elevon_servo_L", 7, 3],
-  [ eservo2_x, eservo_y, eservo_w, eservo_l, eservo_z, -1, "elevon_servo2_R", 7, 3],   // v5.22 JA: outer panel servos
-  [-eservo2_x, eservo_y, eservo_w, eservo_l, eservo_z, -1, "elevon_servo2_L", 7, 3],
-  [ (RB_X0 + RB_X1)/2, RS_Y, RB_X1 - RB_X0, RB_Y1 - RB_Y0, 5, -1, "rservo_R", 3, 3],   // v5.28 QC: rudder servo under the fin, cover held by clear tape like cover_gps
-  [-(RB_X0 + RB_X1)/2, RS_Y, RB_X1 - RB_X0, RB_Y1 - RB_Y0, 5, -1, "rservo_L", 3, 3],
-  [356, -239, 52, 26, 14, 1, "rx", 7, 3]                    // v5.13 AY: ELRS receiver (right only); v5.26 NF: no ballast bay on the left
+  [ nacelle_x, 100, 30, 60,  26,  1, "esc_R",           0, 0],
+  [-nacelle_x, 100, 30, 60,  26,  1, "esc_L",           0, 0],
+  [0, rudder_servo_y, 13, 34, 7.5, 1, "servo",          0, 0], // v5.17 rev3: 34 mm slot lets 32 mm ES08MA II ears seat at z=7.5 (horn at z=17 Bowden height)
+  [ eservo_x, eservo_y, eservo_w, eservo_l, eservo_z, -1, "elevon_servo_R", 0, 0],
+  [-eservo_x, eservo_y, eservo_w, eservo_l, eservo_z, -1, "elevon_servo_L", 0, 0],
+  [ eservo2_x, eservo_y, eservo_w, eservo_l, eservo_z, -1, "elevon_servo2_R", 0, 0],   // v5.22 JA: outer panel servos
+  [-eservo2_x, eservo_y, eservo_w, eservo_l, eservo_z, -1, "elevon_servo2_L", 0, 0],
+  [ (RB_X0 + RB_X1)/2, RS_Y, RB_X1 - RB_X0, RB_Y1 - RB_Y0, 5, -1, "rservo_R", 0, 0],   // v5.28 QC: rudder servo under the fin, cover held by clear tape like cover_gps
+  [-(RB_X0 + RB_X1)/2, RS_Y, RB_X1 - RB_X0, RB_Y1 - RB_Y0, 5, -1, "rservo_L", 0, 0],
+  [356, -239, 52, 26, 14, 1, "rx", 0, 0]                    // v5.13 AY: ELRS receiver (right only); v5.26 NF: no ballast bay on the left
 ];
 
 
@@ -793,8 +809,9 @@ module hatch_cuts() {
         // opening through the skin
         if (h[5] > 0) prism(h[0], h[1], h[2], h[3], h[4], (h[6] == "rx" || h[6] == "rx_L") ? 30 : 300);   // v5.13: rx hatch kept below the fin (z < 30)
         else          prism(h[0], h[1], h[2], h[3], -300, h[4]);
-        // ledge recess (cover seat)
-        intersection() { skin_band(h[5], h[4]); prism(h[0], h[1], h[2] + 2*h[7], h[3] + 2*h[8], -300, (h[6] == "rx" || h[6] == "rx_L") ? 30 : 300); }
+        // ledge recess (cover seat), only for the four printed covers
+        if (!taped(h[6])) intersection() { skin_band(h[5], h[4]); prism(h[0], h[1], h[2] + 2*h[7], h[3] + 2*h[8], -300, (h[6] == "rx" || h[6] == "rx_L") ? 30 : 300); }
+        if (h[6] == "steer" || h[6] == "fc") tongue_pocket(h);      // v5.32 TC
     }
 }
 
@@ -802,6 +819,24 @@ module hatch_cuts() {
 // v5.6 AC: airframe skin around the nose cover front lip (v5.4 U swept trim: only the lip under the overhang is cut)
 module nose_overhang() { render() intersection() { full_airframe_v5_15(); translate([-8, 464, 24]) cube([16, 12, 16]); } }   // v5.8 AJ
 
+// v5.32 TB: the sheet as it lies on the skin (reference, not printed; cutting pattern 1:1 in the drawing "艙蓋貼片")
+module sheet(name) {
+    for (h = HATCHES) if (h[6] == name) { L = lap(h);
+        difference() {
+            intersection() { depth_band(h[5], -sheet_t, 0);
+                translate([h[0] - h[2]/2 - L[0], h[1] - h[3]/2 - L[2], -300]) cube([h[2] + L[0] + L[1], h[3] + L[2] + L[3], name == "rx" ? 330 : 600]); }
+            // air out: round holes of 6 mm (office punch) in place of the slots of the printed covers
+            if (name == "pi") for (k = [-3:3]) translate([8*k, h[1] - 10, 0]) cylinder(h = 600, d = 6, center = true, $fn = 24);
+            if (name == "esc_R" || name == "esc_L") for (k = [-1.5:1.5]) translate([h[0] + 7.5*k, h[1] - 22, 0]) cylinder(h = 600, d = 6, center = true, $fn = 24);
+            // elevon servo: notch 8 x 28 mm from the rear edge for the servo arm and the push rod
+            if (is_eservo(h)) translate([h[0] + sign(h[0])*10.6 - 4, -260, -300]) cube([8, 260 - 223.7, 600]);
+        } }
+}
+// front tongue of cover_steer and cover_fc (v5.32 TC): goes 4 mm under the skin, two magnet pairs hold the rear edge
+tongue_w = 16; tongue_l = 4; tongue_a = 1.2;   // width, length, depth of its upper face below the skin
+module tongue_box(h, g) { y1 = h[1] + h[3]/2 + h[8] - cover_clear; translate([h[0] - tongue_w/2 - g, y1 - 3, -300]) cube([tongue_w + 2*g, 3 + tongue_l + g, 600]); }
+module tongue(h) { intersection() { depth_band(h[5], tongue_a, cover_t); tongue_box(h, 0); } }
+module tongue_pocket(h) { intersection() { depth_band(h[5], tongue_a - 0.3, cover_t + 0.5); tongue_box(h, 0.5); } }
 module cover(name) {
     for (h = HATCHES) if (h[6] == name)
         union() {
@@ -824,7 +859,7 @@ module cover(name) {
                     { translate([h[0] + sign(h[0])*11.6, -234.2, 0]) cube([6.0, 21, 600], center = true); rod_slots(); }   // v5.28 QB: x + 8.6 .. 14.6 (arm and rod), v5.27 was 11 .. 16
                      // v5.22 JC: rod; 2026-12-23 slot 11..16 mm (was 11..15) for the bent wire end
             }
-            // v5.28 QF: nose_tray_stop is not needed any more
+            if (name == "steer" || name == "fc") tongue(h);      // v5.32 TC
         }
 }
 
@@ -869,19 +904,11 @@ module motor_plate() {   // v5.26 NB: print 2x in PA6-CF, motor face down, 100 %
 
 
 // v4.6: 5 x 1.5 mm magnet spots [x, y, side(1 top / -1 bottom)] centred on 7 mm ledges (0.9 mm wall each side)
-MAGNETS = [
-  [ 26.5, 335, 1], [-26.5, 335, 1],                                         // v5.2: nose cover rear pair (opening now starts at y 329)
-  [ 26.5, 360, 1], [-26.5, 360, 1], [ 26.5, 405, 1], [-26.5, 405, 1],      // nose canopy (3 positions per side, 12x N52 5x1.5 mm magnets)
-  [ 24.5, 312, 1], [-24.5, 312, 1], [ 24.5, 262, 1], [-24.5, 262, 1],      // avionics (4x); the compass is in the tail now
-  [ 23.5, 162, 1], [-13.5, 162, 1], [ 23.5, 200, 1], [-13.5, 200, 1],      // steer hatch (4x)
-  [ 39.3, -86.5, 1], [-39.3, -86.5, 1], [ 39.3, -66.5, 1], [-39.3, -66.5, 1],      // v5.27 PD: Pi hatch (4x)
-  [ 28.5,  36, 1], [-28.5,  36, 1], [ 28.5,  66, 1], [-28.5,  66, 1],      // v5.3: FC (4x, all inside C3 >= 12 mm from y=78 seam)
-  [ 101.5, 82, 1], [ 138.5, 82, 1], [ 101.5, 118, 1], [ 138.5, 118, 1],    // ESC_R (4x)
-  [-101.5, 82, 1], [-138.5, 82, 1], [-101.5, 118, 1], [-138.5, 118, 1],    // ESC_L (4x)
-  [ 10.0, rudder_servo_y, 1], [-10.0, rudder_servo_y, 1],                 // v5.17 rev3: rudder servo magnets on 7 mm side ledges (clears 34 mm ear slot & C3/C4 seam)
-  [ eservo_x - 19.5, eservo_y, -1], [ eservo_x + 19.5, eservo_y, -1], [-eservo_x + 19.5, eservo_y, -1], [-eservo_x - 19.5, eservo_y, -1], // elevon servo (bottom)
-  [ eservo2_x - 19.5, eservo_y, -1], [ eservo2_x + 19.5, eservo_y, -1], [-eservo2_x + 19.5, eservo_y, -1], [-eservo2_x - 19.5, eservo_y, -1], // v5.22 JA
-  [326.5, -231, 1], [326.5, -247, 1], [385.5, -231, 1], [385.5, -247, 1]   // v5.13 AY: rx hatch (4x); ANT1/ANT2 coax pass between them
+MAGNETS = [   // v5.32 TB / TC: 12 pairs (v5.31: 44).  Twelve hatches are taped, the steering and flight controller covers have a front tongue
+  [ 26.5, 335, 1], [-26.5, 335, 1], [ 26.5, 405, 1], [-26.5, 405, 1],      // nose cover: 4 pairs + front tongue (v5.31: 6)
+  [ 24.5, 312, 1], [-24.5, 312, 1], [ 24.5, 262, 1], [-24.5, 262, 1],      // avionics cover: 4 pairs, no room for a front tongue in the 4 mm bridge to the nose hatch
+  [ 23.5, 162, 1], [-13.5, 162, 1],                                         // steering cover: 2 pairs at the rear + front tongue
+  [ 28.5,  36, 1], [-28.5,  36, 1]                                          // flight controller cover: 2 pairs at the rear + front tongue
 ];
 // band between depth a and b below the top (s=1) or above the bottom (s=-1) surface
 module depth_band(s, a, b) { difference() { translate([0, 0, -s*a]) outer(); translate([0, 0, -s*b]) outer(); } }
@@ -936,7 +963,7 @@ module gear_rib(s) {   // PETG, print on the belly plate with a brim
 }
 // v5.31 SD: flat PETG frame, 1.2 mm, glued between C3 and the inner wing (both sides of the joint x = 80). It carries the wheel load from gear_rib to the main tube, the upper and the lower skin;
 // in v5.30 this joint was two foam skins of 0.45 mm. Outline from cad/frame31.py (cross section of the aircraft at x = 80), in (y, z).
-root_frame_pts = [[-141.8,-1.15],[-141.75,-0.97],[-141.58,-0.85],[-139.96,-0.81],[-137.94,-0.01],[-136.41,1.49],[-135.6,3.35],[-135.56,3.56],[-135.57,5.62],[-136.36,7.5],[-136.47,7.66],[-137.89,9.06],[-138.08,9.19],[-139.98,9.97],[-141.56,10.03],[-141.71,10.11],[-141.79,10.26],[-141.8,33.42],[-141.73,33.61],[-141.56,33.72],[-128.31,35.28],[-100.67,38.34],[-72.85,41.17],[-45.03,43.69],[-17.38,45.83],[9.92,47.5],[36.74,48.65],[62.87,49.21],[77.49,49.17],[77.69,49.11],[77.79,48.93],[77.8,-27.65],[77.73,-27.85],[77.56,-27.95],[62.88,-28.04],[36.8,-28.04],[9.95,-27.93],[-17.55,-27.7],[-17.72,-27.65],[-17.84,-27.48],[-17.86,-26.15],[-17.96,-25.97],[-18.12,-25.91],[-43.16,-25.47],[-43.33,-25.37],[-43.4,-25.17],[-43.4,-5.9],[-43.49,-5.69],[-43.7,-5.6],[-52.3,-5.6],[-52.47,-5.65],[-52.58,-5.79],[-52.6,-25.01],[-52.67,-25.2],[-52.85,-25.31],[-77.87,-24.89],[-78.06,-24.97],[-78.14,-25.13],[-78.16,-26.55],[-78.29,-26.71],[-78.46,-26.76],[-100.9,-26.28],[-128.26,-25.53],[-141.54,-25.09],[-141.73,-24.98],[-141.8,-24.79],[26.26,22.28],[25.68,22.28],[25.11,22.16],[24.57,21.93],[24.09,21.61],[23.68,21.19],[23.35,20.71],[23.13,20.17],[23.01,19.57],[23.0,-17.99],[23.06,-18.6],[23.23,-19.16],[23.51,-19.67],[23.89,-20.12],[24.31,-20.48],[24.83,-20.76],[25.13,-20.87],[25.71,-20.98],[36.82,-21.04],[67.81,-21.01],[68.41,-20.95],[68.97,-20.77],[69.49,-20.49],[69.94,-20.12],[70.31,-19.66],[70.58,-19.14],[70.74,-18.58],[70.8,-18.0],[70.8,39.19],[70.74,39.8],[70.57,40.36],[70.29,40.87],[69.91,41.33],[69.46,41.7],[68.94,41.97],[68.38,42.14],[67.8,42.2],[62.9,42.21],[36.94,41.65],[28.57,41.27],[27.76,41.04],[27.23,40.73],[26.62,40.14],[26.3,39.62],[26.04,38.81],[26.0,38.2],[26.15,37.37],[26.39,36.83],[43.39,6.93],[43.81,6.45],[44.26,6.11],[44.55,5.95],[45.12,5.74],[46.48,5.55],[47.25,5.35],[47.96,5.1],[48.61,4.79],[49.29,4.38],[49.89,3.93],[50.42,3.45],[50.96,2.86],[51.38,2.29],[51.74,1.69],[52.1,0.96],[52.35,0.25],[52.54,-0.48],[52.65,-1.22],[52.69,-1.98],[52.65,-2.73],[52.55,-3.48],[52.36,-4.21],[52.11,-4.92],[51.79,-5.61],[51.41,-6.25],[50.96,-6.86],[50.45,-7.42],[49.89,-7.93],[49.29,-8.38],[48.64,-8.77],[47.96,-9.1],[47.21,-9.36],[46.48,-9.55],[45.73,-9.65],[44.98,-9.69],[44.22,-9.65],[43.48,-9.54],[42.79,-9.36],[41.99,-9.07],[41.36,-8.77],[40.71,-8.38],[40.14,-7.96],[39.58,-7.45],[39.07,-6.89],[38.62,-6.29],[38.21,-5.61],[37.9,-4.96],[37.65,-4.25],[37.45,-3.48],[37.35,-2.78],[37.31,-2.02],[37.35,-1.22],[37.46,-0.48],[37.65,0.25],[37.89,0.92],[38.23,1.69],[38.38,2.27],[38.39,3.13],[38.16,3.93],[28.46,21.01],[28.08,21.45],[27.6,21.83],[26.83,22.18],[48.14,-1.39],[47.96,-0.79],[47.67,-0.23],[47.27,0.25],[46.79,0.65],[46.24,0.95],[45.64,1.13],[45.01,1.2],[44.39,1.14],[43.79,0.96],[43.23,0.67],[42.75,0.27],[42.35,-0.21],[42.05,-0.76],[41.87,-1.36],[41.8,-1.99],[41.86,-2.61],[42.04,-3.21],[42.33,-3.77],[42.73,-4.25],[43.21,-4.65],[43.76,-4.95],[44.36,-5.13],[44.99,-5.2],[45.61,-5.14],[46.21,-4.96],[46.77,-4.67],[47.25,-4.27],[47.65,-3.79],[47.95,-3.24],[48.13,-2.64],[48.2,-2.01],[15.39,-20.6],[15.91,-20.26],[16.31,-19.86],[16.5,-19.6],[16.76,-19.11],[16.87,-18.81],[17.0,-17.95],[17.0,19.1],[16.94,19.69],[16.77,20.25],[16.49,20.76],[16.12,21.21],[15.67,21.58],[15.16,21.86],[14.6,22.03],[14.02,22.09],[13.16,21.97],[12.39,21.63],[11.91,21.25],[11.38,20.56],[-9.36,-16.31],[-9.67,-17.13],[-9.73,-17.45],[-9.74,-18.02],[-9.64,-18.6],[-9.53,-18.91],[-9.26,-19.43],[-8.91,-19.87],[-8.67,-20.09],[-8.18,-20.43],[-7.63,-20.65],[-7.05,-20.77],[13.98,-20.95],[14.59,-20.89],[-15.7,-8.68],[-15.19,-8.96],[-14.63,-9.14],[-14.05,-9.2],[-13.44,-9.15],[-12.88,-8.99],[-12.15,-8.57],[-11.73,-8.17],[-11.38,-7.67],[13.33,36.3],[13.45,36.59],[13.57,37.16],[13.59,37.74],[13.49,38.31],[13.29,38.85],[12.98,39.34],[12.58,39.77],[12.12,40.11],[11.31,40.43],[10.46,40.52],[-14.19,39.01],[-14.79,38.91],[-15.59,38.56],[-16.09,38.17],[-16.62,37.48],[-16.87,36.9],[-16.98,36.33],[-17.0,36.01],[-17.0,-6.2],[-16.94,-6.8],[-16.66,-7.6],[-16.32,-8.11],[-59.6,1.09],[-59.51,1.31],[-59.29,1.4],[-36.71,1.4],[-36.56,1.36],[-36.44,1.24],[-36.4,1.09],[-36.4,-15.65],[-36.27,-16.52],[-35.9,-17.31],[-35.53,-17.76],[-35.08,-18.13],[-34.32,-18.5],[-33.76,-18.62],[-26.04,-18.77],[-25.18,-18.65],[-24.87,-18.55],[-24.37,-18.29],[-23.89,-17.9],[-23.53,-17.46],[-23.36,-17.18],[-23.06,-16.37],[-23.0,-15.78],[-23.01,-13.32],[-23.06,-13.0],[-23.23,-12.44],[-42.89,34.74],[-43.16,35.25],[-43.53,35.7],[-43.98,36.08],[-44.49,36.36],[-45.05,36.53],[-45.66,36.6],[-51.1,36.1],[-51.9,35.82],[-52.4,35.49],[-52.82,35.08],[-53.17,34.56],[-73.36,-13.86],[-73.52,-14.4],[-73.59,-14.98],[-73.57,-15.3],[-73.46,-15.87],[-73.25,-16.39],[-72.93,-16.88],[-72.72,-17.12],[-72.27,-17.49],[-71.49,-17.87],[-70.65,-18.01],[-62.37,-18.14],[-61.78,-18.03],[-61.2,-17.8],[-60.51,-17.3],[-60.13,-16.84],[-59.96,-16.56],[-59.74,-16.04],[-59.66,-15.72],[-59.6,-15.15],[-35.7,36.04],[-35.94,35.49],[-36.06,34.91],[-36.06,34.31],[-35.94,33.7],[-28.65,16.19],[-28.32,15.7],[-27.91,15.29],[-27.42,14.96],[-26.88,14.73],[-26.3,14.62],[-25.72,14.61],[-25.14,14.73],[-24.6,14.95],[-24.08,15.29],[-23.51,15.92],[-23.22,16.47],[-23.06,17.0],[-23.01,17.32],[-23.0,35.13],[-23.12,35.98],[-23.35,36.54],[-23.87,37.24],[-24.56,37.77],[-25.38,38.07],[-26.22,38.13],[-33.62,37.54],[-34.19,37.37],[-34.94,36.94],[-35.37,36.53],[-76.64,32.43],[-76.87,31.86],[-77.0,30.99],[-76.98,7.69],[-76.87,7.12],[-76.64,6.57],[-76.31,6.09],[-75.89,5.67],[-75.4,5.35],[-74.86,5.13],[-74.28,5.01],[-73.7,5.02],[-73.15,5.12],[-72.84,5.23],[-72.11,5.67],[-71.68,6.1],[-71.23,6.84],[-61.26,30.77],[-61.05,31.61],[-61.04,32.23],[-61.15,32.77],[-61.37,33.32],[-61.54,33.6],[-61.91,34.05],[-62.36,34.42],[-62.88,34.7],[-63.44,34.87],[-63.99,34.93],[-72.16,34.2],[-74.58,33.94],[-75.14,33.77],[-75.68,33.48],[-76.13,33.11],[-121.61,27.67],[-121.83,27.13],[-121.91,26.82],[-121.95,25.95],[-121.83,25.38],[-121.63,24.87],[-121.11,24.15],[-88.15,-9.42],[-87.67,-9.81],[-87.16,-10.09],[-86.59,-10.27],[-86.0,-10.32],[-85.42,-10.27],[-84.85,-10.1],[-84.33,-9.82],[-83.88,-9.44],[-83.5,-8.98],[-83.23,-8.46],[-83.06,-7.9],[-83.0,-7.32],[-83.0,29.77],[-83.06,30.38],[-83.24,30.94],[-83.52,31.46],[-83.89,31.91],[-84.35,32.28],[-85.12,32.65],[-85.7,32.76],[-86.3,32.76],[-99.94,31.37],[-119.29,29.23],[-119.88,29.11],[-120.64,28.74],[-121.11,28.35],[-133.53,-17.86],[-132.76,-18.25],[-131.89,-18.41],[-100.72,-19.28],[-93.67,-19.42],[-93.34,-19.38],[-92.77,-19.21],[-92.25,-18.94],[-91.79,-18.57],[-91.41,-18.12],[-91.12,-17.6],[-90.95,-17.07],[-90.88,-16.48],[-90.93,-15.89],[-91.09,-15.32],[-91.36,-14.8],[-91.75,-14.32],[-129.65,24.29],[-130.1,24.67],[-130.62,24.95],[-131.18,25.13],[-131.77,25.19],[-132.35,25.14],[-132.92,24.98],[-133.44,24.7],[-133.9,24.33],[-134.28,23.88],[-134.56,23.36],[-134.74,22.8],[-134.8,22.2],[-134.8,-15.42],[-134.74,-16.0],[-134.47,-16.79],[-134.14,-17.29]];
+root_frame_pts = [[-141.8,-1.15],[-141.75,-0.97],[-141.58,-0.85],[-139.96,-0.81],[-137.94,-0.01],[-136.41,1.49],[-135.6,3.35],[-135.56,3.56],[-135.57,5.62],[-136.36,7.5],[-136.47,7.66],[-137.89,9.06],[-138.08,9.19],[-139.98,9.97],[-141.56,10.03],[-141.71,10.11],[-141.79,10.26],[-141.8,33.42],[-141.73,33.61],[-141.56,33.72],[-128.31,35.28],[-100.67,38.34],[-72.85,41.17],[-45.03,43.69],[-17.38,45.83],[9.92,47.5],[36.74,48.65],[62.87,49.21],[77.49,49.17],[77.69,49.11],[77.79,48.93],[77.8,-27.65],[77.73,-27.85],[77.56,-27.95],[62.88,-28.04],[36.8,-28.04],[9.95,-27.93],[-17.55,-27.7],[-17.72,-27.65],[-17.84,-27.48],[-17.86,-26.15],[-17.96,-25.97],[-18.12,-25.91],[-43.61,-25.46],[-43.78,-25.36],[-43.85,-25.16],[-43.85,-6.15],[-43.94,-5.94],[-44.15,-5.85],[-51.85,-5.85],[-52.02,-5.9],[-52.13,-6.04],[-52.15,-25.01],[-52.22,-25.21],[-52.4,-25.32],[-77.87,-24.89],[-78.06,-24.97],[-78.14,-25.13],[-78.16,-26.55],[-78.29,-26.71],[-78.46,-26.76],[-100.9,-26.28],[-128.26,-25.53],[-141.54,-25.09],[-141.73,-24.98],[-141.8,-24.79],[26.26,22.28],[25.68,22.28],[25.11,22.16],[24.57,21.93],[24.09,21.61],[23.68,21.19],[23.35,20.71],[23.13,20.17],[23.01,19.57],[23.0,-17.99],[23.06,-18.6],[23.23,-19.16],[23.51,-19.67],[23.89,-20.12],[24.31,-20.48],[24.83,-20.76],[25.13,-20.87],[25.71,-20.98],[36.82,-21.04],[67.81,-21.01],[68.41,-20.95],[68.97,-20.77],[69.49,-20.49],[69.94,-20.12],[70.31,-19.66],[70.58,-19.14],[70.74,-18.58],[70.8,-18.0],[70.8,39.19],[70.74,39.8],[70.57,40.36],[70.29,40.87],[69.91,41.33],[69.46,41.7],[68.94,41.97],[68.38,42.14],[67.8,42.2],[62.9,42.21],[36.94,41.65],[28.57,41.27],[27.76,41.04],[27.23,40.73],[26.62,40.14],[26.3,39.62],[26.04,38.81],[26.0,38.2],[26.15,37.37],[26.39,36.83],[43.39,6.93],[43.81,6.45],[44.26,6.11],[44.55,5.95],[45.12,5.74],[46.48,5.55],[47.25,5.35],[47.96,5.1],[48.61,4.79],[49.29,4.38],[49.89,3.93],[50.42,3.45],[50.96,2.86],[51.38,2.29],[51.74,1.69],[52.1,0.96],[52.35,0.25],[52.54,-0.48],[52.65,-1.22],[52.69,-1.98],[52.65,-2.73],[52.55,-3.48],[52.36,-4.21],[52.11,-4.92],[51.79,-5.61],[51.41,-6.25],[50.96,-6.86],[50.45,-7.42],[49.89,-7.93],[49.29,-8.38],[48.64,-8.77],[47.96,-9.1],[47.21,-9.36],[46.48,-9.55],[45.73,-9.65],[44.98,-9.69],[44.22,-9.65],[43.48,-9.54],[42.79,-9.36],[41.99,-9.07],[41.36,-8.77],[40.71,-8.38],[40.14,-7.96],[39.58,-7.45],[39.07,-6.89],[38.62,-6.29],[38.21,-5.61],[37.9,-4.96],[37.65,-4.25],[37.45,-3.48],[37.35,-2.78],[37.31,-2.02],[37.35,-1.22],[37.46,-0.48],[37.65,0.25],[37.89,0.92],[38.23,1.69],[38.38,2.27],[38.39,3.13],[38.16,3.93],[28.46,21.01],[28.08,21.45],[27.6,21.83],[26.83,22.18],[48.14,-1.39],[47.96,-0.79],[47.67,-0.23],[47.27,0.25],[46.79,0.65],[46.24,0.95],[45.64,1.13],[45.01,1.2],[44.39,1.14],[43.79,0.96],[43.23,0.67],[42.75,0.27],[42.35,-0.21],[42.05,-0.76],[41.87,-1.36],[41.8,-1.99],[41.86,-2.61],[42.04,-3.21],[42.33,-3.77],[42.73,-4.25],[43.21,-4.65],[43.76,-4.95],[44.36,-5.13],[44.99,-5.2],[45.61,-5.14],[46.21,-4.96],[46.77,-4.67],[47.25,-4.27],[47.65,-3.79],[47.95,-3.24],[48.13,-2.64],[48.2,-2.01],[15.39,-20.6],[15.91,-20.26],[16.31,-19.86],[16.5,-19.6],[16.76,-19.11],[16.87,-18.81],[17.0,-17.95],[17.0,19.1],[16.94,19.69],[16.77,20.25],[16.49,20.76],[16.12,21.21],[15.67,21.58],[15.16,21.86],[14.6,22.03],[14.02,22.09],[13.16,21.97],[12.39,21.63],[11.91,21.25],[11.38,20.56],[-9.36,-16.31],[-9.67,-17.13],[-9.73,-17.45],[-9.74,-18.02],[-9.64,-18.6],[-9.53,-18.91],[-9.26,-19.43],[-8.91,-19.87],[-8.67,-20.09],[-8.18,-20.43],[-7.63,-20.65],[-7.05,-20.77],[13.98,-20.95],[14.59,-20.89],[-15.7,-8.68],[-15.19,-8.96],[-14.63,-9.14],[-14.05,-9.2],[-13.44,-9.15],[-12.88,-8.99],[-12.15,-8.57],[-11.73,-8.17],[-11.38,-7.67],[13.33,36.3],[13.45,36.59],[13.57,37.16],[13.59,37.74],[13.49,38.31],[13.29,38.85],[12.98,39.34],[12.58,39.77],[12.12,40.11],[11.31,40.43],[10.46,40.52],[-14.19,39.01],[-14.79,38.91],[-15.59,38.56],[-16.09,38.17],[-16.62,37.48],[-16.87,36.9],[-16.98,36.33],[-17.0,36.01],[-17.0,-6.2],[-16.94,-6.8],[-16.66,-7.6],[-16.32,-8.11],[-59.15,0.84],[-59.06,1.06],[-58.84,1.15],[-37.16,1.15],[-37.01,1.11],[-36.89,0.99],[-36.85,0.84],[-36.85,-15.64],[-36.72,-16.51],[-36.5,-17.05],[-36.19,-17.51],[-35.79,-17.93],[-35.31,-18.26],[-34.77,-18.49],[-34.21,-18.61],[-26.04,-18.77],[-25.18,-18.65],[-24.87,-18.55],[-24.37,-18.29],[-23.89,-17.9],[-23.53,-17.46],[-23.36,-17.18],[-23.06,-16.37],[-23.0,-15.78],[-23.01,-13.32],[-23.06,-13.0],[-23.23,-12.44],[-42.89,34.74],[-43.18,35.28],[-43.55,35.73],[-44.0,36.09],[-44.52,36.37],[-45.08,36.54],[-45.66,36.6],[-51.1,36.1],[-51.9,35.82],[-52.4,35.49],[-52.82,35.08],[-53.17,34.56],[-73.36,-13.86],[-73.57,-14.72],[-73.58,-15.27],[-73.47,-15.85],[-73.36,-16.15],[-73.09,-16.67],[-72.74,-17.1],[-72.3,-17.48],[-71.51,-17.86],[-70.65,-18.01],[-61.92,-18.14],[-61.33,-18.04],[-60.75,-17.81],[-60.26,-17.48],[-59.68,-16.85],[-59.51,-16.57],[-59.29,-16.05],[-59.21,-15.73],[-59.15,-15.16],[-35.7,36.04],[-35.94,35.49],[-36.06,34.91],[-36.06,34.31],[-35.94,33.7],[-28.65,16.19],[-28.32,15.7],[-27.91,15.29],[-27.42,14.96],[-26.88,14.73],[-26.3,14.62],[-25.72,14.61],[-25.14,14.73],[-24.6,14.95],[-24.08,15.29],[-23.51,15.92],[-23.22,16.47],[-23.06,17.0],[-23.01,17.32],[-23.0,35.13],[-23.12,35.98],[-23.35,36.54],[-23.87,37.24],[-24.56,37.77],[-25.38,38.07],[-26.22,38.13],[-33.62,37.54],[-34.19,37.37],[-34.94,36.94],[-35.37,36.53],[-76.64,32.43],[-76.87,31.86],[-77.0,30.99],[-76.98,7.69],[-76.87,7.12],[-76.64,6.57],[-76.31,6.09],[-75.89,5.67],[-75.4,5.35],[-74.86,5.13],[-74.28,5.01],[-73.7,5.02],[-73.15,5.12],[-72.84,5.23],[-72.11,5.67],[-71.68,6.1],[-71.23,6.84],[-61.26,30.77],[-61.05,31.61],[-61.04,32.23],[-61.15,32.77],[-61.37,33.32],[-61.54,33.6],[-61.91,34.05],[-62.36,34.42],[-62.88,34.7],[-63.44,34.87],[-63.99,34.93],[-72.16,34.2],[-74.58,33.94],[-75.14,33.77],[-75.68,33.48],[-76.13,33.11],[-121.61,27.67],[-121.83,27.13],[-121.91,26.82],[-121.95,25.95],[-121.83,25.38],[-121.63,24.87],[-121.11,24.15],[-88.15,-9.42],[-87.67,-9.81],[-87.16,-10.09],[-86.59,-10.27],[-86.0,-10.32],[-85.42,-10.27],[-84.85,-10.1],[-84.33,-9.82],[-83.88,-9.44],[-83.5,-8.98],[-83.23,-8.46],[-83.06,-7.9],[-83.0,-7.32],[-83.0,29.77],[-83.06,30.38],[-83.24,30.94],[-83.52,31.46],[-83.89,31.91],[-84.35,32.28],[-85.12,32.65],[-85.7,32.76],[-86.3,32.76],[-99.94,31.37],[-119.29,29.23],[-119.88,29.11],[-120.64,28.74],[-121.11,28.35],[-133.53,-17.86],[-132.76,-18.25],[-131.89,-18.41],[-100.72,-19.28],[-93.67,-19.42],[-93.34,-19.38],[-92.77,-19.21],[-92.25,-18.94],[-91.79,-18.57],[-91.41,-18.12],[-91.12,-17.6],[-90.95,-17.07],[-90.88,-16.48],[-90.93,-15.89],[-91.09,-15.32],[-91.36,-14.8],[-91.75,-14.32],[-129.65,24.29],[-130.1,24.67],[-130.62,24.95],[-131.18,25.13],[-131.77,25.19],[-132.35,25.14],[-132.92,24.98],[-133.44,24.7],[-133.9,24.33],[-134.28,23.88],[-134.56,23.36],[-134.74,22.8],[-134.8,22.2],[-134.8,-15.42],[-134.74,-16.0],[-134.47,-16.79],[-134.14,-17.29]];
 root_frame_paths = [[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65],[66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177],[178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209],[210,211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,240,241,242,243],[244,245,246,247,248,249,250,251,252,253,254,255,256,257,258,259,260,261,262,263,264,265,266,267,268,269,270,271,272,273,274,275],[276,277,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,301,302,303,304,305,306,307,308,309,310,311,312,313,314,315,316,317,318,319,320,321,322,323,324,325,326,327,328,329,330,331,332,333],[334,335,336,337,338,339,340,341,342,343,344,345,346,347,348,349,350,351,352,353,354,355,356,357,358,359,360,361,362,363],[364,365,366,367,368,369,370,371,372,373,374,375,376,377,378,379,380,381,382,383,384,385,386,387,388,389,390,391,392,393,394,395,396],[397,398,399,400,401,402,403,404,405,406,407,408,409,410,411,412,413,414,415,416,417,418,419,420,421,422,423,424,425,426,427,428,429,430],[431,432,433,434,435,436,437,438,439,440,441,442,443,444,445,446,447,448,449,450,451,452,453,454,455,456,457,458,459,460,461,462,463,464]];
 module root_frame(s) { mirror([s < 0 ? 1 : 0, 0, 0]) translate([80 - root_frame_t, 0, 0]) rotate([90, 0, 90]) linear_extrude(height = root_frame_t) polygon(points = root_frame_pts, paths = root_frame_paths); }
 root_frame_t = 1.2;
@@ -1160,6 +1187,9 @@ module rod_guide(k) { x = horn_x(k) - rod_in; zs = surf_z(x, guide_y, -1);
         main_body();
         rod_slot(k, 2.7); translate([x - 1.35, guide_y - 5, -60]) cube([2.7, 10, 55.5]);     // v5.28 QB: open at the bottom, so the servo comes out with its rod
         for (e = [-1, 1]) translate([x - 3.6, guide_y + (e > 0 ? guide_t/2 : -20), -30]) cube([7.2, 20 - (e > 0 ? guide_t/2 : guide_t/2), 60]); } }   // room for the collars
+// v5.32 TD: PA6-CF sleeve, 8 pieces, glued on the sanded rod with 30 min epoxy on both sides of rod_guide (v5.31: 8 steel wheel collars, 0.9 g each).
+// Bore 1.3 mm in the model, open it with a 1.5 mm drill.  Same outside as the collars.
+module rod_stop() { difference() { cylinder(h = 5, d = 5.0, $fn = 32); translate([0, 0, -1]) cylinder(h = 7, d = 1.3, $fn = 20); } }
 module elevon_horn(k) {
     x = horn_x(k); zh = hinge_zc(x);
     difference() {
@@ -1583,22 +1613,13 @@ else if (part == "rudder_horn_L")        mirror([1, 0, 0]) rudder_horn();
 else if (part == "fin_key")              fin_key();
 else if (part == "steer_arm")            steer_arm();
 else if (part == "steer_servo_plate")    steer_servo_plate();
-else if (part == "cover_rservo_R")       cover("rservo_R");
-else if (part == "cover_rservo_L")       cover("rservo_L");
-else if (part == "cover_pi")             cover("pi");       // v5.27 PD
 else if (part == "pi_tray")              pi_tray();         // v5.27 PD
 else if (part == "nose_bump")            nose_bump();       // v5.27 PC
 else if (part == "nose_yoke")            nose_yoke();       // v5.27 PC
 else if (part == "nose_arm_R")           nose_arm();        // v5.27 PC
 else if (part == "nose_arm_L")           mirror([1, 0, 0]) nose_arm();
 else if (part == "nose_cap")             nose_cap();        // v5.27 PC
-else if (part == "cover_esc_R")          cover("esc_R");
-else if (part == "cover_servo")          cover("servo");
-else if (part == "cover_elevon_servo_R") cover("elevon_servo_R");
-else if (part == "cover_elevon_servo2_R") cover("elevon_servo2_R");   // v5.22 JA
 else if (part == "cover_steer")          cover("steer");
-else if (part == "cover_rx")             cover("rx");
-else if (part == "cover_gps")            cover("gps");    // v5.26 NE
 else if (part == "fin_L")    intersection() { full_airframe_v5_15(); fin_skin_region(-1); }
 else if (part == "M2_L")     intersection() { body_core(); translate([-500, -700, -300]) cube([210, 520, 600]); }
 else if (part == "vtx_tray_DJI") vtx_tray_dji();
@@ -1616,6 +1637,8 @@ else if (part == "belly_strip_R")    belly_strip(1);      // reference: carbon, 
 else if (part == "belly_strip_L")    belly_strip(-1);
 else if (part == "strap_strips")     strap_strips();      // reference: carbon, not printed
 else if (part == "gear_strap")           gear_strap();        // v5.31 SB
+else if (part == "rod_stop")         rod_stop();         // v5.32 TD
+else if (len(part) > 6 && str(part[0], part[1], part[2], part[3], part[4], part[5]) == "sheet_") sheet(chr([for (i = [6:len(part) - 1]) ord(part[i])]));   // v5.32 TB: reference, PET sheet
 else if (part == "gear_wire_form")       gear_wire_form();   // reference: not printed
 else if (part == "camera_seat" || part == "camera_seat_DJI") camera_seat(cam_dji);
 else if (part == "camera_seat_HDZero")   camera_seat(cam_hdz);

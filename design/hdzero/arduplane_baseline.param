@@ -1,3 +1,22 @@
+# X-40 v5.32-HDZero ArduPlane baseline (Plane 4.7.3). Only for the v5.32 airframe: 1899 g, main gear wire 4.0 mm. Every value was checked again for the new weight; none had to change.
+#   Newest stable firmware on 2026-12-29: 4.7.3 (4.7.4 exists only as a beta). Stay on 4.7.3.
+#   WA. Weight 1899 g (v5.31: 1980 g), moments of inertia 5 .. 6 % smaller. This is back in the range in which the gains were found (1.72 .. 1.95 kg).
+#       Tested on the real ArduPlane 4.7.3 firmware (SITL) with the new weight, CG, inertia, wire and the drag of the flow model (CD0 0.030, 11 % more than before): 280 automatic landings at CG -12 .. -1 mm, 96 take-offs, 108 motor stops. No damaged aircraft. No flight data yet.
+#   WB. Main gear wire 4.0 mm: NEW LIMITS, they replace every "168 N" in the older headers. The wire starts to bend for good at 118 N on one wheel; 162 N leaves about 1.5 mm; 200 N folds the leg. It is meant to bend before the shell cracks.
+#       Automatic landings with up to 5 m/s wind: at most 107 N on one wheel, sink 1.8 m/s. Head wind 8 m/s: up to 126 N. Keep the limit of 5 m/s, first flights 3 m/s.
+#   WC. Landing values tried on the same gusts (70 landings each); the largest load on one wheel up to 5 m/s wind / the mean of all landings:
+#       as released 76 / 38 N; TECS_LAND_ARSPD 14 105 / 44 N; TECS_LAND_SINK 0.35 107 / 51 N; LAND_PITCH_DEG 6 76 / 36 N; LAND_PITCH_DEG 8 76 / 38 N. The first two changes make harder landings, the pitch angle makes no clear difference. The released set stays.
+#   WD. TRIM_THROTTLE 38 stays: the lighter aircraft needs 33 .. 35 % at 16 m/s in the model. The speed control makes up the difference by itself. If the airspeed sensor fails it settles at about 21 m/s (20 m/s with 33 %), which is on the safe side.
+#       After the first flights set it to the mean throttle of the log at 16 m/s (CTUN.ThO in CRUISE).
+#   WE. Take-off: TKOFF_THR_SLEW 41 stays. With 47 the start protection stopped fewer runs on grass, but 2 of 54 motor stops ended in a roll-over.
+#       On grass with 5 m/s head wind or more the start protection (TKOFF_TIMEOUT 2) stopped 9 of 12 runs: the aircraft was not at 4 m/s after two seconds. Nothing breaks. Arm again, or start from a harder surface. Do not set it to 0.
+#   WF. Gains: stable in the model at 1.5 times the roll and pitch gains with the smaller inertia, also with slow servos.
+#       If an elevon servo buzzes or gets warm in level flight: RLL_RATE_D 0.005 and RLL_RATE_P 0.16, as before.
+#   WG. MANUAL has no load limit. Above 30 m/s never pull the stick fully, and never full pull and full roll together: at 42.5 m/s both together crack the outer wing (surface suction included, calculated). FBWA stays below 5 g, gust included. No parameter can guard MANUAL.
+#   Elevon stops: glued rings (rod_stop) replace the steel collars. The angles in JA BENCH 3 (25.5 deg up, 13.4 deg down) stay. Set the end points first, glue the rings afterwards.
+#   Wiring: x40_v5_32_HDZero "接線圖與線路審查".pdf. Four leads are shorter, all pins are the same.
+#
+# ---- v5.29.1 header ----
 # X-40 v5.29.1-HDZero ArduPlane baseline: every parameter value is that of v5.29. v5.29.1 changes only two supplies: servo rail 5.4 .. 5.7 V (was 6 V) and 5.0 V regulator U1 for the height sensor (was a diode).
 #   Wiring: x40_v5_29_1_HDZero "接線圖與線路審查".pdf replaces every older wiring note.
 #
