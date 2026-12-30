@@ -150,6 +150,8 @@ FlyPlan 版本演進摘要（每版詳細變更見對應 commit message；以 ta
 | 144 | （無新 tag） | 2026-12-30 | docs: Align product standards v1.7, print info, purchase sheets, folder guide and record notes with v5.32 |
 | 145 | （無新 tag） | 2026-12-30 | models: Remove 8 superseded v5.30 and v5.29.1 print files |
 | 146 | （無新 tag） | 2026-12-30 | docs: Update README with simulator 4.0 screenshots and CHANGELOG for the document alignment |
+| 147 | （無新 tag） | 2026-12-30 | simulator: Add v5.32 native iOS flight simulator 4.1 (X40Sim532_v41) with a 96-step assembly lesson and an in-flight condition icon |
+| 148 | （無新 tag） | 2026-12-30 | docs: Update README and CHANGELOG for the v5.32 iOS simulator 4.1, update the Drive folder guide |
 
 備註：v5.15 先前依 MW 指示暫不納入；2026-12-21 依 MW「同步所有新增的東西」指示補入（第 32 列）。
 

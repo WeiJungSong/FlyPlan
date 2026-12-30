@@ -95,8 +95,9 @@ X-40 Nightmare 遙控固定翼（v1 以 1,000 mm 級起案，v5.32 翼展 1,360 
 | ![遙控器](docs/images/sim40_transmitter.jpg)<br>桌上的遙控器，可以操作搖桿、開關與煞車按鈕 | ![舵面方向檢查](docs/images/sim40_surface_check.jpg)<br>拿起機體傾斜，檢查自穩的舵面方向 |
 | ![墜機重播](docs/images/sim40_crash_replay.jpg)<br>墜機重播，撞擊前 3 秒，左邊有機殼受力與單輪受力 | ![損傷評估](docs/images/sim40_damage_report.jpg)<br>墜機後的損傷評估：要重印的零件、材料與更換項目 |
 
-- 這是原生 iOS App X40Sim532（模擬器 4.0）在 iPhone 18 Pro 模擬器（iOS 27.0）上的實際截圖，2026-12-30，取自 `X40Sim532_process_data.zip`，沒有修圖。還沒有裝到實體 iPhone 上跑。
-- App、還原方法與原始碼在 `simulator/v5.32/iOS原生版_X40Sim532/`，測試結果見 [模擬器 4.0 驗證報告](<simulator/v5.32/X-40 v5.32 iOS 模擬器 4.0 驗證報告.md>)。
+- 這是原生 iOS App X40Sim532（模擬器 4.0）在 iPhone 18 Pro 模擬器（iOS 27.0）上的實際截圖，2026-12-30，取自 `X40Sim532_process_data.zip`，沒有修圖。資料夾說明（2026-12-30 13:51 版）記載 4.0 已經在實體 iPhone 上執行過。
+- **最新的模擬器是 4.1**（機體仍是 v5.32，飛行物理與飛控參數沒有改），在 `simulator/v5.32/iOS原生版_X40Sim532_v41/`：新增 15 章 96 步的組裝教學與飛行中的機況小圖示，修正機庫拖曳方向與透視閃爍，見 [4.1 更新與檔案說明](<simulator/v5.32/iOS原生版_X40Sim532_v41/X-40 iOS 模擬器 4.1 更新與檔案說明.md>)。4.1 只在 Mac 的 iPhone 17 Pro 模擬器上跑過，還沒有在實體 iPhone 上測。上面的畫面是 4.0 的。
+- 4.0 的 App、還原方法與原始碼在 `simulator/v5.32/iOS原生版_X40Sim532/`，測試結果見 [模擬器 4.0 驗證報告](<simulator/v5.32/X-40 v5.32 iOS 模擬器 4.0 驗證報告.md>)。
 - 上一版模擬器 3.0（X40Sim527，機體 v5.27）在 `simulator/v5.27/iOS原生版_X40Sim527/`，測試結果見 [模擬器驗證報告](<simulator/v5.27/X40 v5.27 iOS 模擬器驗證報告.md>)。它的六張畫面仍留在 `docs/images/sim_ios_*.jpg`。不用 Xcode 就能開的是網頁版，最新到 v5.20 機體的 sim-v1.6.4（`simulator/v5.20/`）。
 
 ## 版本怎麼看
@@ -132,7 +133,7 @@ X-40 Nightmare 遙控固定翼（v1 以 1,000 mm 級起案，v5.32 翼展 1,360 
 
 `v5.31`、`v5.31-HDZero`、`v5.32`、`v5.32-HDZero` 四個 tag 還沒有推上 GitHub（2026-12-30 讀取，遠端最新的 tag 是 `v5.30-HDZero`），推上去之前用 commit 取回：`caa2f5cd3c`、`84236da94b`、`687eddf11f`、`91ec7ba723`。
 
-目前倉庫已同步至 **v5.32 與 v5.32-HDZero**（2026-12-29 20:59 台北時間的 Drive 內容）；產品標準 v1.7、v5.32 列印資訊、資料夾說明與採購表備註是 2026-12-30 更新版；模擬器最新是 v5.32 版（模擬器 4.0，2026-12-30）。v5.22 依修改順序分成多個 commit：2026-12-22 初版、AUTOLAND 參數、連桿 v2、實機修正；較早的狀態用 `git log -- design/` 查看，實機只用 tag `v5.22` 之後的檔案。
+目前倉庫已同步至 **v5.32 與 v5.32-HDZero**（2026-12-29 20:59 台北時間的 Drive 內容）；產品標準 v1.7、v5.32 列印資訊、資料夾說明與採購表備註是 2026-12-30 更新版；模擬器最新是 v5.32 版（模擬器 4.1，2026-12-30 13:49）。v5.22 依修改順序分成多個 commit：2026-12-22 初版、AUTOLAND 參數、連桿 v2、實機修正；較早的狀態用 `git log -- design/` 查看，實機只用 tag `v5.22` 之後的檔案。
 
 2026-12-23 先前補入 v5.18 rev3.1、v5.18 rev3.2、v5.19、v5.20、v5.21 設計與驗證檔、v5.18 crash beta 模擬器、v5.20 實景／iOS 原生模擬器及相關文件。
 
@@ -192,9 +193,11 @@ FlyPlan/
     ├── v5.27/         模擬器 3.0 驗證報告
     │   └── iOS原生版_X40Sim527/  模擬器 3.0（v5.27 與 v5.27-HDZero 兩架）：App 與韌體原始碼 zip、原始碼_Source/、
     │                      場景資料/（26 個分割檔）、還原工具與檔案說明、過程資料 zip
-    └── v5.32/         模擬器 4.0 驗證報告
-        └── iOS原生版_X40Sim532/  模擬器 4.0（v5.32 與 v5.32-HDZero 兩架）：App 與韌體原始碼 zip、原始碼_Source/、
-                           場景資料/（28 個分割檔）、還原工具與檔案說明、過程資料 zip
+    └── v5.32/         模擬器 4.0 驗證報告（4.1 的飛行物理沒有改，仍然適用）
+        ├── iOS原生版_X40Sim532/  模擬器 4.0（v5.32 與 v5.32-HDZero 兩架）：App 與韌體原始碼 zip、原始碼_Source/、
+        │                  場景資料/（28 個分割檔）、還原工具與檔案說明、過程資料 zip
+        └── iOS原生版_X40Sim532_v41/  模擬器 4.1（同樣兩架，加上組裝教學）：App 與韌體原始碼 zip、原始碼_Source/、
+                           場景資料/（27 個分割檔）、還原工具、更新與檔案說明、過程資料 zip
 ```
 
 ## 整理規則
@@ -215,7 +218,8 @@ FlyPlan/
 - Drive「v5.22 改版目標／過程資料」的 v5.21 原始軌跡、飛控日誌與 CFD 網格／流場分割檔（26 個檔，約 133 MB）在 2026-12-24 補收，依 Drive 原檔放在 `docs/versions/v5.22/改版目標/過程資料/`；`.001`、`.002`… 分割檔的合併方法與 SHA-256 見同資料夾的 `分割檔合併說明.txt`。同資料夾的 `x40_全部結果_紀錄_圖檔.zip` 先前已收錄在上一層。
 - v5.23 起有 DJI 與 HDZero 兩條版本線：`design/`、`models/` 是 DJI 版，`design/hdzero/`、`models/hdzero/` 是 HDZero 版，各自逐版覆蓋。兩版資料夾裡相同的腳本、radio 內容、彎折圖與過程資料依 Drive 原樣各存一份，方便單獨取用。
 - v5.23 起的 tools.zip、radio.zip 同樣以解壓後的檔案存放在 `docs/versions/<版本>/`；過程資料與飛行軌跡 zip 依 Drive 原檔放在 `docs/versions/<版本>/過程資料/`。
-- 模擬器最新是 v5.32 版（模擬器 4.0，X40Sim532），組成與還原方式和前兩版相同：app zip、firmware zip 與 `場景資料/` 的 28 個分割檔，用 `X40Sim532_restore.sh` 組回 1,949 個檔案，步驟見 `X40Sim532 檔案說明.md`；`原始碼_Source/` 只供看差異與歷史，不含 `struct.bin`、`model.bin` 等二進位資料，不能單獨編譯。驗證報告的 Word 版在 app zip 的 `docs/`，沒有另外解出來。
+- 模擬器最新是 v5.32 版的 4.1（X40Sim532_v41），用 `X40Sim532_v41_restore.sh` 組回 1,959 個檔案，步驟見 `X-40 iOS 模擬器 4.1 更新與檔案說明.md`。韌體 zip 與 shared、sanchong、houcunyan 三組場景分割檔和 4.0 相同，依 Drive 原樣在兩個資料夾各存一份，方便單獨取用；`原始碼_Source/` 同樣不含 `assembly.bin`、`assembly.sdf` 等二進位資料，不能單獨編譯。App 識別碼和 4.0 相同，裝到 iPhone 會直接取代 4.0。
+- v5.32 版的模擬器 4.0（X40Sim532）組成與還原方式和前兩版相同：app zip、firmware zip 與 `場景資料/` 的 28 個分割檔，用 `X40Sim532_restore.sh` 組回 1,949 個檔案，步驟見 `X40Sim532 檔案說明.md`；`原始碼_Source/` 只供看差異與歷史，不含 `struct.bin`、`model.bin` 等二進位資料，不能單獨編譯。驗證報告的 Word 版在 app zip 的 `docs/`，沒有另外解出來。
 - v5.27 版模擬器（模擬器 3.0，X40Sim527）組成與還原方式和 X40Sim522 相同：app zip、firmware zip 與 `場景資料/` 的 26 個分割檔，用 `X40Sim527_restore.sh` 組回 1,943 個檔案，步驟見 `X40Sim527 檔案說明.md`；`原始碼_Source/` 只供看差異與歷史，不能單獨編譯。v5.23 至 v5.26、v5.28 至 v5.31 沒有對應的模擬器。舊版 README 的模擬器畫面 `docs/images/sim_ios_*.jpg` 取自這一版 process_data.zip 的 `App畫面/`，沒有修圖；現在的 README 改用模擬器 4.0 的畫面。
 - v5.30 起列印件改用 Bambu Studio 專案檔（.3mf），放在 `models/print_3mf/` 與 `models/hdzero/print_3mf/`，檔名去掉版本號；Drive 的「列印與組裝說明」放在 `docs/versions/<版本>/`。Drive 上檔名開頭是「可刪除_有一處數字漏印」的兩個 txt 是印錯的副本，沒有收錄（2026-12-28 已從 Drive 移到垃圾桶）。
 - v5.31 起沒有提供 `1_機身`、`2_內翼`、`3_外翼` 三個 .3mf（改成 1A～3B 八個檔），兩版各 3 個 v5.30 舊檔與 v5.29.1 的實心列印包 `print_parts.zip` 已在 2026-12-30 移除，用 tag `v5.30-HDZero` 可以取回全部 8 個。`print_parts.zip` 在 v5.5 叫 verified_stls.zip、在 v5.7 叫 changed_parts_stls.zip。
