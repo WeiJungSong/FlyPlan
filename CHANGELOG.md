@@ -145,6 +145,8 @@ FlyPlan 版本演進摘要（每版詳細變更見對應 commit message；以 ta
 | 139 | v5.32 | 2026-12-29 | v5.32: Cut 81 g from the airframe (0.38 mm walls, 4.0 mm gear wire, taped hatches) and reinforce the outer wing against surface suction |
 | 140 | v5.32-HDZero | 2026-12-29 | v5.32-HDZero: Sync the HDZero variant with the v5.32 lighter airframe |
 | 141 | （無新 tag） | 2026-12-29 | docs: Update README and CHANGELOG for v5.32 and v5.32-HDZero, add the updated Drive folder guide |
+| 142 | （無新 tag） | 2026-12-30 | simulator: Add v5.32 native iOS flight simulator 4.0 (X40Sim532) with both v5.32 airframes, thin-shell strength and bendable gear wires |
+| 143 | （無新 tag） | 2026-12-30 | docs: Update README and CHANGELOG for the v5.32 iOS simulator 4.0, update the Drive folder guide |
 
 備註：v5.15 先前依 MW 指示暫不納入；2026-12-21 依 MW「同步所有新增的東西」指示補入（第 32 列）。
 
