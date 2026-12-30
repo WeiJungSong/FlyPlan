@@ -16,6 +16,7 @@ X-40 Nightmare 遙控固定翼（v1 以 1,000 mm 級起案，v5.32 翼展 1,360 
 | v5.32 | DJI O4 Pro | `design/`、`models/print_3mf/`、`models/small_parts_stl.zip` | `docs/versions/v5.32/X40 v5.32 減重版設計與驗證報告.md` |
 | v5.32-HDZero | HDZero Race V3 | `design/hdzero/`、`models/hdzero/print_3mf/`、`models/hdzero/small_parts_stl.zip` | `docs/versions/v5.32-HDZero/X40 v5.32-HDZero 減重版設計與驗證報告.md` |
 
+- 和[產品標準](docs/standards/X40_產品標準.md) v1.7 不一致、還沒有決定的有四項：1,850 g 管制線、HDZero 版的重心、落下測試的「輪腳不變形」、馬達座溫度測試用的 83% 油門，列在標準文末。
 - 設計重量 1,916.6 g（DJI）與 1,899.5 g（HDZero），比 v5.31 各少 80.9 g；比產品標準的 1,850 g 管制線多 66.6 g 與 49.5 g，離 2,000 g 還有 83.4 g 與 100.5 g。到 2,000 g 就要有普通操作證，也不再列入免檢驗的機型。每印一件就秤重。
 - 採用[減重評估報告](<docs/versions/v5.31/X40 機身減重可能性評估報告.md>)的方案二，方案三、四沒有採用。
 - **v5.31 已被取代，v5.30 強度不夠，兩版都不要印來飛。** v5.32 報告把機翼表面吸力算進去之後，v5.31 在 42.5 m/s 拉滿桿時外翼會裂開（外皮用到 147%）；v5.31 報告寫的「過關」沒有算這個力。
@@ -25,8 +26,8 @@ X-40 Nightmare 遙控固定翼（v1 以 1,000 mm 級起案，v5.32 翼展 1,360 
 - 電池中心兩版都固定在 y = 322 mm，不可以再往後，否則 battery_bar 壓不到電池。沒有裝 battery_bar 不可以起飛。
 - 重心程式與 HDZero 版的組裝說明都寫模擬過 −13 到 +3 mm；HDZero 版參數檔記載的自動降落只飛過 −12 到 −1 mm（DJI 版是 −8 到 +3 mm）。HDZero 版的設計重心 −6.6 mm 在這個範圍內。
 - 全部為設計、計算、切片與模擬，還沒有列印、焊接或通電，實飛未核實。先印 `0_先試印`，拉薄壁與「列印與組裝說明」的試印都合格才印機身；機翼黏好、裝電子設備之前先壓機翼，主輪鋼線先試彎（v5.32 報告第十節）。裝槳之前做完 v5.29.1 報告附錄四的 14 項上電檢查；首飛前照做 v5.27 報告第十節的地面測試，加上 v5.28 報告第八節多出的檢查。首飛限風速 3 m/s 以下，前幾次降落不用煞車。
+- 列印摘要（盤數、件數、溫度）看 [v5.32 列印資訊](<docs/manufacturing/X40_v5.32_列印資訊（根目錄）.md>)，印表機看 [印表機與列印地點選擇](<docs/manufacturing/X40_v5.32_印表機與列印地點選擇_2026-12-30.md>)，還沒有決定買哪一台。
 - 列印只用 v5.32 的 .3mf（Bambu Studio 2.8 以上、X2D），兩版各 14 個：`0`、`1A`、`1B`、`1C`、`2A`、`2B`、`2C`、`3A`、`3B`、`4`、`5`、`6`、`7`、`8`。所有發泡件與 `gear_rib`、`gear_strap`、`root_frame` 都要用這一包重印，不要混用 v5.31 的；其他小零件和 v5.31 相同。
-- 同資料夾的 `1_機身_發泡PLA.3mf`、`2_內翼_發泡PLA.3mf`、`3_外翼_發泡PLA.3mf` 是 v5.30 的舊檔，`models/print_parts.zip` 與 `models/hdzero/print_parts.zip` 是 v5.29.1 的實心列印包，都不要用來印 v5.32。
 - 電路接法與腳位和 v5.29.1 相同，但 W1、W2、W3、W10 的線長變短，剪線看 v5.32 的「接線圖與線路審查」PDF。飛控參數的數值和 v5.29.1 相同，只改檔頭說明與檢查程式的落地界線。v5.28.1 與 v5.29 的接線圖不要照做。
 - 12 片小艙蓋改成 0.1 mm PET 貼片，照「艙蓋貼片」A4 1 比 1 紙型剪，每次飛行前用手指沿邊緣壓一遍。cover_steer 與 cover_fc 要先掀後緣、往後拉 6 mm 再往上拿，直接往上拔會折斷舌片。
 - 機腹橫帶 gear_strap 的 4 顆螺絲少一顆就不可以起飛，兩支輪腳往外撐的力全部走這一件。
@@ -86,18 +87,17 @@ X-40 Nightmare 遙控固定翼（v1 以 1,000 mm 級起案，v5.32 翼展 1,360 
 - 這是 DJI 版《接線圖與線路審查》PDF 的第 1 頁。
 - 焊接時看完整的 6 頁 PDF（腳位、線長、線徑與上電檢查）：[DJI 版](docs/versions/v5.32/x40_v5_32_接線圖與線路審查.pdf)、[HDZero 版](docs/versions/v5.32-HDZero/x40_v5_32_HDZero_接線圖與線路審查.pdf)。HDZero 版的圖傳接線不同，不要照這張圖接。
 
-### 模擬器畫面（模擬器 3.0，機體 v5.27）
+### 模擬器畫面（模擬器 4.0，機體 v5.32）
 
 | | |
 |---|---|
-| ![機庫開始畫面](docs/images/sim_ios_hangar.jpg)<br>開始畫面是機庫，可以打開艙蓋、接電、拿起來測 | ![透視與分解](docs/images/sim_ios_exploded.jpg)<br>透視與分解，看零件與走線的位置 |
-| ![飛控檢視](docs/images/sim_ios_flight_controller.jpg)<br>飛控拿到眼前檢視，數值來自執行中的 ArduPlane | ![舵面方向檢查](docs/images/sim_ios_surface_check.jpg)<br>傾斜機體，檢查自穩的舵面方向 |
-| ![自動起飛](docs/images/sim_ios_takeoff.jpg)<br>自動起飛，跟隨視角與飛行儀表 | ![墜機重播](docs/images/sim_ios_crash_replay.jpg)<br>墜機重播與損傷評估（撞擊後 0.1 秒） |
+| ![機庫開始畫面](docs/images/sim40_hangar.jpg)<br>開始畫面是機庫，機體是 v5.32 DJI 版 | ![透視與零件卡](docs/images/sim40_xray_ribs.jpg)<br>透視模式看外皮裡面的列印肋，零件卡是右中翼前段 M1 |
+| ![遙控器](docs/images/sim40_transmitter.jpg)<br>桌上的遙控器，可以操作搖桿、開關與煞車按鈕 | ![舵面方向檢查](docs/images/sim40_surface_check.jpg)<br>拿起機體傾斜，檢查自穩的舵面方向 |
+| ![墜機重播](docs/images/sim40_crash_replay.jpg)<br>墜機重播，撞擊前 3 秒，左邊有機殼受力與單輪受力 | ![損傷評估](docs/images/sim40_damage_report.jpg)<br>墜機後的損傷評估：要重印的零件、材料與更換項目 |
 
-- 這是原生 iOS App X40Sim527（模擬器 3.0）在 iPhone 18 Pro 模擬器（iOS 27.0）上的實際截圖，2026-12-24，取自 `X40Sim527_process_data.zip` 的 `App畫面/`。還沒有裝到實體 iPhone 上跑。
-- **畫面裡的機體是 v5.27，不是 v5.32**。這批圖是模擬器 3.0 的，還沒有換成 4.0，所以看不到 v5.31 的補強與 v5.32 的減重，畫面上的零件重量與損傷也是 v5.27 的。
-- 最新的模擬器是 4.0（X40Sim532，機體 v5.32 與 v5.32-HDZero），在 `simulator/v5.32/iOS原生版_X40Sim532/`，畫面與測試結果見 [模擬器 4.0 驗證報告](<simulator/v5.32/X-40 v5.32 iOS 模擬器 4.0 驗證報告.md>)。也還沒有裝到實體 iPhone 上跑。
-- 上面這批畫面的 App 與還原方法在 `simulator/v5.27/iOS原生版_X40Sim527/`，測試結果見 [模擬器驗證報告](<simulator/v5.27/X40 v5.27 iOS 模擬器驗證報告.md>)。不用 Xcode 就能開的是網頁版，最新到 v5.20 機體的 sim-v1.6.4（`simulator/v5.20/`）。
+- 這是原生 iOS App X40Sim532（模擬器 4.0）在 iPhone 18 Pro 模擬器（iOS 27.0）上的實際截圖，2026-12-30，取自 `X40Sim532_process_data.zip`，沒有修圖。還沒有裝到實體 iPhone 上跑。
+- App、還原方法與原始碼在 `simulator/v5.32/iOS原生版_X40Sim532/`，測試結果見 [模擬器 4.0 驗證報告](<simulator/v5.32/X-40 v5.32 iOS 模擬器 4.0 驗證報告.md>)。
+- 上一版模擬器 3.0（X40Sim527，機體 v5.27）在 `simulator/v5.27/iOS原生版_X40Sim527/`，測試結果見 [模擬器驗證報告](<simulator/v5.27/X40 v5.27 iOS 模擬器驗證報告.md>)。它的六張畫面仍留在 `docs/images/sim_ios_*.jpg`。不用 Xcode 就能開的是網頁版，最新到 v5.20 機體的 sim-v1.6.4（`simulator/v5.20/`）。
 
 ## 版本怎麼看
 
@@ -130,7 +130,9 @@ X-40 Nightmare 遙控固定翼（v1 以 1,000 mm 級起案，v5.32 翼展 1,360 
 | `v5.32` | X-40 DJI O4 Pro 版：減重 80.9 g（薄壁、4.0 mm 主輪鋼線、貼片艙蓋）並加強外翼前緣；參數數值不變，4 條線變短 |
 | `v5.23-HDZero` ～ `v5.32-HDZero` | 同版本號機體的 HDZero 圖傳版（設計檔在 `design/hdzero/`） |
 
-目前倉庫已同步至 **v5.32 與 v5.32-HDZero**（2026-12-29 20:59 台北時間的 Drive 內容），資料夾說明是 2026-12-30 01:57 版；模擬器最新是 v5.32 版（模擬器 4.0，2026-12-30）。v5.22 依修改順序分成多個 commit：2026-12-22 初版、AUTOLAND 參數、連桿 v2、實機修正；較早的狀態用 `git log -- design/` 查看，實機只用 tag `v5.22` 之後的檔案。
+`v5.31`、`v5.31-HDZero`、`v5.32`、`v5.32-HDZero` 四個 tag 還沒有推上 GitHub（2026-12-30 讀取，遠端最新的 tag 是 `v5.30-HDZero`），推上去之前用 commit 取回：`caa2f5cd3c`、`84236da94b`、`687eddf11f`、`91ec7ba723`。
+
+目前倉庫已同步至 **v5.32 與 v5.32-HDZero**（2026-12-29 20:59 台北時間的 Drive 內容）；產品標準 v1.7、v5.32 列印資訊、資料夾說明與採購表備註是 2026-12-30 更新版；模擬器最新是 v5.32 版（模擬器 4.0，2026-12-30）。v5.22 依修改順序分成多個 commit：2026-12-22 初版、AUTOLAND 參數、連桿 v2、實機修正；較早的狀態用 `git log -- design/` 查看，實機只用 tag `v5.22` 之後的檔案。
 
 2026-12-23 先前補入 v5.18 rev3.1、v5.18 rev3.2、v5.19、v5.20、v5.21 設計與驗證檔、v5.18 crash beta 模擬器、v5.20 實景／iOS 原生模擬器及相關文件。
 
@@ -153,22 +155,23 @@ FlyPlan/
 ├── models/            由 SCAD 匯出的模型
 │   │                  （整機、外形與起落架預覽 STL 從 v5.18 起不再提供，用 tag v5.17 取回）
 │   ├── print_3mf/                    Bambu Lab X2D 列印專案檔，發泡件是薄殼（v5.30 起）
-│   │                                 （v5.31 起機身、內翼、外翼拆成 1A～3B；1_、2_、3_ 開頭是 v5.30 舊檔）
+│   │                                 （v5.31 起機身、內翼、外翼拆成 1A～3B）
 │   ├── small_parts_stl.zip           PETG、PA6-CF、TPU 小零件 STL（v5.30 起）
-│   ├── print_parts.zip（v5.5 為 verified_stls.zip、v5.7 為 changed_parts_stls.zip；內容停在 v5.29.1）
-│   └── hdzero/                       HDZero 圖傳版的列印件，檔名相同（print_parts.zip 從 v5.23-HDZero 起）
+│   └── hdzero/                       HDZero 圖傳版的列印件，檔名相同
 ├── docs/
 │   ├── versions/      每版改進說明、報告、圖表
-│   ├── images/        README 用圖：v5.32 改動與總接線圖、v5.31 外觀與補強、模擬器 3.0 畫面
-│   │                  （x40_v5_18_rev3_*.png、x40_v5_29_1_wiring.png 是舊版 README 的圖）
+│   ├── images/        README 用圖：v5.32 改動與總接線圖、v5.31 外觀與補強、模擬器 4.0 畫面（sim40_*.jpg）
+│   │                  （x40_v5_18_rev3_*.png、x40_v5_29_1_wiring.png、sim_ios_*.jpg 是舊版 README 的圖）
 │   ├── law/           法規核實報告、官方資料 sources_2026-12-19/、更新前備份 backup/
 │   ├── requirements/  飛控系統需求清單、v5.20 自主導航擴充方案草稿
 │   ├── manufacturing/ 機體 3D 列印規格與台灣列印服務比較
 │   │                  ＋機殼自印 3D 印表機台灣比較（深度擴充版）與 backup/ 深度擴充前備份
 │   │                  ＋v5.28 自印 3D 印表機比較（2026-12-26，含 PA6-CF 試印件）
-│   │                  ＋v5.30 列印資訊（根目錄，2026-12-27）
+│   │                  ＋v5.30 列印資訊（根目錄，2026-12-27，已由 v5.32 取代）
 │   │                  ＋v5.30 印表機選擇 P2S 與 X2D 重查（2026-12-28）
-│   ├── standards/     X40 產品標準（現行 v1.6，文末附 v5.30 設計對照）與 backup/ v1.0、v1.1 備份
+│   │                  ＋v5.32 列印資訊（根目錄，2026-12-30，現行）
+│   │                  ＋v5.32 印表機與列印地點選擇（2026-12-30，現行）
+│   ├── standards/     X40 產品標準（現行 v1.7，文末附 v5.32 設計對照與待決定的項目）與 backup/ v1.0、v1.1 備份
 │   └── procurement/   v5.0 採購 BOM、v5.14、v5.20、v5.22、v5.25 至 v5.32 與各自 HDZero 版的台灣採購表（每分頁一個 CSV）
 ├── archive/
 │   └── grok_v1/       2026-09 開源 VR FPV 專案，原結構保存
@@ -213,9 +216,9 @@ FlyPlan/
 - v5.23 起有 DJI 與 HDZero 兩條版本線：`design/`、`models/` 是 DJI 版，`design/hdzero/`、`models/hdzero/` 是 HDZero 版，各自逐版覆蓋。兩版資料夾裡相同的腳本、radio 內容、彎折圖與過程資料依 Drive 原樣各存一份，方便單獨取用。
 - v5.23 起的 tools.zip、radio.zip 同樣以解壓後的檔案存放在 `docs/versions/<版本>/`；過程資料與飛行軌跡 zip 依 Drive 原檔放在 `docs/versions/<版本>/過程資料/`。
 - 模擬器最新是 v5.32 版（模擬器 4.0，X40Sim532），組成與還原方式和前兩版相同：app zip、firmware zip 與 `場景資料/` 的 28 個分割檔，用 `X40Sim532_restore.sh` 組回 1,949 個檔案，步驟見 `X40Sim532 檔案說明.md`；`原始碼_Source/` 只供看差異與歷史，不含 `struct.bin`、`model.bin` 等二進位資料，不能單獨編譯。驗證報告的 Word 版在 app zip 的 `docs/`，沒有另外解出來。
-- v5.27 版模擬器（模擬器 3.0，X40Sim527）組成與還原方式和 X40Sim522 相同：app zip、firmware zip 與 `場景資料/` 的 26 個分割檔，用 `X40Sim527_restore.sh` 組回 1,943 個檔案，步驟見 `X40Sim527 檔案說明.md`；`原始碼_Source/` 只供看差異與歷史，不能單獨編譯。v5.23 至 v5.26、v5.28 至 v5.31 沒有對應的模擬器。README 的模擬器畫面取自這一版 process_data.zip 的 `App畫面/`，沒有修圖。
+- v5.27 版模擬器（模擬器 3.0，X40Sim527）組成與還原方式和 X40Sim522 相同：app zip、firmware zip 與 `場景資料/` 的 26 個分割檔，用 `X40Sim527_restore.sh` 組回 1,943 個檔案，步驟見 `X40Sim527 檔案說明.md`；`原始碼_Source/` 只供看差異與歷史，不能單獨編譯。v5.23 至 v5.26、v5.28 至 v5.31 沒有對應的模擬器。舊版 README 的模擬器畫面 `docs/images/sim_ios_*.jpg` 取自這一版 process_data.zip 的 `App畫面/`，沒有修圖；現在的 README 改用模擬器 4.0 的畫面。
 - v5.30 起列印件改用 Bambu Studio 專案檔（.3mf），放在 `models/print_3mf/` 與 `models/hdzero/print_3mf/`，檔名去掉版本號；Drive 的「列印與組裝說明」放在 `docs/versions/<版本>/`。Drive 上檔名開頭是「可刪除_有一處數字漏印」的兩個 txt 是印錯的副本，沒有收錄（2026-12-28 已從 Drive 移到垃圾桶）。
-- v5.31 起沒有提供 `1_機身`、`2_內翼`、`3_外翼` 三個 .3mf（改成 1A～3B 八個檔），兩版各 3 個舊檔暫時保留在 `print_3mf/`，沒有移除；`v5.30` 的 tag 也有同一份。
+- v5.31 起沒有提供 `1_機身`、`2_內翼`、`3_外翼` 三個 .3mf（改成 1A～3B 八個檔），兩版各 3 個 v5.30 舊檔與 v5.29.1 的實心列印包 `print_parts.zip` 已在 2026-12-30 移除，用 tag `v5.30-HDZero` 可以取回全部 8 個。`print_parts.zip` 在 v5.5 叫 verified_stls.zip、在 v5.7 叫 changed_parts_stls.zip。
 - v5.32 起 Drive 的版本資料夾分成「1_列印與機體」「2_接線與飛控」「3_檢查資料」三個子資料夾，倉庫仍照原本的固定路徑存放，不另外分層。
 - v5.27 設計過程的完整原始檔（模型、計算、模擬輸出、CFD 網格與流場）放在 `docs/versions/v5.27/過程資料/過程資料（完整）/`，DJI 與 HDZero 共用一份；第 8 包切成 8 個分割檔，合併方法見同資料夾的說明。
 - v5.26、v5.26-HDZero 沒有提供 `lidar_on.param`（光達選配沒有用新機重新驗證），依慣例從 `design/` 與 `design/hdzero/` 移除，可由 v5.25 的 commit 取回。

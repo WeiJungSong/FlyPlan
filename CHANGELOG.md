@@ -147,6 +147,9 @@ FlyPlan 版本演進摘要（每版詳細變更見對應 commit message；以 ta
 | 141 | （無新 tag） | 2026-12-29 | docs: Update README and CHANGELOG for v5.32 and v5.32-HDZero, add the updated Drive folder guide |
 | 142 | （無新 tag） | 2026-12-30 | simulator: Add v5.32 native iOS flight simulator 4.0 (X40Sim532) with both v5.32 airframes, thin-shell strength and bendable gear wires |
 | 143 | （無新 tag） | 2026-12-30 | docs: Update README and CHANGELOG for the v5.32 iOS simulator 4.0, update the Drive folder guide |
+| 144 | （無新 tag） | 2026-12-30 | docs: Align product standards v1.7, print info, purchase sheets, folder guide and record notes with v5.32 |
+| 145 | （無新 tag） | 2026-12-30 | models: Remove 8 superseded v5.30 and v5.29.1 print files |
+| 146 | （無新 tag） | 2026-12-30 | docs: Update README with simulator 4.0 screenshots and CHANGELOG for the document alignment |
 
 備註：v5.15 先前依 MW 指示暫不納入；2026-12-21 依 MW「同步所有新增的東西」指示補入（第 32 列）。
 
@@ -155,3 +158,5 @@ FlyPlan 版本演進摘要（每版詳細變更見對應 commit message；以 ta
 備註：v5.23 起分成 DJI 與 HDZero 兩條版本線，同版本號為同一架機體；tag `v5.23` ～ `v5.32` 標在 DJI 版的 commit，`v5.23-HDZero` ～ `v5.32-HDZero` 標在各自的 commit（該版 HDZero 檔案從這個 commit 起才齊全）。
 
 備註：v5.30 的設計檔（第 122、123 列）與機身、內翼兩個大型列印檔（第 125、126 列）分開提交；tag `v5.30` 標在第 125 列、`v5.30-HDZero` 標在第 126 列，該版檔案從這兩個 commit 起才齊全。
+
+備註：`v5.31`、`v5.31-HDZero`、`v5.32`、`v5.32-HDZero` 四個 tag 到 2026-12-30 還沒有推上 GitHub，推上去之前用 commit `caa2f5cd3c`、`84236da94b`、`687eddf11f`、`91ec7ba723` 取回。
