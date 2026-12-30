@@ -87,7 +87,16 @@ X-40 Nightmare 遙控固定翼（v1 以 1,000 mm 級起案，v5.32 翼展 1,360 
 - 這是 DJI 版《接線圖與線路審查》PDF 的第 1 頁。
 - 焊接時看完整的 6 頁 PDF（腳位、線長、線徑與上電檢查）：[DJI 版](docs/versions/v5.32/x40_v5_32_接線圖與線路審查.pdf)、[HDZero 版](docs/versions/v5.32-HDZero/x40_v5_32_HDZero_接線圖與線路審查.pdf)。HDZero 版的圖傳接線不同，不要照這張圖接。
 
-### 模擬器畫面（模擬器 4.0，機體 v5.32）
+### 模擬器畫面（模擬器 4.1 與 4.0，機體 v5.32）
+
+**4.1 新增的功能**
+
+| | |
+|---|---|
+| ![組裝教學，自己動手裝內翼](docs/images/sim41_lesson_wing_hands_on.jpg)<br>組裝教學第 31 步，按「自己動手」把內翼沿翼樑推進去，藍色是目標位置 | ![組裝教學，飛控艙接線](docs/images/sim41_lesson_plugs.jpg)<br>組裝教學第 69 步，飛控艙的訊號插頭與腳位表 |
+| ![組裝教學，機翼內的線](docs/images/sim41_lesson_wires.jpg)<br>組裝教學第 41 步，用透視看伺服機延長線的走線 | ![機況小圖示](docs/images/sim41_hud_damage.jpg)<br>重落地後，左上角的機況小圖示標出每一塊的受力與損壞位置 |
+
+**機庫、檢查與墜機重播（4.0 的畫面）**
 
 | | |
 |---|---|
@@ -95,8 +104,9 @@ X-40 Nightmare 遙控固定翼（v1 以 1,000 mm 級起案，v5.32 翼展 1,360 
 | ![遙控器](docs/images/sim40_transmitter.jpg)<br>桌上的遙控器，可以操作搖桿、開關與煞車按鈕 | ![舵面方向檢查](docs/images/sim40_surface_check.jpg)<br>拿起機體傾斜，檢查自穩的舵面方向 |
 | ![墜機重播](docs/images/sim40_crash_replay.jpg)<br>墜機重播，撞擊前 3 秒，左邊有機殼受力與單輪受力 | ![損傷評估](docs/images/sim40_damage_report.jpg)<br>墜機後的損傷評估：要重印的零件、材料與更換項目 |
 
-- 這是原生 iOS App X40Sim532（模擬器 4.0）在 iPhone 18 Pro 模擬器（iOS 27.0）上的實際截圖，2026-12-30，取自 `X40Sim532_process_data.zip`，沒有修圖。資料夾說明（2026-12-30 13:51 版）記載 4.0 已經在實體 iPhone 上執行過。
-- **最新的模擬器是 4.1**（機體仍是 v5.32，飛行物理與飛控參數沒有改），在 `simulator/v5.32/iOS原生版_X40Sim532_v41/`：新增 15 章 96 步的組裝教學與飛行中的機況小圖示，修正機庫拖曳方向與透視閃爍，見 [4.1 更新與檔案說明](<simulator/v5.32/iOS原生版_X40Sim532_v41/X-40 iOS 模擬器 4.1 更新與檔案說明.md>)。4.1 只在 Mac 的 iPhone 17 Pro 模擬器上跑過，還沒有在實體 iPhone 上測。上面的畫面是 4.0 的。
+- 4.1 的四張是 X40Sim532_v41 在 iPhone 17 Pro 模擬器上的實際截圖，2026-12-30，取自 `X40Sim532_v41_process_data.zip` 的 `screenshots/`，沒有修圖。
+- 4.0 的六張是原生 iOS App X40Sim532（模擬器 4.0）在 iPhone 18 Pro 模擬器（iOS 27.0）上的實際截圖，2026-12-30，取自 `X40Sim532_process_data.zip`，沒有修圖。資料夾說明（2026-12-30 13:51 版）記載 4.0 已經在實體 iPhone 上執行過。
+- **最新的模擬器是 4.1**（機體仍是 v5.32，飛行物理與飛控參數沒有改），在 `simulator/v5.32/iOS原生版_X40Sim532_v41/`：新增 15 章 96 步的組裝教學與飛行中的機況小圖示，修正機庫拖曳方向與透視閃爍，見 [4.1 更新與檔案說明](<simulator/v5.32/iOS原生版_X40Sim532_v41/X-40 iOS 模擬器 4.1 更新與檔案說明.md>)。4.1 只在 Mac 的 iPhone 17 Pro 模擬器上跑過，還沒有在實體 iPhone 上測。
 - 4.0 的 App、還原方法與原始碼在 `simulator/v5.32/iOS原生版_X40Sim532/`，測試結果見 [模擬器 4.0 驗證報告](<simulator/v5.32/X-40 v5.32 iOS 模擬器 4.0 驗證報告.md>)。
 - 上一版模擬器 3.0（X40Sim527，機體 v5.27）在 `simulator/v5.27/iOS原生版_X40Sim527/`，測試結果見 [模擬器驗證報告](<simulator/v5.27/X40 v5.27 iOS 模擬器驗證報告.md>)。它的六張畫面仍留在 `docs/images/sim_ios_*.jpg`。不用 Xcode 就能開的是網頁版，最新到 v5.20 機體的 sim-v1.6.4（`simulator/v5.20/`）。
 
@@ -161,7 +171,7 @@ FlyPlan/
 │   └── hdzero/                       HDZero 圖傳版的列印件，檔名相同
 ├── docs/
 │   ├── versions/      每版改進說明、報告、圖表
-│   ├── images/        README 用圖：v5.32 改動與總接線圖、v5.31 外觀與補強、模擬器 4.0 畫面（sim40_*.jpg）
+│   ├── images/        README 用圖：v5.32 改動與總接線圖、v5.31 外觀與補強、模擬器 4.1 與 4.0 畫面（sim41_*.jpg、sim40_*.jpg）
 │   │                  （x40_v5_18_rev3_*.png、x40_v5_29_1_wiring.png、sim_ios_*.jpg 是舊版 README 的圖）
 │   ├── law/           法規核實報告、官方資料 sources_2026-12-19/、更新前備份 backup/
 │   ├── requirements/  飛控系統需求清單、v5.20 自主導航擴充方案草稿
