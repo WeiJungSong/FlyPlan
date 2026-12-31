@@ -6,14 +6,14 @@ import simd
 final class Input {
     var radio = X40Radio(); var zoom = false; var settings = Settings(); var onButton: ((Game.Btn) -> Void)?; var onKey: ((KeyAct) -> Void)?; private(set) var connected = false; var touchL = F2(), touchR = F2(); var touchThr: Float = 0; var orbit = F2(), orbitZoom: Float = 0; var ignorePad = false; var held = -1 /* gimbal of the 3D transmitter held by a finger: goes before the controller */; private var l1: Float = 0, l1Done = false; private var last: [String: Bool] = [:]; private var hold: Float = 0; private var padBrake: Int32 = 0; private var fired = false; private(set) var name = ""; private(set) var stickL = F2(0, -1), stickR = F2()            // position of the gimbals as drawn
     var virtualPad: PadSample?; var useVirtualPad = false
+    var typing = false; var replaying = false
     private var keys: Set<UInt16> = []; private var keyChars: Set<String> = []; private var pressChars: Set<String> = []; private var gcKeys: Set<UInt16> = []; private var gcChars: Set<String> = []; private var keyLast: [String: Bool] = [:]
-    enum KeyAct { case help, pause, replayToggle, replaySeek(Float), replayRate(Double), hangarOrbit(Float, Float), hangarZoom(Float), lessonNext, lessonPrev, startFly }
+    enum KeyAct { case help, pause, space, replaySeek(Float), replayRateStep(Int), hangarOrbit(Float, Float), hangarZoom(Float), lessonNext, lessonPrev, startFly }
     init() {
         radio.sb_mode = 0; GCController.startWirelessControllerDiscovery {}
         NotificationCenter.default.addObserver(forName: .GCControllerDidConnect, object: nil, queue: .main) { [weak self] _ in self?.refreshPad() }
         NotificationCenter.default.addObserver(forName: .GCControllerDidDisconnect, object: nil, queue: .main) { [weak self] _ in self?.refreshPad() }
         if ProcessInfo.processInfo.environment["X40_VIRTUAL_PAD"] == "1" { useVirtualPad = true; virtualPad = PadSample() }
-        if ProcessInfo.processInfo.environment["X40_INPUT_TEST"] == "1", let e = InputSelfTest.run() { NSLog("X40_INPUT_TEST failed: %@", e) } else if ProcessInfo.processInfo.environment["X40_INPUT_TEST"] == "1" { NSLog("X40_INPUT_TEST ok") }
     }
     func reset() { radio.throttle = 0; radio.sa_arm = 0; radio.sc_auto = 0; radio.sb_mode = 0; radio.sd_manual = 0; radio.se_fence_off = 0; radio.s1_knob = 0; radio.se_brake = 0; touchThr = 0; touchL = F2(); touchR = F2(); stickL = F2(0, -1); stickR = F2() }
     func noteKey(_ code: UInt16, down: Bool, chars: String) { let c = chars.lowercased(); if down { keys.insert(code); if !c.isEmpty { keyChars.insert(c); pressChars.insert(c) } } else { keys.remove(code); if !c.isEmpty { pressChars.remove(c); keyChars.remove(c) } } }
@@ -34,6 +34,7 @@ final class Input {
     private func heldKey(_ codes: UInt16..., chars: String...) -> Bool { codes.contains { keys.contains($0) || gcKeys.contains($0) } || chars.contains { keyChars.contains($0) || gcChars.contains($0) } }
     private func pollKeyboard(_ dt: Float, flying: Bool) {
         #if targetEnvironment(macCatalyst)
+        if typing { return }
         if let kb = GCKeyboard.coalesced?.keyboardInput {
             func p(_ c: GCKeyCode) -> Bool { kb.button(forKeyCode: c)?.isPressed ?? false }
             func ch(_ on: Bool, _ s: String) { if on { gcChars.insert(s) } else { gcChars.remove(s) } }
@@ -46,7 +47,7 @@ final class Input {
             ch(p(.equalSign) || p(.keypadPlus), "="); ch(p(.hyphen) || p(.keypadHyphen), "-"); ch(p(.openBracket), "["); ch(p(.closeBracket), "]")
             cd(p(.returnOrEnter), 40); cd(p(.tab), 43)
         }
-        keyBtn("karm", heldKey(44, chars: " "), .arm)
+        keyEdge("kspace", heldKey(44, chars: " "), .space)
         keyBtn("kcam", heldKey(chars: "c"), .camera)
         keyBtn("kman", heldKey(chars: "3"), .manual)
         keyBtn("krtl", heldKey(chars: "4"), .rtl)
@@ -57,13 +58,12 @@ final class Input {
         if heldKey(chars: "2") && !(keyLast["m2"] ?? false) { onButton?(.takeoff) }; keyLast["m2"] = heldKey(chars: "2")
         keyEdge("khelp", heldKey(chars: "h") || heldKey(chars: "?") || heldKey(chars: "/"), .help)
         keyEdge("kpause", heldKey(41) || heldKey(chars: "p"), .pause)
-        keyEdge("kplay", heldKey(44) && !flying, .replayToggle)
-        if heldKey(80) { onKey?(.replaySeek(-dt * 4)); onKey?(.hangarOrbit(-dt * 40, 0)) }
-        if heldKey(79) { onKey?(.replaySeek(dt * 4)); onKey?(.hangarOrbit(dt * 40, 0)) }
+        if heldKey(80) { if replaying { onKey?(.replaySeek(-dt * 4)) } else { onKey?(.hangarOrbit(-dt * 40, 0)) } }
+        if heldKey(79) { if replaying { onKey?(.replaySeek(dt * 4)) } else { onKey?(.hangarOrbit(dt * 40, 0)) } }
         if heldKey(82) { onKey?(.hangarOrbit(0, -dt * 30)) }; if heldKey(81) { onKey?(.hangarOrbit(0, dt * 30)) }
         if heldKey(chars: "=") { onKey?(.hangarZoom(1 + dt * 0.8)) }; if heldKey(chars: "-") { onKey?(.hangarZoom(1 - dt * 0.6)) }
-        if heldKey(chars: "[") && !(keyLast["rr-"] ?? false) { onKey?(.replayRate(0.5)) }; keyLast["rr-"] = heldKey(chars: "[")
-        if heldKey(chars: "]") && !(keyLast["rr+"] ?? false) { onKey?(.replayRate(2)) }; keyLast["rr+"] = heldKey(chars: "]")
+        if heldKey(chars: "[") && !(keyLast["rr-"] ?? false) { onKey?(.replayRateStep(-1)) }; keyLast["rr-"] = heldKey(chars: "[")
+        if heldKey(chars: "]") && !(keyLast["rr+"] ?? false) { onKey?(.replayRateStep(1)) }; keyLast["rr+"] = heldKey(chars: "]")
         keyEdge("knext", heldKey(chars: ".") || heldKey(40), .lessonNext)
         keyEdge("kprev", heldKey(chars: ","), .lessonPrev)
         keyEdge("kfly", heldKey(40) && !flying, .startFly)
@@ -79,12 +79,10 @@ final class Input {
         let axis = heldKey(chars: "w") || heldKey(chars: "s") || heldKey(chars: "a") || heldKey(chars: "d") || heldKey(chars: "q") || heldKey(chars: "e")
         if axis {
             let ax = StickMap.keyboardAxes(w: heldKey(chars: "w"), s: heldKey(chars: "s"), a: heldKey(chars: "a"), d: heldKey(chars: "d"), q: heldKey(chars: "q"), e: heldKey(chars: "e"))
-            let inv = StickMap.applyInvert(pit: ax.pit, rol: ax.rol, yaw: ax.yaw, thr: 0, invP: settings.invPitch, invR: settings.invRoll, invY: settings.invYaw, invT: false)
-            radio.pitch = -inv.0; radio.roll = inv.1; radio.yaw = inv.2
+            radio.pitch = -ax.pit; radio.roll = ax.rol; radio.yaw = ax.yaw
         }
-        var up = heldKey(225, chars: "r"); var dn = heldKey(224, chars: "f")
-        if settings.invThr { swap(&up, &dn) }
-        if up || dn { radio.throttle = StickMap.throttleRate(up: up, down: dn, current: radio.throttle, dt: dt) }
+        let up = heldKey(225, chars: "r"); let dn = heldKey(224, chars: "f")
+        if up || dn { radio.throttle = StickMap.throttleRate(up: up, down: dn, current: radio.throttle, dt: dt); touchThr = radio.throttle }
         #endif
     }
     func poll(_ dt: Float, flying: Bool) {
@@ -102,7 +100,13 @@ final class Input {
             return false
             #endif
         }()
-        let keyThr = heldKey(225, chars: "r") || heldKey(224, chars: "f")
+        let keyThr: Bool = {
+            #if targetEnvironment(macCatalyst)
+            return heldKey(225, chars: "r") || heldKey(224, chars: "f")
+            #else
+            return false
+            #endif
+        }()
         let keptThr = radio.throttle
         if !usingKeys {
             var thr: Float, yaw: Float, pit: Float, rol: Float
@@ -114,8 +118,13 @@ final class Input {
         if keyThr { radio.throttle = keptThr }
         applyKeyboardFlight(dt)
         let t = radio.throttle * 2 - 1
-        if usingKeys || heldKey(225, chars: "r") || heldKey(224, chars: "f") {
-            stickL = F2(radio.yaw, settings.rcMode == 2 || settings.rcMode == 4 ? t : -radio.pitch); stickR = F2(radio.roll, settings.rcMode == 2 || settings.rcMode == 4 ? -radio.pitch : t)
+        if usingKeys || keyThr {
+            switch settings.rcMode {
+            case 1: stickL = F2(radio.yaw, -radio.pitch); stickR = F2(radio.roll, t)
+            case 3: stickL = F2(radio.roll, -radio.pitch); stickR = F2(radio.yaw, t)
+            case 4: stickL = F2(radio.roll, t); stickR = F2(radio.yaw, -radio.pitch)
+            default: stickL = F2(radio.yaw, t); stickR = F2(radio.roll, -radio.pitch)
+            }
         } else {
             if settings.rcMode == 2 || settings.rcMode == 4 { l.y = t } else { r.y = t }; stickL = l; stickR = r
         }

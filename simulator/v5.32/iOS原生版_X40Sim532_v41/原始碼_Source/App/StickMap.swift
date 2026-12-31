@@ -61,6 +61,44 @@ enum InputSelfTest {
         let ax = StickMap.axes(mode: 2, left: SIMD2(pad.lx, pad.ly), right: SIMD2(pad.rx, pad.ry))
         if abs(ax.yaw - 0.9) > 1e-5 || abs(ax.thr + 0.4) > 1e-5 { return "virtual pad Mode 2" }
         if !pad.a { return "virtual pad button" }
+        #if targetEnvironment(macCatalyst)
+        if let e = pollChecks() { return e }
+        #endif
+        return nil
+    }
+    /// Keyboard throttle must stay after the key is released; replay keys must not arm or orbit.
+    private static func pollChecks() -> String? {
+        let inp = Input(); inp.ignorePad = true
+        var buttons: [Game.Btn] = []; var acts: [String] = []
+        inp.onButton = { buttons.append($0) }
+        inp.onKey = { k in
+            switch k {
+            case .space: acts.append("space")
+            case .replaySeek: acts.append("seek")
+            case .hangarOrbit: acts.append("orbit")
+            default: break
+            }
+        }
+        inp.noteChars("r", down: true)
+        for _ in 0..<90 { inp.poll(1 / 60, flying: true) }
+        let held = inp.radio.throttle
+        if held < 0.7 { return "throttle did not rise \(held)" }
+        inp.noteChars("r", down: false)
+        inp.poll(1 / 60, flying: true)
+        if abs(inp.radio.throttle - held) > 0.02 { return "throttle dropped after release \(inp.radio.throttle)" }
+        buttons.removeAll(); acts.removeAll()
+        inp.replaying = true
+        inp.noteKey(44, down: true, chars: " ")
+        inp.poll(1 / 60, flying: true)
+        if buttons.contains(where: { if case .arm = $0 { return true }; return false }) { return "replay space sent arm" }
+        if !acts.contains("space") { return "replay space missing" }
+        inp.noteKey(44, down: false, chars: " ")
+        inp.poll(1 / 60, flying: true)
+        acts.removeAll()
+        inp.noteKey(80, down: true, chars: "")
+        inp.poll(1 / 60, flying: false)
+        if !acts.contains("seek") { return "replay left missing seek" }
+        if acts.contains("orbit") { return "replay left also orbited" }
         return nil
     }
 }

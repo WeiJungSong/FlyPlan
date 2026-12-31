@@ -47,6 +47,6 @@ enum Guide {
         ("空域", [
             ("禁航區", "紅色區域，沒有核准不能飛。"), ("VLOS 視距內", "飛機要一直在自己看得到的範圍。"), ("推估", "公告沒有座標、由中心線距離推算的範圍。實飛前以民航局 Drone Map 為準。")])]
 }
-struct GlossaryView: View { @State private var q = ""
-    var body: some View { VStack(alignment: .leading, spacing: 10) { HStack(spacing: 7) { Image(systemName: "magnifyingglass").font(.system(size: 12)); TextField("找名詞，例如 RTL", text: $q).font(.n(13)).textFieldStyle(.plain).autocorrectionDisabled() }.padding(.horizontal, 10).padding(.vertical, 7).background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))
+struct GlossaryView: View { @EnvironmentObject var game: Game; @State private var q = ""; @FocusState private var focused: Bool
+    var body: some View { VStack(alignment: .leading, spacing: 10) { HStack(spacing: 7) { Image(systemName: "magnifyingglass").font(.system(size: 12)); TextField("找名詞，例如 RTL", text: $q).font(.n(13)).textFieldStyle(.plain).autocorrectionDisabled().focused($focused).onChange(of: focused) { _, v in game.typing = v }.onDisappear { game.typing = false } }.padding(.horizontal, 10).padding(.vertical, 7).background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))
         ForEach(Guide.terms, id: \.0) { g in let l = g.1.filter { q.isEmpty || $0.0.localizedCaseInsensitiveContains(q) || $0.1.localizedCaseInsensitiveContains(q) }; if !l.isEmpty { Text(g.0).font(.n(14, .semibold)).foregroundStyle(Color.ac).padding(.top, 4); ForEach(l, id: \.0) { t in VStack(alignment: .leading, spacing: 2) { Text(t.0).font(.n(13, .semibold)); Text(t.1).font(.n(12, .regular)).foregroundStyle(.white.opacity(0.75)).fixedSize(horizontal: false, vertical: true) } } } } } } }

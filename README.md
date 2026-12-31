@@ -106,7 +106,7 @@ X-40 Nightmare 遙控固定翼（v1 以 1,000 mm 級起案，v5.32 翼展 1,360 
 
 - 4.1 的四張是 X40Sim532_v41 在 iPhone 17 Pro 模擬器上的實際截圖，2026-12-30，取自 `X40Sim532_v41_process_data.zip` 的 `screenshots/`，沒有修圖。
 - 4.0 的六張是原生 iOS App X40Sim532（模擬器 4.0）在 iPhone 18 Pro 模擬器（iOS 27.0）上的實際截圖，2026-12-30，取自 `X40Sim532_process_data.zip`，沒有修圖。資料夾說明（2026-12-30 13:51 版）記載 4.0 已經在實體 iPhone 上執行過。
-- **最新的模擬器是 4.1**（機體仍是 v5.32，飛行物理與飛控參數沒有改），在 `simulator/v5.32/iOS原生版_X40Sim532_v41/`：新增 15 章 96 步的組裝教學與飛行中的機況小圖示，修正機庫拖曳方向與透視閃爍，並加上 Mac Catalyst 目標（Scheme `X40SimMac`，鍵盤與遊戲搖桿），見 [4.1 更新與檔案說明](<simulator/v5.32/iOS原生版_X40Sim532_v41/X-40 iOS 模擬器 4.1 更新與檔案說明.md>)。iOS 版只在 Mac 的 iPhone 17 Pro 模擬器上跑過，還沒有在實體 iPhone 上測。Mac 版已在這台 Mac 上編譯並執行。
+- **最新的模擬器是 4.1**（機體仍是 v5.32，飛行物理與飛控參數沒有改），在 `simulator/v5.32/iOS原生版_X40Sim532_v41/`：新增 15 章 96 步的組裝教學與飛行中的機況小圖示，修正機庫拖曳方向與透視閃爍，並加上 Mac Catalyst 目標（Scheme `X40SimMac`，鍵盤與遊戲搖桿），見 [4.1 更新與檔案說明](<simulator/v5.32/iOS原生版_X40Sim532_v41/X-40 iOS 模擬器 4.1 更新與檔案說明.md>)。iOS 版只在 Mac 的 iPhone 17 Pro 模擬器上跑過，還沒有在實體 iPhone 上測。Mac 版在 Apple M5 Pro 虛擬機、macOS 26.6.2 上編譯並執行過，需要 Apple 晶片。
 - 4.0 的 App、還原方法與原始碼在 `simulator/v5.32/iOS原生版_X40Sim532/`，測試結果見 [模擬器 4.0 驗證報告](<simulator/v5.32/X-40 v5.32 iOS 模擬器 4.0 驗證報告.md>)。
 - 上一版模擬器 3.0（X40Sim527，機體 v5.27）在 `simulator/v5.27/iOS原生版_X40Sim527/`，測試結果見 [模擬器驗證報告](<simulator/v5.27/X40 v5.27 iOS 模擬器驗證報告.md>)。它的六張畫面仍留在 `docs/images/sim_ios_*.jpg`。不用 Xcode 就能開的是網頁版，最新到 v5.20 機體的 sim-v1.6.4（`simulator/v5.20/`）。
 

@@ -62,6 +62,7 @@ struct VirtualPadPanel: View {
         Binding(get: { game.input.virtualPad?[keyPath: k] ?? 0 }, set: { v in game.input.useVirtualPad = true; var p = game.input.virtualPad ?? PadSample(); p[keyPath: k] = v; game.input.virtualPad = p })
     }
     private func tog(_ t: String, _ k: WritableKeyPath<PadSample, Bool>) -> some View {
-        Button(t) { game.input.useVirtualPad = true; var p = game.input.virtualPad ?? PadSample(); p[keyPath: k].toggle(); game.input.virtualPad = p }.font(.n(11, .semibold)).padding(.horizontal, 8).padding(.vertical, 5).background(Color.white.opacity(0.12), in: Capsule()).buttonStyle(.plain)
+        Text(t).font(.n(11, .semibold)).padding(.horizontal, 8).padding(.vertical, 5).background(Color.white.opacity(0.12), in: Capsule()).gesture(DragGesture(minimumDistance: 0).onChanged { _ in setPad(k, true) }.onEnded { _ in setPad(k, false) })
     }
+    private func setPad(_ k: WritableKeyPath<PadSample, Bool>, _ v: Bool) { game.input.useVirtualPad = true; var p = game.input.virtualPad ?? PadSample(); p[keyPath: k] = v; game.input.virtualPad = p }
 }
