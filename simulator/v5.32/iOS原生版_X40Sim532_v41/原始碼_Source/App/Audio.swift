@@ -1,5 +1,6 @@
 // Synthesised sound: propeller tones with Doppler, broadband noise, wind.
 import AVFoundation
+import CoreAudio
 
 final class Audio {
     private struct P { var f0: Float = 0, f1: Float = 0, a0: Float = 0, a1: Float = 0, noise: Float = 0, lp: Float = 0.3, wind: Float = 0, pan: Float = 0, crash: Float = 0, alarm: Float = 0, beepF: Float = 0 }

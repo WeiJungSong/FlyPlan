@@ -3,15 +3,45 @@ import MetalKit
 
 extension Color { static let ac = Color(red: 0.95, green: 0.38, blue: 0.10); static let ok = Color(red: 0.22, green: 0.80, blue: 0.42); static let bad = Color(red: 0.96, green: 0.23, blue: 0.18); static let warn = Color(red: 0.98, green: 0.70, blue: 0.16); static let panel = Color(red: 0.05, green: 0.07, blue: 0.09).opacity(0.80); static let line = Color.white.opacity(0.13) }
 extension Font { static func n(_ s: CGFloat, _ w: Font.Weight = .medium) -> Font { .system(size: s, weight: w).monospacedDigit() } }
+final class GameMTKView: MTKView {
+    weak var input: Input?
+    override var canBecomeFirstResponder: Bool { true }
+    override func didMoveToWindow() { super.didMoveToWindow(); DispatchQueue.main.async { _ = self.becomeFirstResponder() } }
+    override func pressesBegan(_ presses: Set<UIPress>, with event: UIPressesEvent?) { note(presses, true); super.pressesBegan(presses, with: event) }
+    override func pressesEnded(_ presses: Set<UIPress>, with event: UIPressesEvent?) { note(presses, false); super.pressesEnded(presses, with: event) }
+    override func pressesCancelled(_ presses: Set<UIPress>, with event: UIPressesEvent?) { note(presses, false); super.pressesCancelled(presses, with: event) }
+    private func note(_ presses: Set<UIPress>, _ down: Bool) { for p in presses { guard let k = p.key else { continue }; let code = UInt16(k.keyCode.rawValue); input?.noteKey(code, down: down, chars: k.charactersIgnoringModifiers); if code == 225 || code == 229 { input?.noteKey(225, down: down, chars: "") }; if code == 224 || code == 228 { input?.noteKey(224, down: down, chars: "") } } }
+    override var keyCommands: [UIKeyCommand]? {
+        ["w","s","a","d","q","e","r","f","c","h","p","b","z","m","1","2","3","4","5","=", "-", "[", "]", ".", ",", " "].map { UIKeyCommand(input: $0, modifierFlags: [], action: #selector(cmd(_:))) }
+        + [UIKeyCommand(input: UIKeyCommand.inputEscape, modifierFlags: [], action: #selector(cmdEsc)), UIKeyCommand(input: "\r", modifierFlags: [], action: #selector(cmdEnter))]
+    }
+    @objc private func cmd(_ c: UIKeyCommand) { guard let s = c.input else { return }; input?.noteChars(s, down: true); DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { self.input?.noteChars(s, down: false) } }
+    @objc private func cmdEsc() { input?.noteKey(41, down: true, chars: ""); DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { self.input?.noteKey(41, down: false, chars: "") } }
+    @objc private func cmdEnter() { input?.noteKey(40, down: true, chars: ""); DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { self.input?.noteKey(40, down: false, chars: "") } }
+}
 struct MetalView: UIViewRepresentable { let game: Game
-    func makeUIView(context: Context) -> MTKView { let v = MTKView(frame: .zero, device: MTLCreateSystemDefaultDevice()); v.colorPixelFormat = .bgra8Unorm; v.framebufferOnly = false; v.preferredFramesPerSecond = game.set.fps; v.delegate = game; v.depthStencilPixelFormat = .invalid; v.isMultipleTouchEnabled = true; return v }
-    func updateUIView(_ v: MTKView, context: Context) {} }
-@main struct X40App: App { @StateObject var game = Game(); var body: some Scene { WindowGroup { Root(game: game).preferredColorScheme(.dark).persistentSystemOverlays(.hidden).statusBarHidden().onAppear { UIApplication.shared.isIdleTimerDisabled = true; game.begin() } } } }
+    func makeUIView(context: Context) -> GameMTKView { let v = GameMTKView(frame: .zero, device: MTLCreateSystemDefaultDevice()); v.colorPixelFormat = .bgra8Unorm; v.framebufferOnly = false; v.preferredFramesPerSecond = game.set.fps; v.delegate = game; v.depthStencilPixelFormat = .invalid; v.isMultipleTouchEnabled = true; v.input = game.input; return v }
+    func updateUIView(_ v: GameMTKView, context: Context) { v.input = game.input; if MacPlatform.on { DispatchQueue.main.async { _ = v.becomeFirstResponder() } } } }
+@main struct X40App: App { @StateObject var game = Game(); var body: some Scene { WindowGroup { Root(game: game).preferredColorScheme(.dark).modifier(PhoneChrome()).onAppear { UIApplication.shared.isIdleTimerDisabled = true; game.begin() } }
+        #if targetEnvironment(macCatalyst)
+        .defaultSize(width: 1280, height: 800)
+        #endif
+    } }
+private struct PhoneChrome: ViewModifier { func body(content: Content) -> some View {
+    #if targetEnvironment(macCatalyst)
+    content
+    #else
+    content.persistentSystemOverlays(.hidden).statusBarHidden()
+    #endif
+} }
 struct Root: View { @ObservedObject var game: Game; @Environment(\.scenePhase) var sp
     var body: some View { ZStack { Color.black.ignoresSafeArea(); if game.renderer != nil { MetalView(game: game).ignoresSafeArea() }
         switch game.phase { case .loading(let s): VStack(spacing: 14) { ProgressView().tint(.ac).scaleEffect(1.3); Text(s).font(.n(15)).foregroundStyle(.white.opacity(0.8)) }.frame(maxWidth: .infinity, maxHeight: .infinity).background(Color.black.opacity(0.75)).ignoresSafeArea()
         case .failed(let s): VStack(spacing: 10) { Text("無法啟動").font(.n(22, .semibold)); Text(s).font(.n(14)).foregroundStyle(.secondary) }.padding(30)
-        case .menu: if game.hangar.a != nil { HangarOrLesson(game: game, l: game.lesson) } else { MenuView(game: game) }; case .fly: FlyView(game: game) } }
+        case .menu: if game.hangar.a != nil { HangarOrLesson(game: game, l: game.lesson) } else { MenuView(game: game) }; case .fly: FlyView(game: game) }
+        if MacPlatform.on { VStack { Spacer(); HStack { VirtualPadPanel(game: game); Spacer() } }.padding(12).allowsHitTesting(game.set.virtualPad) }
+        }
+        .overlay { if MacPlatform.on && game.showKeyHelp { ZStack { Color.black.opacity(0.01).ignoresSafeArea().onTapGesture { game.showKeyHelp = false }; KeyHelpOverlay(open: $game.showKeyHelp) }.allowsHitTesting(true) } }
         .onChange(of: sp) { _, v in if v != .active && game.phase == .fly && !game.paused { game.setPaused(true) } } } }
 // ---------------------------------------------------------------------------------------------- menu
 struct MenuView: View { @ObservedObject var game: Game; private var tab: Int { game.menuTab }; private var tabs: [(String, String)] { MenuView.tabs }; static let tabs = [("場地", "map"), ("天氣", "wind"), ("操控", "gamecontroller"), ("畫面", "camera.aperture"), ("塗裝", "paintpalette"), ("故障", "exclamationmark.triangle"), ("設計", "slider.horizontal.3"), ("名詞解釋", "character.book.closed"), ("說明", "doc.text")]
@@ -21,7 +51,7 @@ struct MenuView: View { @ObservedObject var game: Game; private var tab: Int { g
             Spacer(minLength: 0) }.padding(14).frame(width: 178).background(Color.panel)
         ScrollView { VStack(alignment: .leading, spacing: 14) { MenuTab(game: game) }.padding(16) }.frame(width: 366).background(Color.panel.opacity(0.9))
         Spacer()
-        VStack(alignment: .trailing, spacing: 10) { Spacer(); HStack(spacing: 7) { Image(systemName: game.controller ? "gamecontroller.fill" : "hand.draw"); Text(game.controller ? (game.input.name.isEmpty ? "搖桿已連接" : game.input.name) : "未接搖桿，使用觸控") }.font(.n(12)).foregroundStyle(game.controller ? Color.ok : .white.opacity(0.75)).padding(.horizontal, 10).padding(.vertical, 6).background(Color.panel, in: Capsule())
+        VStack(alignment: .trailing, spacing: 10) { Spacer(); HStack(spacing: 7) { Image(systemName: game.controller ? "gamecontroller.fill" : (MacPlatform.on ? "keyboard" : "hand.draw")); Text(game.controller ? (game.input.name.isEmpty ? "搖桿已連接" : game.input.name) : (MacPlatform.on ? "未接搖桿，使用鍵盤" : "未接搖桿，使用觸控")) }.font(.n(12)).foregroundStyle(game.controller ? Color.ok : .white.opacity(0.75)).padding(.horizontal, 10).padding(.vertical, 6).background(Color.panel, in: Capsule())
             Button { game.reset(); game.fly() } label: { Text(game.hud.ready ? "開始飛行" : "飛控開機 \(Int(game.hud.boot * 100))%").font(.n(18, .semibold)).frame(width: 190, height: 52).background(game.hud.ready ? Color.ac : Color.white.opacity(0.16), in: RoundedRectangle(cornerRadius: 13)).foregroundStyle(.white) }.buttonStyle(.plain).disabled(!game.hud.ready) }.padding(18) } } }
 struct MenuTab: View { @ObservedObject var game: Game; var body: some View { switch game.menuTab { case 0: FieldTab(game: game); case 1: WeatherTab(game: game); case 2: ControlTab(game: game); case 3: ViewTab(game: game); case 4: PaintTab(game: game); case 5: FailTab(game: game); case 6: DesignTab(game: game); case 7: Head(t: "名詞解釋"); GlossaryView(); default: AboutTab(game: game) } } }
 struct Head: View { let t: String; var s = ""; var body: some View { VStack(alignment: .leading, spacing: 2) { Text(t).font(.n(15, .semibold)); if !s.isEmpty { Text(s).font(.n(12, .regular)).foregroundStyle(.white.opacity(0.62)).fixedSize(horizontal: false, vertical: true) } } } }
@@ -46,6 +76,14 @@ struct ControlTab: View { @ObservedObject var game: Game
         Text(["", "左：升降＋方向　右：油門＋副翼", "左：油門＋方向　右：升降＋副翼", "左：升降＋副翼　右：油門＋方向", "左：油門＋副翼　右：升降＋方向"][game.set.rcMode]).font(.n(12, .regular)).foregroundStyle(.white.opacity(0.65))
         VStack(alignment: .leading, spacing: 5) { Text("油門桿").font(.n(13)); Pick(items: ["停在原位", "置中 50%", "置中 0%"], v: $game.set.throttle); Text(["推一下加、拉一下減，放開就停在那個油門，最接近真遙控器", "放開回到 50%", "只有往上推才有油門"][game.set.throttle]).font(.n(12, .regular)).foregroundStyle(.white.opacity(0.65)) }
         Slide(t: "曲線（中間變柔）", v: $game.set.expo, r: 0...0.6, step: 0.05) { "\(Int($0 * 100))%" }
+        Slide(t: "死區", v: $game.set.deadzone, r: 0...0.25, step: 0.005) { "\(Int($0 * 1000) / 10)%" }
+        Toggle("反向：升降", isOn: $game.set.invPitch).font(.n(13)).tint(.ac); Toggle("反向：副翼", isOn: $game.set.invRoll).font(.n(13)).tint(.ac); Toggle("反向：方向", isOn: $game.set.invYaw).font(.n(13)).tint(.ac); Toggle("反向：油門", isOn: $game.set.invThr).font(.n(13)).tint(.ac)
+        Head(t: "搖桿按鍵", s: "Xbox、PlayStation、MFi 與 GameController 支援的 HID 手把都走同一套 Extended Gamepad")
+        Row(t: "A／叉") { Picker("", selection: $game.set.padArm) { Text("解鎖").tag(0); Text("手動").tag(1); Text("視角").tag(2); Text("暫停").tag(3) }.pickerStyle(.menu) }
+        Row(t: "B／圈") { Picker("", selection: $game.set.padManual) { Text("解鎖").tag(0); Text("手動").tag(1); Text("視角").tag(2); Text("暫停").tag(3) }.pickerStyle(.menu) }
+        Row(t: "X／方") { Picker("", selection: $game.set.padCam) { Text("解鎖").tag(0); Text("手動").tag(1); Text("視角").tag(2); Text("暫停").tag(3) }.pickerStyle(.menu) }
+        Row(t: "選單鍵") { Picker("", selection: $game.set.padPause) { Text("解鎖").tag(0); Text("手動").tag(1); Text("視角").tag(2); Text("暫停").tag(3) }.pickerStyle(.menu) }
+        if MacPlatform.on { Toggle("顯示鍵盤說明", isOn: $game.showKeyHelp).font(.n(13)).tint(.ac); Toggle("虛擬搖桿（沒有實體手把時測試）", isOn: $game.set.virtualPad).font(.n(13)).tint(.ac).onChange(of: game.set.virtualPad) { _, v in game.input.useVirtualPad = v; if v && game.input.virtualPad == nil { game.input.virtualPad = PadSample() } } }
         Head(t: "飛控自動切模式", s: "關掉後只有語音和文字警告，模式由你自己切。遙控失聯 3 秒一律自動降落，因為那時你切不了"); Toggle("超出電子圍籬時自動返航", isOn: $game.set.fenceRTL).font(.n(13)).tint(.ac); Toggle("低電量時自動降落", isOn: $game.set.battLand).font(.n(13)).tint(.ac)
         Head(t: "按鍵"); ForEach([("A", "SA 解鎖／上鎖"), ("B", "SD 手動 MANUAL"), ("X", "切換視角"), ("Y", "空域顯示 關／附近／全部"), ("L1", "按一下：SC 返航 RTL（再按取消）"), ("L1 長按", "SC 自動降落 AUTOLAND"), ("R1", "SB FBWA → 自動起飛 → 巡航"), ("L2", "按住：SE 煞車（落地後反推）"), ("R2", "按住放大看飛機"), ("十字上／右", "儀表／地圖 開關"), ("十字下", "S1 一般／GPS 高度"), ("十字左", "故障演練面板"), ("十字左長按", "回到起點"), ("墜機後", "右搖桿轉視角、左搖桿縮放、A 回到起點"), ("選單鍵", "暫停")], id: \.0) { k in HStack(alignment: .top) { Text(k.0).font(.n(12, .semibold)).foregroundStyle(Color.ac).frame(width: 84, alignment: .leading); Text(k.1).font(.n(12, .regular)); Spacer() } } } }
 struct ViewTab: View { @ObservedObject var game: Game
@@ -101,7 +139,8 @@ struct FlightView: View { @ObservedObject var game: Game
             VStack(spacing: 6) { Spacer(minLength: 0); if let l = game.landing { Text(l).font(.n(13, .medium)).multilineTextAlignment(.center).frame(maxWidth: 520).padding(.horizontal, 14).padding(.vertical, 8).background(Color.panel, in: RoundedRectangle(cornerRadius: 16)).onAppear { DispatchQueue.main.asyncAfter(deadline: .now() + 9) { if game.landing?.hasPrefix(l) == true { game.landing = nil } } } }; HStack(alignment: .bottom) { Spacer(); if game.set.hud && game.set.cam == .pilot { CompactHUD(live: game.live, lim: lim) }; Spacer() } }.padding(.bottom, 6).allowsHitTesting(false)
             if game.set.map && game.controller, let f = game.renderer?.field { VStack { Spacer(); HStack { Spacer(); MiniMap(f: f, h: h, trail: game.trail).frame(width: 140, height: 140) } }.padding(6).allowsHitTesting(false) }
             if h.crash > 0 { VStack(spacing: 10) { Text(crashName[min(h.crash, 7)]).font(.n(22, .bold)); Text(String(format: "撞擊速度 %.0f km/h", h.crashSpeed * 3.6)).font(.n(13)).foregroundStyle(.white.opacity(0.75)); Button("回到起點") { game.reset() }.font(.n(15, .semibold)).padding(.horizontal, 22).padding(.vertical, 9).background(Color.ac, in: Capsule()).foregroundStyle(.white).buttonStyle(.plain) }.padding(22).background(Color.panel, in: RoundedRectangle(cornerRadius: 16)) }
-            if !game.controller { TouchSticks(game: game).id(game.resetN) } } }
+            if !game.controller && !MacPlatform.on { TouchSticks(game: game).id(game.resetN) }
+            if MacPlatform.on && !game.paused { VStack { Spacer(); Text(game.controller ? "搖桿操控 · 按 H 看說明" : "鍵盤：W/S 俯仰  A/D 滾轉  Q/E 方向  Shift/R 油門  空白鍵解鎖  H 說明").font(.n(11, .medium)).padding(.horizontal, 12).padding(.vertical, 6).background(Color.panel, in: Capsule()).padding(.bottom, 10) }.allowsHitTesting(false) } } }
     private func round(_ s: String, _ a: @escaping () -> Void) -> some View { Button(action: a) { Image(systemName: s).font(.system(size: 13)).frame(width: 36, height: 28).background(Color.panel, in: Capsule()).foregroundStyle(.white) }.buttonStyle(.plain) } }
 /// what the aircraft is doing on its own, why, and the way out
 struct ModeCard: View { @ObservedObject var game: Game; let c: Guide.Card

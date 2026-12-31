@@ -1,22 +1,124 @@
-// Transmitter emulation: Backbone One (or any extended game controller) and touch sticks -> sticks and switches of the RadioMaster Pocket.
+// Transmitter emulation: extended game controller, touch sticks, and (Mac) keyboard -> sticks and switches of the RadioMaster Pocket.
 import Foundation
 import GameController
 import simd
 
 final class Input {
-    var radio = X40Radio(); var zoom = false; var settings = Settings(); var onButton: ((Game.Btn) -> Void)?; private(set) var connected = false; var touchL = F2(), touchR = F2(); var touchThr: Float = 0; var orbit = F2(), orbitZoom: Float = 0; var ignorePad = false; var held = -1 /* gimbal of the 3D transmitter held by a finger: goes before the controller */; private var l1: Float = 0, l1Done = false; private var last: [String: Bool] = [:]; private var hold: Float = 0; private var padBrake: Int32 = 0; private var fired = false; private(set) var name = ""; private(set) var stickL = F2(0, -1), stickR = F2()            // position of the gimbals as drawn
-    init() { radio.sb_mode = 0; GCController.startWirelessControllerDiscovery {} }
+    var radio = X40Radio(); var zoom = false; var settings = Settings(); var onButton: ((Game.Btn) -> Void)?; var onKey: ((KeyAct) -> Void)?; private(set) var connected = false; var touchL = F2(), touchR = F2(); var touchThr: Float = 0; var orbit = F2(), orbitZoom: Float = 0; var ignorePad = false; var held = -1 /* gimbal of the 3D transmitter held by a finger: goes before the controller */; private var l1: Float = 0, l1Done = false; private var last: [String: Bool] = [:]; private var hold: Float = 0; private var padBrake: Int32 = 0; private var fired = false; private(set) var name = ""; private(set) var stickL = F2(0, -1), stickR = F2()            // position of the gimbals as drawn
+    var virtualPad: PadSample?; var useVirtualPad = false
+    private var keys: Set<UInt16> = []; private var keyChars: Set<String> = []; private var pressChars: Set<String> = []; private var gcKeys: Set<UInt16> = []; private var gcChars: Set<String> = []; private var keyLast: [String: Bool] = [:]
+    enum KeyAct { case help, pause, replayToggle, replaySeek(Float), replayRate(Double), hangarOrbit(Float, Float), hangarZoom(Float), lessonNext, lessonPrev, startFly }
+    init() {
+        radio.sb_mode = 0; GCController.startWirelessControllerDiscovery {}
+        NotificationCenter.default.addObserver(forName: .GCControllerDidConnect, object: nil, queue: .main) { [weak self] _ in self?.refreshPad() }
+        NotificationCenter.default.addObserver(forName: .GCControllerDidDisconnect, object: nil, queue: .main) { [weak self] _ in self?.refreshPad() }
+        if ProcessInfo.processInfo.environment["X40_VIRTUAL_PAD"] == "1" { useVirtualPad = true; virtualPad = PadSample() }
+        if ProcessInfo.processInfo.environment["X40_INPUT_TEST"] == "1", let e = InputSelfTest.run() { NSLog("X40_INPUT_TEST failed: %@", e) } else if ProcessInfo.processInfo.environment["X40_INPUT_TEST"] == "1" { NSLog("X40_INPUT_TEST ok") }
+    }
     func reset() { radio.throttle = 0; radio.sa_arm = 0; radio.sc_auto = 0; radio.sb_mode = 0; radio.sd_manual = 0; radio.se_fence_off = 0; radio.s1_knob = 0; radio.se_brake = 0; touchThr = 0; touchL = F2(); touchR = F2(); stickL = F2(0, -1); stickR = F2() }
-    private func shape(_ x: Float) -> Float { let d: Float = 0.045; let a = abs(x); if a < d { return 0 }; let v = min(1, (a - d) / (0.97 - d)); let e = settings.expo; return (x < 0 ? -1 : 1) * (v * (1 - e) + v * v * v * e) }
+    func noteKey(_ code: UInt16, down: Bool, chars: String) { let c = chars.lowercased(); if down { keys.insert(code); if !c.isEmpty { keyChars.insert(c); pressChars.insert(c) } } else { keys.remove(code); if !c.isEmpty { pressChars.remove(c); keyChars.remove(c) } } }
+    func noteChars(_ s: String, down: Bool) { let c = s.lowercased(); if down { keyChars.insert(c) } else if !pressChars.contains(c) { keyChars.remove(c) } }
+    private func refreshPad() { let pad = currentPad(); connected = pad != nil || useVirtualPad; name = useVirtualPad ? "虛擬搖桿" : (GCController.controllers().first { $0.extendedGamepad != nil }?.vendorName ?? "") }
+    private func currentPad() -> PadSample? {
+        if ignorePad { return nil }
+        if useVirtualPad { return virtualPad ?? PadSample() }
+        guard let g = GCController.controllers().first(where: { $0.extendedGamepad != nil })?.extendedGamepad else { return nil }
+        var p = PadSample(); p.lx = g.leftThumbstick.xAxis.value; p.ly = g.leftThumbstick.yAxis.value; p.rx = g.rightThumbstick.xAxis.value; p.ry = g.rightThumbstick.yAxis.value
+        p.a = g.buttonA.isPressed; p.b = g.buttonB.isPressed; p.x = g.buttonX.isPressed; p.y = g.buttonY.isPressed; p.lb = g.leftShoulder.isPressed; p.rb = g.rightShoulder.isPressed; p.menu = g.buttonMenu.isPressed; p.options = g.buttonOptions?.isPressed ?? false
+        p.lt = g.leftTrigger.value; p.rt = g.rightTrigger.value; p.du = g.dpad.up.isPressed; p.dd = g.dpad.down.isPressed; p.dl = g.dpad.left.isPressed; p.dr = g.dpad.right.isPressed; return p
+    }
+    private func shape(_ x: Float) -> Float { StickMap.shape(x, expo: settings.expo, dead: settings.deadzone) }
     private func edge(_ k: String, _ v: Bool, _ b: Game.Btn) { if v && !(last[k] ?? false) { onButton?(b) }; last[k] = v }
+    private func keyEdge(_ k: String, _ v: Bool, _ act: KeyAct) { if v && !(keyLast[k] ?? false) { onKey?(act) }; keyLast[k] = v }
+    private func keyBtn(_ k: String, _ v: Bool, _ b: Game.Btn) { if v && !(keyLast[k] ?? false) { onButton?(b) }; keyLast[k] = v }
+    private func heldKey(_ codes: UInt16..., chars: String...) -> Bool { codes.contains { keys.contains($0) || gcKeys.contains($0) } || chars.contains { keyChars.contains($0) || gcChars.contains($0) } }
+    private func pollKeyboard(_ dt: Float, flying: Bool) {
+        #if targetEnvironment(macCatalyst)
+        if let kb = GCKeyboard.coalesced?.keyboardInput {
+            func p(_ c: GCKeyCode) -> Bool { kb.button(forKeyCode: c)?.isPressed ?? false }
+            func ch(_ on: Bool, _ s: String) { if on { gcChars.insert(s) } else { gcChars.remove(s) } }
+            func cd(_ on: Bool, _ c: UInt16) { if on { gcKeys.insert(c) } else { gcKeys.remove(c) } }
+            ch(p(.keyW), "w"); ch(p(.keyS), "s"); ch(p(.keyA), "a"); ch(p(.keyD), "d"); ch(p(.keyQ), "q"); ch(p(.keyE), "e")
+            ch(p(.keyR), "r"); ch(p(.keyF), "f"); ch(p(.keyC), "c"); ch(p(.keyH), "h"); ch(p(.keyP), "p"); ch(p(.keyB), "b"); ch(p(.keyZ), "z"); ch(p(.keyM), "m")
+            cd(p(.spacebar), 44); cd(p(.escape), 41); cd(p(.leftShift) || p(.rightShift), 225); cd(p(.leftControl) || p(.rightControl), 224)
+            ch(p(.one), "1"); ch(p(.two), "2"); ch(p(.three), "3"); ch(p(.four), "4"); ch(p(.five), "5")
+            cd(p(.leftArrow), 80); cd(p(.rightArrow), 79); cd(p(.upArrow), 82); cd(p(.downArrow), 81)
+            ch(p(.equalSign) || p(.keypadPlus), "="); ch(p(.hyphen) || p(.keypadHyphen), "-"); ch(p(.openBracket), "["); ch(p(.closeBracket), "]")
+            cd(p(.returnOrEnter), 40); cd(p(.tab), 43)
+        }
+        keyBtn("karm", heldKey(44, chars: " "), .arm)
+        keyBtn("kcam", heldKey(chars: "c"), .camera)
+        keyBtn("kman", heldKey(chars: "3"), .manual)
+        keyBtn("krtl", heldKey(chars: "4"), .rtl)
+        keyBtn("kland", heldKey(chars: "5"), .land)
+        keyBtn("kmap", heldKey(chars: "m"), .map)
+        keyBtn("kair", heldKey(43), .airspace)
+        if heldKey(chars: "1") && !(keyLast["m1"] ?? false) { radio.sb_mode = 0; radio.sd_manual = 0; radio.sc_auto = 0 }; keyLast["m1"] = heldKey(chars: "1")
+        if heldKey(chars: "2") && !(keyLast["m2"] ?? false) { onButton?(.takeoff) }; keyLast["m2"] = heldKey(chars: "2")
+        keyEdge("khelp", heldKey(chars: "h") || heldKey(chars: "?") || heldKey(chars: "/"), .help)
+        keyEdge("kpause", heldKey(41) || heldKey(chars: "p"), .pause)
+        keyEdge("kplay", heldKey(44) && !flying, .replayToggle)
+        if heldKey(80) { onKey?(.replaySeek(-dt * 4)); onKey?(.hangarOrbit(-dt * 40, 0)) }
+        if heldKey(79) { onKey?(.replaySeek(dt * 4)); onKey?(.hangarOrbit(dt * 40, 0)) }
+        if heldKey(82) { onKey?(.hangarOrbit(0, -dt * 30)) }; if heldKey(81) { onKey?(.hangarOrbit(0, dt * 30)) }
+        if heldKey(chars: "=") { onKey?(.hangarZoom(1 + dt * 0.8)) }; if heldKey(chars: "-") { onKey?(.hangarZoom(1 - dt * 0.6)) }
+        if heldKey(chars: "[") && !(keyLast["rr-"] ?? false) { onKey?(.replayRate(0.5)) }; keyLast["rr-"] = heldKey(chars: "[")
+        if heldKey(chars: "]") && !(keyLast["rr+"] ?? false) { onKey?(.replayRate(2)) }; keyLast["rr+"] = heldKey(chars: "]")
+        keyEdge("knext", heldKey(chars: ".") || heldKey(40), .lessonNext)
+        keyEdge("kprev", heldKey(chars: ","), .lessonPrev)
+        keyEdge("kfly", heldKey(40) && !flying, .startFly)
+        let brake = heldKey(chars: "b")
+        if brake { radio.se_brake = 1 } else if keyLast["kb"] == true { radio.se_brake = 0 }
+        keyLast["kb"] = brake
+        let z = heldKey(chars: "z"); if z != zoom && !connected { onButton?(z ? .zoomOn : .zoomOff) }
+        #endif
+    }
+    /// Keyboard axes win over touch/gamepad for the channels the keys are holding, and throttle keys are applied after the stick mix so a centred stick cannot zero them.
+    private func applyKeyboardFlight(_ dt: Float) {
+        #if targetEnvironment(macCatalyst)
+        let axis = heldKey(chars: "w") || heldKey(chars: "s") || heldKey(chars: "a") || heldKey(chars: "d") || heldKey(chars: "q") || heldKey(chars: "e")
+        if axis {
+            let ax = StickMap.keyboardAxes(w: heldKey(chars: "w"), s: heldKey(chars: "s"), a: heldKey(chars: "a"), d: heldKey(chars: "d"), q: heldKey(chars: "q"), e: heldKey(chars: "e"))
+            let inv = StickMap.applyInvert(pit: ax.pit, rol: ax.rol, yaw: ax.yaw, thr: 0, invP: settings.invPitch, invR: settings.invRoll, invY: settings.invYaw, invT: false)
+            radio.pitch = -inv.0; radio.roll = inv.1; radio.yaw = inv.2
+        }
+        var up = heldKey(225, chars: "r"); var dn = heldKey(224, chars: "f")
+        if settings.invThr { swap(&up, &dn) }
+        if up || dn { radio.throttle = StickMap.throttleRate(up: up, down: dn, current: radio.throttle, dt: dt) }
+        #endif
+    }
     func poll(_ dt: Float, flying: Bool) {
         orbit = F2(); orbitZoom = 0
-        let pad = ignorePad ? nil : GCController.controllers().first { $0.extendedGamepad != nil }?.extendedGamepad; connected = pad != nil; name = pad?.controller?.vendorName ?? ""; var l = touchL, r = touchR
-        if let g = pad { if held != 0 { l = F2(g.leftThumbstick.xAxis.value, g.leftThumbstick.yAxis.value) }; if held != 1 { r = F2(g.rightThumbstick.xAxis.value, g.rightThumbstick.yAxis.value) }
-            edge("a", g.buttonA.isPressed, .arm); edge("b", g.buttonB.isPressed, .manual); edge("x", g.buttonX.isPressed, .camera); edge("y", g.buttonY.isPressed, .airspace); if g.leftShoulder.isPressed { l1 += dt; if l1 > 0.45 && !l1Done { l1Done = true; onButton?(.land) } } else { if l1 > 0 && !l1Done { onButton?(.rtl) }; l1 = 0; l1Done = false }; orbit = F2(r.x, -r.y); orbitZoom = l.y; if simd_length(orbit) < 0.08 { orbit = F2() }; if abs(orbitZoom) < 0.08 { orbitZoom = 0 }; edge("r1", g.rightShoulder.isPressed, .sb); let bk: Int32 = g.leftTrigger.value > 0.4 ? 1 : 0; if bk != padBrake { padBrake = bk; radio.se_brake = bk }; let z = g.rightTrigger.value > 0.3; if z != zoom { onButton?(z ? .zoomOn : .zoomOff) }; edge("du", g.dpad.up.isPressed, .hud); edge("dd", g.dpad.down.isPressed, .knob); edge("dr", g.dpad.right.isPressed, .map); edge("menu", g.buttonMenu.isPressed, .pause)
-            if g.dpad.left.isPressed || (g.buttonOptions?.isPressed ?? false) { hold += dt; if hold > 0.7 && !fired { fired = true; onButton?(.resetHold) } } else { if hold > 0 && !fired { onButton?(.fails) }; hold = 0; fired = false } }
+        let sample = currentPad(); connected = sample != nil; name = useVirtualPad && sample != nil ? "虛擬搖桿" : (GCController.controllers().first { $0.extendedGamepad != nil }?.vendorName ?? ""); var l = touchL, r = touchR
+        if let g = sample { if held != 0 { l = F2(g.lx, g.ly) }; if held != 1 { r = F2(g.rx, g.ry) }
+            edge("a", g.a, button(settings.padArm)); edge("b", g.b, button(settings.padManual)); edge("x", g.x, button(settings.padCam)); edge("y", g.y, .airspace); if g.lb { l1 += dt; if l1 > 0.45 && !l1Done { l1Done = true; onButton?(.land) } } else { if l1 > 0 && !l1Done { onButton?(.rtl) }; l1 = 0; l1Done = false }; orbit = F2(r.x, -r.y); orbitZoom = l.y; if simd_length(orbit) < 0.08 { orbit = F2() }; if abs(orbitZoom) < 0.08 { orbitZoom = 0 }; edge("r1", g.rb, .sb); let bk: Int32 = g.lt > 0.4 ? 1 : 0; if bk != padBrake { padBrake = bk; radio.se_brake = bk }; let z = g.rt > 0.3; if z != zoom { onButton?(z ? .zoomOn : .zoomOff) }; edge("du", g.du, .hud); edge("dd", g.dd, .knob); edge("dr", g.dr, .map); edge("menu", g.menu, button(settings.padPause))
+            if g.dl || g.options { hold += dt; if hold > 0.7 && !fired { fired = true; onButton?(.resetHold) } } else { if hold > 0 && !fired { onButton?(.fails) }; hold = 0; fired = false } }
+        pollKeyboard(dt, flying: flying)
         guard flying else { radio.roll = 0; radio.pitch = 0; radio.yaw = 0; return }
-        let thr: Float, yaw: Float, pit: Float, rol: Float; switch settings.rcMode { case 1: (pit, yaw, thr, rol) = (l.y, l.x, r.y, r.x); case 3: (pit, rol, thr, yaw) = (l.y, l.x, r.y, r.x); case 4: (thr, rol, pit, yaw) = (l.y, l.x, r.y, r.x); default: (thr, yaw, pit, rol) = (l.y, l.x, r.y, r.x) }
-        radio.roll = shape(rol); radio.pitch = -shape(pit); radio.yaw = shape(yaw)
-        if pad != nil && held != (settings.rcMode == 2 || settings.rcMode == 4 ? 0 : 1) { switch settings.throttle { case 1: radio.throttle = min(1, max(0, 0.5 + 0.5 * thr / 0.97)); case 2: radio.throttle = min(1, max(0, (thr - 0.04) / 0.93)); default: let d: Float = 0.10; if abs(thr) > d { let v = (abs(thr) - d) / (0.97 - d); radio.throttle = min(1, max(0, radio.throttle + (thr < 0 ? -1 : 1) * v * v * dt * 1.25)) } } } else { radio.throttle = touchThr }; let t = radio.throttle * 2 - 1; if settings.rcMode == 2 || settings.rcMode == 4 { l.y = t } else { r.y = t }; stickL = l; stickR = r }
+        let usingKeys: Bool = {
+            #if targetEnvironment(macCatalyst)
+            return heldKey(chars: "w") || heldKey(chars: "s") || heldKey(chars: "a") || heldKey(chars: "d") || heldKey(chars: "q") || heldKey(chars: "e")
+            #else
+            return false
+            #endif
+        }()
+        let keyThr = heldKey(225, chars: "r") || heldKey(224, chars: "f")
+        let keptThr = radio.throttle
+        if !usingKeys {
+            var thr: Float, yaw: Float, pit: Float, rol: Float
+            (thr, yaw, pit, rol) = StickMap.axes(mode: settings.rcMode, left: l, right: r)
+            (pit, rol, yaw, thr) = StickMap.applyInvert(pit: pit, rol: rol, yaw: yaw, thr: thr, invP: settings.invPitch, invR: settings.invRoll, invY: settings.invYaw, invT: settings.invThr)
+            radio.roll = shape(rol); radio.pitch = -shape(pit); radio.yaw = shape(yaw)
+            if sample != nil && held != (settings.rcMode == 2 || settings.rcMode == 4 ? 0 : 1) { switch settings.throttle { case 1: radio.throttle = min(1, max(0, 0.5 + 0.5 * thr / 0.97)); case 2: radio.throttle = min(1, max(0, (thr - 0.04) / 0.93)); default: let d: Float = 0.10; if abs(thr) > d { let v = (abs(thr) - d) / (0.97 - d); radio.throttle = min(1, max(0, radio.throttle + (thr < 0 ? -1 : 1) * v * v * dt * 1.25)) } } } else { radio.throttle = touchThr }
+        }
+        if keyThr { radio.throttle = keptThr }
+        applyKeyboardFlight(dt)
+        let t = radio.throttle * 2 - 1
+        if usingKeys || heldKey(225, chars: "r") || heldKey(224, chars: "f") {
+            stickL = F2(radio.yaw, settings.rcMode == 2 || settings.rcMode == 4 ? t : -radio.pitch); stickR = F2(radio.roll, settings.rcMode == 2 || settings.rcMode == 4 ? -radio.pitch : t)
+        } else {
+            if settings.rcMode == 2 || settings.rcMode == 4 { l.y = t } else { r.y = t }; stickL = l; stickR = r
+        }
+    }
+    private func button(_ i: Int) -> Game.Btn { [.arm, .manual, .camera, .pause, .airspace, .rtl, .land][max(0, min(6, i))] }
 }

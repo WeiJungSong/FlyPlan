@@ -153,6 +153,7 @@ FlyPlan 版本演進摘要（每版詳細變更見對應 commit message；以 ta
 | 147 | （無新 tag） | 2026-12-30 | simulator: Add v5.32 native iOS flight simulator 4.1 (X40Sim532_v41) with a 96-step assembly lesson and an in-flight condition icon |
 | 148 | （無新 tag） | 2026-12-30 | docs: Update README and CHANGELOG for the v5.32 iOS simulator 4.1, update the Drive folder guide |
 | 149 | （無新 tag） | 2026-12-30 | docs: Add simulator 4.1 screenshots (assembly lesson and condition icon) to README |
+| 150 | （無新 tag） | 2026-12-30 | simulator: Add a Mac Catalyst target to simulator 4.1 with keyboard and game-controller flight controls |
 
 備註：v5.15 先前依 MW 指示暫不納入；2026-12-21 依 MW「同步所有新增的東西」指示補入（第 32 列）。
 

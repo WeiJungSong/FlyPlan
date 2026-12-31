@@ -55,7 +55,7 @@ final class Renderer {
     }
     /// shaders are compiled at start-up from Data/shaders, so the project builds without the separate Metal toolchain
     static func compile(_ dev: MTLDevice, _ sd: URL) throws -> MTLLibrary { var src = ""; for f in ["SharedTypes.h", "Common.metal.h", "Terrain.metal", "Scene.metal", "Hangar.metal", "Sky.metal", "Post.metal"] { let t = try String(contentsOf: sd.appendingPathComponent(f), encoding: .utf8); src += "#line 1 \"\(f)\"\n" + t.split(separator: "\n", omittingEmptySubsequences: false).map { $0.hasPrefix("#include \"") || $0.hasPrefix("#pragma once") ? "" : String($0) }.joined(separator: "\n") + "\n" }
-        let o = MTLCompileOptions(); o.languageVersion = .version3_1; if #available(iOS 18.0, *) { o.mathMode = .fast }; return try dev.makeLibrary(source: src, options: o) }
+        let o = MTLCompileOptions(); o.languageVersion = .version3_1; if #available(iOS 18.0, macCatalyst 18.0, *) { o.mathMode = .fast }; return try dev.makeLibrary(source: src, options: o) }
     func reload(_ dir: URL) throws { lib = try Renderer.compile(dev, dir); pipes = [:]; try computePipes(); skyDirty = true; shCtr = [F3](repeating: F3(1e9, 0, 0), count: 3) }
     private func computePipes() throws { skyP = try dev.makeComputePipelineState(function: lib.makeFunction(name: "skyKernel")!); hazeP = try dev.makeComputePipelineState(function: lib.makeFunction(name: "hazeKernel")!); lightP = try dev.makeComputePipelineState(function: lib.makeFunction(name: "lightKernel")!) }
     // -------------------------------------------------------------- pipelines
