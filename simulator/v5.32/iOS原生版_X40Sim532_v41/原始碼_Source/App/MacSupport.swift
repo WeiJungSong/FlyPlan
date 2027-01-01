@@ -74,7 +74,7 @@ struct HotasPanel: View {
     var body: some View {
         Head(t: "飛行搖桿", s: MacPlatform.on ? "T.Flight Hotas NEO 這類搖桿，GameController 讀不到，Mac 改用 HID 直接讀。軸對應是依說明書的預設，還沒有用實機核對。" : "iPhone 不能直接讀這支 USB 搖桿。請在 Mac 上打開模擬器，配對後由 Mac 把操作傳過來。連線中斷時會回到螢幕搖桿。")
         if MacPlatform.on {
-            Text(stick.connected ? "已連接 \(stick.name)" : "尚未偵測到 HID 搖桿").font(.n(12)).foregroundStyle(stick.connected ? Color.ok : .white.opacity(0.7))
+            Text(stick.hidStatus).font(.n(12)).foregroundStyle(stick.connected ? Color.ok : .white.opacity(0.7))
             ForEach(HidAxis.allCases, id: \.self) { ax in
                 let v = stick.sample.raw[ax] ?? 0
                 HStack { Text(ax.title).font(.n(12, .semibold)).frame(width: 28, alignment: .leading); ProgressView(value: Double(v)).tint(.ac); Text(String(format: "%.2f", v)).font(.n(11)).frame(width: 36, alignment: .trailing) }
@@ -88,7 +88,7 @@ struct HotasPanel: View {
             Slide(t: "這支搖桿的死區", v: $stick.profile.deadzone, r: 0...0.25, step: 0.005) { String(format: "%.1f%%", $0 * 100) }
                 .onChange(of: stick.profile.deadzone) { _, _ in stick.saveProfile() }
             if stick.calibrating {
-                Text("校正中：把每一軸推到兩端，再把搖桿放回中間。").font(.n(12)).foregroundStyle(Color.warn)
+                Text("校正中：把每一軸推到兩端，再把搖桿放回中間，然後按完成。沒推過的軸會保留原本的校正。").font(.n(12)).foregroundStyle(Color.warn)
                 Button("完成校正") { stick.finishCalibration() }.font(.n(13, .semibold))
             } else {
                 Button("開始校正") { stick.beginCalibration() }.font(.n(13, .semibold))
@@ -104,11 +104,12 @@ struct HotasPanel: View {
         }
         if !link.pairCode.isEmpty { Text("配對代碼 \(link.pairCode)").font(.n(16, .bold)).foregroundStyle(Color.ac) }
         if !link.pairCode.isEmpty && !link.paired { Button("確認配對") { link.confirmPair() }.font(.n(13, .semibold)) }
+        if link.paired || !link.pairCode.isEmpty { Button("中斷連線") { link.stop() }.font(.n(13)) }
         Text(link.status).font(.n(12)).foregroundStyle(.white.opacity(0.75))
         Text("預設：按鈕 1 解鎖，2 視角，3 暫停，4 返航，5 切換模式。苦力帽左右也切換視角。油門桿是絕對位置，不是推一下加一點。").font(.n(11)).foregroundStyle(.white.opacity(0.65)).fixedSize(horizontal: false, vertical: true)
     }
     private func assign(_ ax: HidAxis) -> Binding<FlightChannel> {
-        Binding(get: { stick.profile.assign[ax] ?? FlightChannel.none }, set: { stick.profile.assign[ax] = $0; stick.saveProfile() })
+        Binding(get: { stick.profile.assign[ax] ?? FlightChannel.none }, set: { stick.assign(ax, $0) })
     }
     private func invert(_ ax: HidAxis) -> Binding<Bool> {
         Binding(get: { stick.profile.invert[ax] ?? false }, set: { stick.profile.invert[ax] = $0; stick.saveProfile() })

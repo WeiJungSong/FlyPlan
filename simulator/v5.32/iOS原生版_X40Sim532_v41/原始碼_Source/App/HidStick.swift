@@ -1,4 +1,5 @@
-// Generic USB HID joystick reader. IOHIDManager is public on Mac Catalyst and is not in the public iOS SDK.
+// USB HID reader for the T.Flight Hotas NEO only. IOHIDManager is public on Mac Catalyst and is not in the public iOS SDK.
+// Other joysticks and gamepads stay on the GameController path.
 import Foundation
 #if targetEnvironment(macCatalyst)
 import IOKit
@@ -7,27 +8,32 @@ import IOKit.hid
 
 final class HidStick: ObservableObject {
     static let shared = HidStick()
+    static let vendorID = 0x044F
+    static let productID = 0x2801
     @Published private(set) var connected = false
     @Published private(set) var name = ""
+    @Published private(set) var hidStatus = "尚未偵測到 T.Flight Hotas NEO"
     @Published private(set) var sample = HidSample()
     @Published var profile = HotasProfile.load(HotasProfile.deviceKey)
     @Published var calibrating = false
     private(set) var deviceKey = HotasProfile.deviceKey
+    private var calBefore: [HidAxis: AxisCal] = [:]
     #if targetEnvironment(macCatalyst)
     private var manager: IOHIDManager?
     private var device: IOHIDDevice?
-    private var buffer = [UInt8](repeating: 0, count: 64)
+    private var reportBuf: UnsafeMutablePointer<UInt8>?
+    private var reportLen = 0
     #endif
 
     func start() {
         #if targetEnvironment(macCatalyst)
         guard manager == nil else { return }
         let m = IOHIDManagerCreate(kCFAllocatorDefault, IOOptionBits(kIOHIDOptionsTypeNone))
-        let match: [[String: Any]] = [
-            [kIOHIDDeviceUsagePageKey: kHIDPage_GenericDesktop, kIOHIDDeviceUsageKey: kHIDUsage_GD_Joystick],
-            [kIOHIDDeviceUsagePageKey: kHIDPage_GenericDesktop, kIOHIDDeviceUsageKey: kHIDUsage_GD_GamePad]
+        let match: [String: Any] = [
+            kIOHIDVendorIDKey: HidStick.vendorID,
+            kIOHIDProductIDKey: HidStick.productID
         ]
-        IOHIDManagerSetDeviceMatchingMultiple(m, match as CFArray)
+        IOHIDManagerSetDeviceMatching(m, match as CFDictionary)
         let ctx = Unmanaged.passUnretained(self).toOpaque()
         IOHIDManagerRegisterDeviceMatchingCallback(m, { ctx, _, _, dev in
             Unmanaged<HidStick>.fromOpaque(ctx!).takeUnretainedValue().attach(dev)
@@ -36,23 +42,40 @@ final class HidStick: ObservableObject {
             Unmanaged<HidStick>.fromOpaque(ctx!).takeUnretainedValue().detach(dev)
         }, ctx)
         IOHIDManagerScheduleWithRunLoop(m, CFRunLoopGetMain(), CFRunLoopMode.defaultMode.rawValue)
-        IOHIDManagerOpen(m, IOOptionBits(kIOHIDOptionsTypeNone))
+        let opened = IOHIDManagerOpen(m, IOOptionBits(kIOHIDOptionsTypeNone))
         manager = m
+        if opened != kIOReturnSuccess {
+            hidStatus = "無法開啟 HID（\(opened)）"
+        }
         #endif
     }
 
     func saveProfile() { profile.save(deviceKey) }
 
+    func assign(_ ax: HidAxis, _ ch: FlightChannel) {
+        profile.assignChannel(ax, ch)
+        saveProfile()
+    }
+
     func beginCalibration() {
         calibrating = true
-        for ax in HidAxis.allCases { profile.cal[ax] = AxisCal(min: 0.5, center: 0.5, max: 0.5) }
+        calBefore = profile.cal
+        for ax in HidAxis.allCases {
+            let v = sample.raw[ax] ?? profile.cal[ax]?.center ?? 0.5
+            profile.cal[ax] = AxisCal(min: v, center: v, max: v)
+        }
     }
 
     func finishCalibration() {
         calibrating = false
         for ax in HidAxis.allCases {
             var c = profile.cal[ax] ?? AxisCal()
-            if c.max - c.min < 0.2 { c = AxisCal() }
+            if c.max - c.min < 0.2 {
+                if let old = calBefore[ax] { profile.cal[ax] = old } else { profile.cal.removeValue(forKey: ax) }
+                continue
+            }
+            let now = sample.raw[ax] ?? c.center
+            c.center = now
             if c.center <= c.min || c.center >= c.max { c.center = (c.min + c.max) / 2 }
             profile.cal[ax] = c
         }
@@ -62,7 +85,7 @@ final class HidStick: ObservableObject {
     func noteCalibrationSample() {
         guard calibrating else { return }
         for ax in HidAxis.allCases {
-            let v = sample.raw[ax] ?? 0.5
+            guard let v = sample.raw[ax] else { continue }
             var c = profile.cal[ax] ?? AxisCal(min: v, center: v, max: v)
             c.min = min(c.min, v); c.max = max(c.max, v)
             profile.cal[ax] = c
@@ -72,8 +95,9 @@ final class HidStick: ObservableObject {
     /// Capture the current stick position as the centre. Call while the stick is released.
     func captureCenter() {
         for ax in HidAxis.allCases {
+            guard let v = sample.raw[ax] else { continue }
             var c = profile.cal[ax] ?? AxisCal()
-            c.center = sample.raw[ax] ?? 0.5
+            c.center = v
             profile.cal[ax] = c
         }
         saveProfile()
@@ -84,38 +108,72 @@ final class HidStick: ObservableObject {
         if IOHIDDeviceGetProperty(dev, "GCSyntheticDevice" as CFString) as? Bool == true { return }
         let vid = IOHIDDeviceGetProperty(dev, kIOHIDVendorIDKey as CFString) as? Int ?? 0
         let pid = IOHIDDeviceGetProperty(dev, kIOHIDProductIDKey as CFString) as? Int ?? 0
-        // Prefer the owner's stick. Other generic joysticks are accepted if nothing is open yet.
-        if device != nil && !(vid == 0x044F && pid == 0x2801) { return }
-        if device != nil && vid == 0x044F && pid == 0x2801 { detach(device!) }
-        IOHIDDeviceOpen(dev, IOOptionBits(kIOHIDOptionsTypeNone))
-        let ctx = Unmanaged.passUnretained(self).toOpaque()
-        buffer.withUnsafeMutableBufferPointer { buf in
-            IOHIDDeviceRegisterInputReportCallback(dev, buf.baseAddress!, buf.count, { ctx, _, _, _, _, report, len in
-                let stick = Unmanaged<HidStick>.fromOpaque(ctx!).takeUnretainedValue()
-                let bytes = Array(UnsafeBufferPointer(start: report, count: len))
-                stick.ingest(bytes)
-            }, ctx)
+        guard vid == HidStick.vendorID && pid == HidStick.productID else { return }
+        if let open = device { detach(open) }
+        let opened = IOHIDDeviceOpen(dev, IOOptionBits(kIOHIDOptionsTypeNone))
+        guard opened == kIOReturnSuccess else {
+            DispatchQueue.main.async { self.connected = false; self.hidStatus = "搖桿開啟失敗（\(opened)）" }
+            return
         }
+        let reported = IOHIDDeviceGetProperty(dev, kIOHIDMaxInputReportSizeKey as CFString) as? Int ?? 64
+        let len = max(64, reported)
+        releaseBuffer()
+        let buf = UnsafeMutablePointer<UInt8>.allocate(capacity: len)
+        buf.initialize(repeating: 0, count: len)
+        reportBuf = buf
+        reportLen = len
+        let ctx = Unmanaged.passUnretained(self).toOpaque()
+        IOHIDDeviceRegisterInputReportCallback(dev, buf, len, { ctx, _, _, _, _, report, count in
+            let stick = Unmanaged<HidStick>.fromOpaque(ctx!).takeUnretainedValue()
+            let bytes = Array(UnsafeBufferPointer(start: report, count: count))
+            stick.ingest(bytes)
+        }, ctx)
         device = dev
-        deviceKey = String(format: "%04X:%04X", vid, pid)
+        deviceKey = HotasProfile.deviceKey
         profile = HotasProfile.load(deviceKey)
-        let product = IOHIDDeviceGetProperty(dev, kIOHIDProductKey as CFString) as? String ?? "HID 搖桿"
-        DispatchQueue.main.async { self.connected = true; self.name = product }
+        let product = IOHIDDeviceGetProperty(dev, kIOHIDProductKey as CFString) as? String ?? "T.Flight Hotas NEO"
+        DispatchQueue.main.async {
+            self.connected = false
+            self.name = product
+            self.sample = HidSample()
+            self.hidStatus = "已找到 \(product)，等待第一筆資料"
+        }
     }
 
     private func detach(_ dev: IOHIDDevice) {
         guard device == dev else { return }
+        if let buf = reportBuf {
+            IOHIDDeviceRegisterInputReportCallback(dev, buf, reportLen, nil, nil)
+        }
         IOHIDDeviceClose(dev, IOOptionBits(kIOHIDOptionsTypeNone))
         device = nil
-        DispatchQueue.main.async { self.connected = false; self.name = ""; self.sample = HidSample() }
+        releaseBuffer()
+        DispatchQueue.main.async {
+            self.connected = false
+            self.name = ""
+            self.sample = HidSample()
+            self.hidStatus = "尚未偵測到 T.Flight Hotas NEO"
+        }
+    }
+
+    private func releaseBuffer() {
+        if let buf = reportBuf {
+            buf.deinitialize(count: reportLen)
+            buf.deallocate()
+        }
+        reportBuf = nil
+        reportLen = 0
     }
 
     private func ingest(_ bytes: [UInt8]) {
-        let parsed = HidReport.parseNEO(bytes, hasID: true) ?? HidReport.parseNEO(bytes, hasID: false)
-        guard let parsed else { return }
+        guard let parsed = HidReport.parseNEO(bytes, hasID: true) else { return }
         DispatchQueue.main.async {
             self.sample = parsed
             self.noteCalibrationSample()
+            if !self.connected {
+                self.connected = true
+                self.hidStatus = "已連接 \(self.name)"
+            }
         }
     }
     #endif

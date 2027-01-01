@@ -33,7 +33,14 @@ struct HotasProfile: Codable, Equatable {
     /// Best guess from the Thrustmaster PC mapping diagram: X roll, Y pitch, twist Rz yaw, throttle lever Z.
     /// Rx/Ry are the ministick and are unused until the owner assigns them. Not verified on the physical stick.
     var assign: [HidAxis: FlightChannel] = [.x: .roll, .y: .pitch, .rz: .yaw, .z: .throttle, .rx: .none, .ry: .none]
-    var invert: [HidAxis: Bool] = [.y: true]   // HID Y grows as the stick is pulled back; flight pitch is inverted later
+    var invert: [HidAxis: Bool] = [.y: true]   // HID Y is 0 when the stick is pulled back; invert so pull is positive pitch
+    /// Give `ch` to `ax` and clear that channel from every other axis.
+    mutating func assignChannel(_ ax: HidAxis, _ ch: FlightChannel) {
+        if ch != .none {
+            for other in HidAxis.allCases where other != ax && assign[other] == ch { assign[other] = FlightChannel.none }
+        }
+        assign[ax] = ch
+    }
     var deadzone: Float = 0.04
     var cal: [HidAxis: AxisCal] = [:]
     var armButton = 0      // button 1, index 0
@@ -87,8 +94,8 @@ enum HidReport {
     }
 
     static func channel(_ sample: HidSample, _ profile: HotasProfile, _ ch: FlightChannel) -> Float {
-        guard let axis = HidAxis.allCases.first(where: { profile.assign[$0] == ch }) else { return ch == .throttle ? 0 : 0 }
-        let raw = sample.raw[axis] ?? 0.5
+        guard let axis = HidAxis.allCases.first(where: { profile.assign[$0] == ch }) else { return 0 }
+        guard let raw = sample.raw[axis] else { return 0 }
         let cal = profile.cal[axis] ?? AxisCal()
         var v: Float
         if ch == .throttle {
@@ -112,6 +119,7 @@ enum HidReport {
 
 /// One control frame sent from the Mac app to the iPhone app.
 struct HotasPacket: Equatable {
+    var token: UInt64 = 0
     var seq: UInt32 = 0
     var roll: Float = 0
     var pitch: Float = 0
@@ -120,30 +128,38 @@ struct HotasPacket: Equatable {
     var buttons: UInt16 = 0
     var hat: Int8 = -1
     static let magic: [UInt8] = [0x58, 0x34, 0x30, 0x48] // X40H
+    static let size = 35
     func encode() -> Data {
         var d = Data(HotasPacket.magic)
         func put32(_ v: UInt32) { var x = v.littleEndian; withUnsafeBytes(of: &x) { d.append(contentsOf: $0) } }
+        func put64(_ v: UInt64) { var x = v.littleEndian; withUnsafeBytes(of: &x) { d.append(contentsOf: $0) } }
         func putf(_ v: Float) { put32(v.bitPattern) }
-        put32(seq); putf(roll); putf(pitch); putf(yaw); putf(throttle)
+        put64(token); put32(seq); putf(roll); putf(pitch); putf(yaw); putf(throttle)
         var b = buttons.littleEndian; withUnsafeBytes(of: &b) { d.append(contentsOf: $0) }
         d.append(UInt8(bitPattern: hat))
         return d
     }
     static func decode(_ data: Data) -> HotasPacket? {
-        guard data.count >= 27, Array(data.prefix(4)) == magic else { return nil }
+        guard data.count >= size, Array(data.prefix(4)) == magic else { return nil }
         func u32(_ o: Int) -> UInt32 { data.subdata(in: o..<(o + 4)).withUnsafeBytes { $0.loadUnaligned(as: UInt32.self).littleEndian } }
+        func u64(_ o: Int) -> UInt64 { data.subdata(in: o..<(o + 8)).withUnsafeBytes { $0.loadUnaligned(as: UInt64.self).littleEndian } }
         var p = HotasPacket()
-        p.seq = u32(4)
-        p.roll = Float(bitPattern: u32(8)); p.pitch = Float(bitPattern: u32(12)); p.yaw = Float(bitPattern: u32(16)); p.throttle = Float(bitPattern: u32(20))
-        p.buttons = data.subdata(in: 24..<26).withUnsafeBytes { $0.loadUnaligned(as: UInt16.self).littleEndian }
-        p.hat = Int8(bitPattern: data[26])
+        p.token = u64(4)
+        p.seq = u32(12)
+        p.roll = Float(bitPattern: u32(16)); p.pitch = Float(bitPattern: u32(20)); p.yaw = Float(bitPattern: u32(24)); p.throttle = Float(bitPattern: u32(28))
+        guard p.roll.isFinite, p.pitch.isFinite, p.yaw.isFinite, p.throttle.isFinite else { return nil }
+        p.roll = min(1, max(-1, p.roll)); p.pitch = min(1, max(-1, p.pitch)); p.yaw = min(1, max(-1, p.yaw))
+        p.throttle = min(1, max(0, p.throttle))
+        p.buttons = data.subdata(in: 32..<34).withUnsafeBytes { $0.loadUnaligned(as: UInt16.self).littleEndian }
+        p.hat = Int8(bitPattern: data[34])
+        guard p.hat >= -1 && p.hat <= 7 else { return nil }
         return p
     }
 }
 
 enum HotasSelfTest {
     static func run() -> String? {
-        // Synthetic report: ID 1, X centred, Y pulled back (0), Z full, Rz centred, Rx/Ry centred, hat centred (8), button 1 down.
+        // Synthetic report: ID 1, X centred, Y at 0 (stick back after the default invert), Z full, Rz centred, Rx/Ry centred, hat centred (8), button 1 down.
         var report: [UInt8] = [1, 128, 0, 255, 128, 128, 128, 0, 0x18, 0, 0, 0]
         // hat nibble 8 = centred. button 1 is bit 0 of the button field, which starts at the high nibble of byte 8.
         // 0x18 means hat=8 and button bit 0 set.
@@ -166,6 +182,15 @@ enum HotasSelfTest {
         var pkt = HotasPacket(); pkt.seq = 7; pkt.roll = 0.25; pkt.pitch = -0.5; pkt.yaw = 0.1; pkt.throttle = 0.8; pkt.buttons = 0x5; pkt.hat = 2
         guard let back = HotasPacket.decode(pkt.encode()), back == pkt else { return "packet round trip" }
         if HotasPacket.decode(Data([0, 1, 2])) != nil { return "short packet accepted" }
+        if HidReport.parseNEO([2, 128, 0, 255, 128, 128, 128, 0, 0x18, 0, 0, 0]) != nil { return "other report id accepted" }
+        let empty = HidReport.channel(HidSample(), profile, .throttle)
+        if empty != 0 { return "empty throttle \(empty)" }
+        profile.assignChannel(.rx, .throttle)
+        if profile.assign[.z] != FlightChannel.none || profile.assign[.rx] != FlightChannel.throttle { return "axis conflict" }
+        var nan = pkt; nan.roll = .nan
+        if HotasPacket.decode(nan.encode()) != nil { return "nan packet accepted" }
+        var wide = pkt; wide.roll = 4; wide.throttle = -2
+        guard let clamped = HotasPacket.decode(wide.encode()), clamped.roll == 1, clamped.throttle == 0 else { return "packet clamp" }
         return nil
     }
 }

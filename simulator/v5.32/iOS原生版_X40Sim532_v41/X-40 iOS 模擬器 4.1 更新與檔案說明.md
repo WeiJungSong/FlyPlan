@@ -44,9 +44,9 @@
 
 搖桿：Xbox、PlayStation、MFi，以及 GameController 支援的 HID 手把。預設 Mode 2。死區、曲線、反向和 A／B／X／選單鍵可在「操控」頁調整。沒有實體手把時，同一頁可以打開虛擬搖桿。
 
-T.Flight Hotas NEO 在 Mac 上是一般 USB HID，GameController 讀不到，所以 Mac 版用 IOHIDManager 直接讀。預設 X 副翼、Y 升降、Rz 方向、Z 油門，油門桿是絕對位置。按鈕 1 解鎖，2 視角，3 暫停，4 返航，5 切換模式。這些對應還沒有用實機核對。「操控」頁可以看即時軸和按鈕、改用途、反向、死區和校正。
+T.Flight Hotas NEO 在 Mac 上是一般 USB HID，GameController 讀不到，所以 Mac 版用 IOHIDManager 只讀 Vendor ID 044F、Product ID 2801。Xbox、PlayStation 手把仍走 GameController。收到第一筆有效報告之後才接手，還沒有資料時油門是 0。預設 X 副翼、Y 升降、Rz 方向、Z 油門，油門桿是絕對位置。按鈕 1 解鎖，2 視角，3 暫停，4 返航，5 切換模式。這些對應還沒有用實機核對。「操控」頁可以看即時軸和按鈕、改用途、反向、死區和校正。
 
-iPhone 的公開 SDK 沒有讀這類 USB 搖桿的介面，GameController 也不認得它。iPhone 版改成接收 Mac 傳來的操作。兩邊要在同一個區域網路，並確認同一個配對代碼。連線中斷後回到螢幕搖桿。
+iPhone 的公開 SDK 沒有讀這類 USB 搖桿的介面，GameController 也不認得它。iPhone 版改成接收 Mac 傳來的操作。兩邊要在同一個區域網路，兩邊都按下確認，而且配對代碼相同，才開始傳送操作。連線中斷後回到螢幕搖桿。
 
 ## **檔案**
 
