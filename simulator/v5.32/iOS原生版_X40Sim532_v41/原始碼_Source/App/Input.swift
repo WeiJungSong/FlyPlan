@@ -17,7 +17,7 @@ final class Input {
         NotificationCenter.default.addObserver(forName: .GCControllerDidDisconnect, object: nil, queue: .main) { [weak self] _ in self?.refreshPad() }
         if ProcessInfo.processInfo.environment["X40_VIRTUAL_PAD"] == "1" { useVirtualPad = true; virtualPad = PadSample() }
     }
-    func reset() { radio.throttle = 0; radio.sa_arm = 0; radio.sc_auto = 0; radio.sb_mode = 0; radio.sd_manual = 0; radio.se_fence_off = 0; radio.s1_knob = 0; radio.se_brake = 0; touchThr = 0; touchL = F2(); touchR = F2(); stickL = F2(0, -1); stickR = F2() }
+    func reset() { radio.throttle = 0; radio.sa_arm = 0; radio.sc_auto = 0; radio.sb_mode = 0; radio.sd_manual = 0; radio.se_fence_off = 0; radio.s1_knob = 0; radio.se_brake = 0; touchThr = 0; touchL = F2(); touchR = F2(); stickL = F2(0, -1); stickR = F2(); keyThrottle = nil; leverAnchor = -1 }
     func noteKey(_ code: UInt16, down: Bool, chars: String) { let c = chars.lowercased(); if down { keys.insert(code); if !c.isEmpty { keyChars.insert(c); pressChars.insert(c) } } else { keys.remove(code); if !c.isEmpty { pressChars.remove(c); keyChars.remove(c) } } }
     func noteChars(_ s: String, down: Bool) { let c = s.lowercased(); if down { keyChars.insert(c) } else if !pressChars.contains(c) { keyChars.remove(c) } }
     private func refreshPad() { let pad = currentPad(); connected = pad != nil || useVirtualPad; name = useVirtualPad ? "虛擬搖桿" : (GCController.controllers().first { $0.extendedGamepad != nil }?.vendorName ?? "") }

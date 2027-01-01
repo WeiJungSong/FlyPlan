@@ -162,6 +162,7 @@ FlyPlan 版本演進摘要（每版詳細變更見對應 commit message；以 ta
 | 156 | （無新 tag） | 2027-01-01 | simulator: Read both T.Flight Hotas NEO modes from the HID report descriptor |
 | 157 | （無新 tag） | 2027-01-01 | simulator: Invert HOTAS throttle so the lever forward is full throttle |
 | 158 | （無新 tag） | 2027-01-01 | simulator: Show HOTAS throttle stick while disarmed and log mapped RC values |
+| 159 | （無新 tag） | 2027-01-01 | simulator: Clear keyboard throttle on reset and keep HOTAS pairing confirmation |
 
 備註：v5.15 先前依 MW 指示暫不納入；2026-12-21 依 MW「同步所有新增的東西」指示補入（第 32 列）。
 

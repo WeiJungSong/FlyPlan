@@ -130,10 +130,11 @@ final class HotasLink: ObservableObject {
     }
 
     private func resendHandshake() {
-        guard connection != nil, token != 0, !paired else { return }
+        guard connection != nil, token != 0 else { return }
         guard Date().timeIntervalSince(lastHandshake) >= 0.4 else { return }
         lastHandshake = Date()
-        if macSide { sendPair() }
+        if macSide && !paired { sendPair() }
+        // Keep repeating OK after pairing so a lost confirmation still arrives.
         if localConfirmed, !pendingCode.isEmpty { sendRaw(Data("OK\(pendingCode)".utf8)) }
     }
 
@@ -193,15 +194,20 @@ final class HotasLink: ObservableObject {
                 let hex = String(text.suffix(16))
                 guard let value = UInt64(hex, radix: 16), value != 0 else { return }
                 DispatchQueue.main.async {
+                    let same = self.pendingCode == code && self.token == value
                     self.pendingCode = code
                     self.pairCode = code
                     self.token = value
-                    self.localConfirmed = false
-                    self.remoteConfirmed = false
-                    self.paired = false
-                    self.lastSeq = 0
-                    self.remote = nil
-                    self.status = "請確認代碼 \(code)"
+                    if !same {
+                        self.localConfirmed = false
+                        self.remoteConfirmed = false
+                        self.paired = false
+                        self.lastSeq = 0
+                        self.remote = nil
+                        self.status = "請確認代碼 \(code)"
+                    } else if self.localConfirmed {
+                        self.finishPairIfReady()
+                    }
                 }
                 return
             }
