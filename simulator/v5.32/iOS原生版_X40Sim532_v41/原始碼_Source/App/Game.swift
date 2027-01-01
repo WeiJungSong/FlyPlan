@@ -119,7 +119,8 @@ final class Game: NSObject, ObservableObject, MTKViewDelegate {
     func holdDev(_ b: Bool) { devBusy = b }; var devScript: ((Double, Game) -> Void)?; var devT0 = 0.0
     func startHotasTimer() {
         #if targetEnvironment(macCatalyst)
-        Timer.scheduledTimer(withTimeInterval: 0.01, repeats: true) { [weak self] _ in self?.publishHotas() }
+        let timer = Timer(timeInterval: 0.01, repeats: true) { [weak self] _ in self?.publishHotas() }
+        RunLoop.main.add(timer, forMode: .common)
         #endif
     }
     func publishHotas() {

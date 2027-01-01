@@ -25,6 +25,7 @@ final class HotasLink: ObservableObject {
     private var remoteConfirmed = false
     private var macSide = false
     private var results: [NWBrowser.Result] = []
+    private var lastHandshake = Date.distantPast
 
     var linkAlive: Bool { paired && Date().timeIntervalSince(lastPacket) < 0.4 }
 
@@ -116,15 +117,24 @@ final class HotasLink: ObservableObject {
         status = "未連線"
     }
 
-    /// Update the status text when control packets stop arriving.
+    /// iPhone: notice when control packets stop. Both sides: resend PAIR or OK until pairing finishes.
     func tick() {
-        guard paired else { return }
+        resendHandshake()
+        guard !macSide, paired else { return }
         if Date().timeIntervalSince(lastPacket) >= 0.4 {
             if remote != nil { remote = nil }
             if status != "連線中斷，已回到螢幕搖桿" { status = "連線中斷，已回到螢幕搖桿" }
         } else if status != "已配對" {
             status = "已配對"
         }
+    }
+
+    private func resendHandshake() {
+        guard connection != nil, token != 0, !paired else { return }
+        guard Date().timeIntervalSince(lastHandshake) >= 0.4 else { return }
+        lastHandshake = Date()
+        if macSide { sendPair() }
+        if localConfirmed, !pendingCode.isEmpty { sendRaw(Data("OK\(pendingCode)".utf8)) }
     }
 
     func send(_ packet: HotasPacket) {

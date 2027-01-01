@@ -158,6 +158,7 @@ FlyPlan 版本演進摘要（每版詳細變更見對應 commit message；以 ta
 | 152 | （無新 tag） | 2026-12-31 | docs: Add Mac build and run steps for simulator 4.1 to the README |
 | 153 | （無新 tag） | 2027-01-01 | simulator: Read a generic HID flight stick on Mac and stream its controls to the iPhone |
 | 154 | （無新 tag） | 2027-01-01 | simulator: Keep gamepads on GameController, wait for the first HOTAS report, and require pairing on both sides |
+| 155 | （無新 tag） | 2027-01-01 | simulator: Keep keyboard throttle while the HOTAS is connected, and correct the Mac link status |
 
 備註：v5.15 先前依 MW 指示暫不納入；2026-12-21 依 MW「同步所有新增的東西」指示補入（第 32 列）。
 

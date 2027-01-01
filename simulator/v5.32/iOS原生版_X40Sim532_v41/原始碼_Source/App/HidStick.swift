@@ -41,7 +41,7 @@ final class HidStick: ObservableObject {
         IOHIDManagerRegisterDeviceRemovalCallback(m, { ctx, _, _, dev in
             Unmanaged<HidStick>.fromOpaque(ctx!).takeUnretainedValue().detach(dev)
         }, ctx)
-        IOHIDManagerScheduleWithRunLoop(m, CFRunLoopGetMain(), CFRunLoopMode.defaultMode.rawValue)
+        IOHIDManagerScheduleWithRunLoop(m, CFRunLoopGetMain(), CFRunLoopMode.commonModes.rawValue)
         let opened = IOHIDManagerOpen(m, IOOptionBits(kIOHIDOptionsTypeNone))
         manager = m
         if opened != kIOReturnSuccess {

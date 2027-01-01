@@ -7,6 +7,8 @@ final class Input {
     var radio = X40Radio(); var zoom = false; var settings = Settings(); var onButton: ((Game.Btn) -> Void)?; var onKey: ((KeyAct) -> Void)?; private(set) var connected = false; var touchL = F2(), touchR = F2(); var touchThr: Float = 0; var orbit = F2(), orbitZoom: Float = 0; var ignorePad = false; var held = -1 /* gimbal of the 3D transmitter held by a finger: goes before the controller */; private var l1: Float = 0, l1Done = false; private var last: [String: Bool] = [:]; private var hold: Float = 0; private var padBrake: Int32 = 0; private var fired = false; private(set) var name = ""; private(set) var stickL = F2(0, -1), stickR = F2()            // position of the gimbals as drawn
     var virtualPad: PadSample?; var useVirtualPad = false
     var typing = false; var replaying = false
+    private var keyThrottle: Float?
+    private var leverAnchor: Float = -1
     private var keys: Set<UInt16> = []; private var keyChars: Set<String> = []; private var pressChars: Set<String> = []; private var gcKeys: Set<UInt16> = []; private var gcChars: Set<String> = []; private var keyLast: [String: Bool] = [:]
     enum KeyAct { case help, pause, space, replaySeek(Float), replayRateStep(Int), hangarOrbit(Float, Float), hangarZoom(Float), lessonNext, lessonPrev, startFly }
     init() {
@@ -182,10 +184,16 @@ final class Input {
             if rollKeys { radio.roll = ax.rol }
             if yawKeys { radio.yaw = ax.yaw }
         }
+        if abs(thr - leverAnchor) > 0.02 { keyThrottle = nil }
         if thrKeys {
+            if keyThrottle == nil { keyThrottle = radio.throttle; leverAnchor = thr }
             let up = heldKey(225, chars: "r"); let dn = heldKey(224, chars: "f")
-            radio.throttle = StickMap.throttleRate(up: up, down: dn, current: radio.throttle, dt: dt)
+            keyThrottle = StickMap.throttleRate(up: up, down: dn, current: keyThrottle ?? radio.throttle, dt: dt)
+            radio.throttle = keyThrottle ?? radio.throttle
             touchThr = radio.throttle
+        } else if let held = keyThrottle {
+            radio.throttle = held
+            touchThr = held
         }
         #endif
         let t = radio.throttle * 2 - 1

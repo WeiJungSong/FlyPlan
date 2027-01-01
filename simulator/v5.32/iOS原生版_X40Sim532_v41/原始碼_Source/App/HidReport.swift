@@ -33,7 +33,7 @@ struct HotasProfile: Codable, Equatable {
     /// Best guess from the Thrustmaster PC mapping diagram: X roll, Y pitch, twist Rz yaw, throttle lever Z.
     /// Rx/Ry are the ministick and are unused until the owner assigns them. Not verified on the physical stick.
     var assign: [HidAxis: FlightChannel] = [.x: .roll, .y: .pitch, .rz: .yaw, .z: .throttle, .rx: .none, .ry: .none]
-    var invert: [HidAxis: Bool] = [.y: true]   // HID Y is 0 when the stick is pulled back; invert so pull is positive pitch
+    var invert: [HidAxis: Bool] = [.y: true]   // HID convention: Y grows when the stick is pulled back. Invert, then Input sends -pitch, so pull is nose up. Not verified on the stick.
     /// Give `ch` to `ax` and clear that channel from every other axis.
     mutating func assignChannel(_ ax: HidAxis, _ ch: FlightChannel) {
         if ch != .none {
@@ -159,7 +159,7 @@ struct HotasPacket: Equatable {
 
 enum HotasSelfTest {
     static func run() -> String? {
-        // Synthetic report: ID 1, X centred, Y at 0 (stick back after the default invert), Z full, Rz centred, Rx/Ry centred, hat centred (8), button 1 down.
+        // Synthetic report: ID 1, X centred, Y at the low extreme, Z full, Rz centred, Rx/Ry centred, hat centred (8), button 1 down.
         var report: [UInt8] = [1, 128, 0, 255, 128, 128, 128, 0, 0x18, 0, 0, 0]
         // hat nibble 8 = centred. button 1 is bit 0 of the button field, which starts at the high nibble of byte 8.
         // 0x18 means hat=8 and button bit 0 set.
@@ -174,7 +174,7 @@ enum HotasSelfTest {
         if abs(roll) > 0.05 { return "centred roll \(roll)" }
         let thr = HidReport.channel(s, profile, .throttle)
         if thr < 0.98 { return "throttle \(thr)" }
-        // Default invert on Y: raw 0 is stick back, channel should be positive after invert.
+        // Default invert on Y: raw 0 becomes a positive channel. Input then sends -pitch. HID convention is that pull-back raises Y; that direction is not verified on the stick.
         let pit = HidReport.channel(s, profile, .pitch)
         if pit < 0.9 { return "pitch invert \(pit)" }
         report[8] = 0x08 // hat centred, no buttons
