@@ -205,7 +205,11 @@ final class HidStick: ObservableObject {
         lastLog = Date()
         let axes = HidAxis.allCases.map { String(format: "%@=%.3f", $0.title, sample.raw[$0] ?? -1) }.joined(separator: " ")
         let pressed = sample.buttons.enumerated().compactMap { $0.element ? String($0.offset + 1) : nil }.joined(separator: ",")
-        NSLog("X40_HID %@ hat=%d buttons=%@", axes, sample.hat, pressed.isEmpty ? "-" : pressed)
+        let roll = HidReport.channel(sample, profile, .roll)
+        let pitch = HidReport.channel(sample, profile, .pitch)
+        let yaw = HidReport.channel(sample, profile, .yaw)
+        let thr = HidReport.channel(sample, profile, .throttle)
+        NSLog("X40_HID %@ hat=%d buttons=%@ map roll=%.3f pitch=%.3f yaw=%.3f thr=%.3f", axes, sample.hat, pressed.isEmpty ? "-" : pressed, roll, pitch, yaw, thr)
     }
     #endif
 }
