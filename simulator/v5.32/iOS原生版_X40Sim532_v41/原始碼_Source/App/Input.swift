@@ -161,7 +161,7 @@ final class Input {
         if link.linkAlive, let pkt = link.remote {
             active = true
             roll = pkt.roll; pitch = pkt.pitch; yaw = pkt.yaw; thr = pkt.throttle
-            buttons = (0..<14).map { (pkt.buttons & (1 << $0)) != 0 }
+            buttons = (0..<15).map { (pkt.buttons & (1 << $0)) != 0 }
             hat = Int(pkt.hat)
             connected = true
             name = "Mac 飛行搖桿"

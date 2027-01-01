@@ -134,7 +134,7 @@ final class Game: NSObject, ObservableObject, MTKViewDelegate {
         pkt.yaw = HidReport.channel(s, p, .yaw)
         pkt.throttle = HidReport.channel(s, p, .throttle)
         var bits: UInt16 = 0
-        for i in 0..<min(14, s.buttons.count) where s.buttons[i] { bits |= 1 << i }
+        for i in 0..<min(15, s.buttons.count) where s.buttons[i] { bits |= 1 << i }
         pkt.buttons = bits
         pkt.hat = Int8(s.hat)
         HotasLink.shared.send(pkt)

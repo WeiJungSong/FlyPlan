@@ -9,9 +9,10 @@ import IOKit.hid
 final class HidStick: ObservableObject {
     static let shared = HidStick()
     static let vendorID = 0x044F
-    static let productID = 0x2801
+    static let productIDs: Set<Int> = [0x2800, 0x2801]
     @Published private(set) var connected = false
     @Published private(set) var name = ""
+    @Published private(set) var modeLabel = ""
     @Published private(set) var hidStatus = "尚未偵測到 T.Flight Hotas NEO"
     @Published private(set) var sample = HidSample()
     @Published var profile = HotasProfile.load(HotasProfile.deviceKey)
@@ -23,17 +24,22 @@ final class HidStick: ObservableObject {
     private var device: IOHIDDevice?
     private var reportBuf: UnsafeMutablePointer<UInt8>?
     private var reportLen = 0
+    private var layout: HidLayout?
+    private var openVID = 0
+    private var openPID = 0
+    private var lastLog = Date.distantPast
+    private var logHID: Bool { ProcessInfo.processInfo.environment["X40_HID_LOG"] == "1" }
     #endif
 
     func start() {
         #if targetEnvironment(macCatalyst)
         guard manager == nil else { return }
         let m = IOHIDManagerCreate(kCFAllocatorDefault, IOOptionBits(kIOHIDOptionsTypeNone))
-        let match: [String: Any] = [
-            kIOHIDVendorIDKey: HidStick.vendorID,
-            kIOHIDProductIDKey: HidStick.productID
+        let match: [[String: Any]] = [
+            [kIOHIDVendorIDKey: HidStick.vendorID, kIOHIDDeviceUsagePageKey: kHIDPage_GenericDesktop, kIOHIDDeviceUsageKey: kHIDUsage_GD_Joystick],
+            [kIOHIDVendorIDKey: HidStick.vendorID, kIOHIDDeviceUsagePageKey: kHIDPage_GenericDesktop, kIOHIDDeviceUsageKey: kHIDUsage_GD_GamePad]
         ]
-        IOHIDManagerSetDeviceMatching(m, match as CFDictionary)
+        IOHIDManagerSetDeviceMatchingMultiple(m, match as CFArray)
         let ctx = Unmanaged.passUnretained(self).toOpaque()
         IOHIDManagerRegisterDeviceMatchingCallback(m, { ctx, _, _, dev in
             Unmanaged<HidStick>.fromOpaque(ctx!).takeUnretainedValue().attach(dev)
@@ -108,7 +114,10 @@ final class HidStick: ObservableObject {
         if IOHIDDeviceGetProperty(dev, "GCSyntheticDevice" as CFString) as? Bool == true { return }
         let vid = IOHIDDeviceGetProperty(dev, kIOHIDVendorIDKey as CFString) as? Int ?? 0
         let pid = IOHIDDeviceGetProperty(dev, kIOHIDProductIDKey as CFString) as? Int ?? 0
-        guard vid == HidStick.vendorID && pid == HidStick.productID else { return }
+        let usagePage = IOHIDDeviceGetProperty(dev, kIOHIDPrimaryUsagePageKey as CFString) as? Int ?? 0
+        let usage = IOHIDDeviceGetProperty(dev, kIOHIDPrimaryUsageKey as CFString) as? Int ?? 0
+        let joystick = usagePage == kHIDPage_GenericDesktop && (usage == kHIDUsage_GD_Joystick || usage == kHIDUsage_GD_GamePad)
+        guard vid == HidStick.vendorID && (HidStick.productIDs.contains(pid) || joystick) else { return }
         if let open = device { detach(open) }
         let opened = IOHIDDeviceOpen(dev, IOOptionBits(kIOHIDOptionsTypeNone))
         guard opened == kIOReturnSuccess else {
@@ -129,14 +138,24 @@ final class HidStick: ObservableObject {
             stick.ingest(bytes)
         }, ctx)
         device = dev
-        deviceKey = HotasProfile.deviceKey
+        openVID = vid
+        openPID = pid
+        deviceKey = String(format: "%04X:%04X", vid, pid)
         profile = HotasProfile.load(deviceKey)
+        if let data = IOHIDDeviceGetProperty(dev, kIOHIDReportDescriptorKey as CFString) as? Data {
+            layout = HidLayout.parse(Array(data))
+        } else {
+            layout = nil
+        }
         let product = IOHIDDeviceGetProperty(dev, kIOHIDProductKey as CFString) as? String ?? "T.Flight Hotas NEO"
+        let mode = String(format: "%04X:%04X", vid, pid)
+        if logHID { NSLog("X40_HID connect %@ %@", mode, product) }
         DispatchQueue.main.async {
             self.connected = false
             self.name = product
+            self.modeLabel = mode
             self.sample = HidSample()
-            self.hidStatus = "已找到 \(product)，等待第一筆資料"
+            self.hidStatus = self.layout == nil ? "讀不到 \(product) 的報告描述" : "已找到 \(product)，等待第一筆資料"
         }
     }
 
@@ -147,10 +166,13 @@ final class HidStick: ObservableObject {
         }
         IOHIDDeviceClose(dev, IOOptionBits(kIOHIDOptionsTypeNone))
         device = nil
+        layout = nil
         releaseBuffer()
+        if logHID { NSLog("X40_HID disconnect %04X:%04X", openVID, openPID) }
         DispatchQueue.main.async {
             self.connected = false
             self.name = ""
+            self.modeLabel = ""
             self.sample = HidSample()
             self.hidStatus = "尚未偵測到 T.Flight Hotas NEO"
         }
@@ -166,7 +188,7 @@ final class HidStick: ObservableObject {
     }
 
     private func ingest(_ bytes: [UInt8]) {
-        guard let parsed = HidReport.parseNEO(bytes, hasID: true) else { return }
+        guard let layout, let parsed = HidReport.parse(bytes, layout: layout) else { return }
         DispatchQueue.main.async {
             self.sample = parsed
             self.noteCalibrationSample()
@@ -174,7 +196,16 @@ final class HidStick: ObservableObject {
                 self.connected = true
                 self.hidStatus = "已連接 \(self.name)"
             }
+            self.logSample(parsed)
         }
+    }
+
+    private func logSample(_ sample: HidSample) {
+        guard logHID, Date().timeIntervalSince(lastLog) >= 0.2 else { return }
+        lastLog = Date()
+        let axes = HidAxis.allCases.map { String(format: "%@=%.3f", $0.title, sample.raw[$0] ?? -1) }.joined(separator: " ")
+        let pressed = sample.buttons.enumerated().compactMap { $0.element ? String($0.offset + 1) : nil }.joined(separator: ",")
+        NSLog("X40_HID %@ hat=%d buttons=%@", axes, sample.hat, pressed.isEmpty ? "-" : pressed)
     }
     #endif
 }

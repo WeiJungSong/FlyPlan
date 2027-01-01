@@ -72,9 +72,10 @@ struct HotasPanel: View {
     @ObservedObject var stick = HidStick.shared
     @ObservedObject var link = HotasLink.shared
     var body: some View {
-        Head(t: "飛行搖桿", s: MacPlatform.on ? "T.Flight Hotas NEO 這類搖桿，GameController 讀不到，Mac 改用 HID 直接讀。軸對應是依說明書的預設，還沒有用實機核對。" : "iPhone 不能直接讀這支 USB 搖桿。請在 Mac 上打開模擬器，配對後由 Mac 把操作傳過來。連線中斷時會回到螢幕搖桿。")
+        Head(t: "飛行搖桿", s: MacPlatform.on ? "T.Flight Hotas NEO 有 2800 和 2801 兩種模式，GameController 讀不到，Mac 依報告描述直接讀。預設 X 副翼、Y 升降、Rz 方向、Z 油門。升降和油門方向還沒有用推動測試核對。" : "iPhone 不能直接讀這支 USB 搖桿。請在 Mac 上打開模擬器，配對後由 Mac 把操作傳過來。連線中斷時會回到螢幕搖桿。")
         if MacPlatform.on {
             Text(stick.hidStatus).font(.n(12)).foregroundStyle(stick.connected ? Color.ok : .white.opacity(0.7))
+            if !stick.modeLabel.isEmpty { Text("偵測到 \(stick.modeLabel)").font(.n(12)).foregroundStyle(.white.opacity(0.75)) }
             ForEach(HidAxis.allCases, id: \.self) { ax in
                 let v = stick.sample.raw[ax] ?? 0
                 HStack { Text(ax.title).font(.n(12, .semibold)).frame(width: 28, alignment: .leading); ProgressView(value: Double(v)).tint(.ac); Text(String(format: "%.2f", v)).font(.n(11)).frame(width: 36, alignment: .trailing) }

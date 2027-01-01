@@ -1,14 +1,24 @@
 // HID report parsing, HOTAS mapping, calibration, and the Mac-to-iPhone control packet.
-// Report layout is the T.Flight Hotas NEO descriptor measured on the owner's Mac:
-// report ID 1, six 8-bit axes X Y Z Rz Rx Ry, one vendor byte, a 4-bit hat, 14 buttons, then vendor bytes.
+// The T.Flight Hotas NEO has two modes measured on the owner's Mac:
+// 044F:2801 is the 8-bit Game Pad layout; 044F:2800 is the 16-bit Joystick layout.
+// Reports are parsed from the HID report descriptor, not from a fixed byte layout.
 import Foundation
 
 enum HidAxis: String, CaseIterable, Codable {
-    case x, y, z, rz, rx, ry
+    case x, y, z, rz, rx, ry, slider
     var title: String {
         switch self {
         case .x: return "X"; case .y: return "Y"; case .z: return "Z"
         case .rz: return "Rz"; case .rx: return "Rx"; case .ry: return "Ry"
+        case .slider: return "Slider"
+        }
+    }
+    static func fromGD(_ usage: UInt32) -> HidAxis? {
+        switch usage {
+        case 0x30: return .x; case 0x31: return .y; case 0x32: return .z
+        case 0x33: return .rx; case 0x34: return .ry; case 0x35: return .rz
+        case 0x36: return .slider
+        default: return nil
         }
     }
 }
@@ -32,7 +42,7 @@ struct AxisCal: Codable, Equatable {
 struct HotasProfile: Codable, Equatable {
     /// Best guess from the Thrustmaster PC mapping diagram: X roll, Y pitch, twist Rz yaw, throttle lever Z.
     /// Rx/Ry are the ministick and are unused until the owner assigns them. Not verified on the physical stick.
-    var assign: [HidAxis: FlightChannel] = [.x: .roll, .y: .pitch, .rz: .yaw, .z: .throttle, .rx: .none, .ry: .none]
+    var assign: [HidAxis: FlightChannel] = [.x: .roll, .y: .pitch, .rz: .yaw, .z: .throttle, .rx: .none, .ry: .none, .slider: .none]
     var invert: [HidAxis: Bool] = [.y: true]   // HID convention: Y grows when the stick is pulled back. Invert, then Input sends -pitch, so pull is nose up. Not verified on the stick.
     /// Give `ch` to `ax` and clear that channel from every other axis.
     mutating func assignChannel(_ ax: HidAxis, _ ch: FlightChannel) {
@@ -48,7 +58,7 @@ struct HotasProfile: Codable, Equatable {
     var pauseButton = 2
     var rtlButton = 3
     var modeButton = 4
-    static let deviceKey = "044F:2801"
+    static let deviceKey = "044F:2800"
     static func load(_ key: String) -> HotasProfile {
         guard let d = UserDefaults.standard.data(forKey: "hotas." + key),
               let p = try? JSONDecoder().decode(HotasProfile.self, from: d) else { return HotasProfile() }
@@ -61,36 +71,186 @@ struct HotasProfile: Codable, Equatable {
 
 struct HidSample: Equatable {
     var raw: [HidAxis: Float] = [:]          // 0...1
-    var buttons: [Bool] = Array(repeating: false, count: 14)
+    var buttons: [Bool] = Array(repeating: false, count: 15)
     var hat: Int = -1                        // -1 centered, else 0...7
     var vendor: [UInt8] = []
     var bytes: [UInt8] = []
 }
 
-enum HidReport {
-    /// Parse a T.Flight Hotas NEO style report. `report` includes the report ID byte when `hasID` is true.
-    static func parseNEO(_ report: [UInt8], hasID: Bool = true) -> HidSample? {
-        var i = 0
-        if hasID {
-            guard report.count >= 11, report[0] == 1 else { return nil }
-            i = 1
-        } else {
-            guard report.count >= 10 else { return nil }
+/// Input fields extracted from a HID report descriptor.
+struct HidField: Equatable {
+    var reportID: UInt8
+    var usagePage: UInt32
+    var usage: UInt32
+    var bitOffset: Int
+    var bitSize: Int
+    var logicalMin: Int
+    var logicalMax: Int
+}
+
+struct HidLayout: Equatable {
+    var fields: [HidField] = []
+    var usesReportID = false
+
+    static func hex(_ text: String) -> [UInt8] {
+        var out: [UInt8] = []
+        var i = text.startIndex
+        while i < text.endIndex {
+            let j = text.index(i, offsetBy: 2)
+            out.append(UInt8(text[i..<j], radix: 16) ?? 0)
+            i = j
         }
-        guard report.count >= i + 10 else { return nil }
+        return out
+    }
+
+    /// 044F:2800 Joystick descriptor measured on the owner's Mac.
+    static let neo2800 = hex("05010904a10185010939150025073500463b016514750495018142650005091901290f15002501350045017501950f81029505810305010930093109320933093409350936150027ffff0000350047ffff000075109507810206f0ff0950150026ff00350046ff007508952e8103094785f2150026ff007508953fb102094885f37508953fb10285bf06bfff0901150026ff007508953f81020902910285040903810209049102c0")
+    /// 044F:2801 Game Pad descriptor measured earlier the same day.
+    static let neo2801 = hex("05010905a1018501093009310932093509330934150026ff007508950681020600ff09209501810205010939150025073500463b016514750495018142650005091901290e150025017501950e81020600ff0921950e81020600ff0922150026ff0075089534810285020923952f910285030a2128952fb102c006f0ff0940a10185f00947953fb10285f10948953fb10285f20949950fb102c0")
+
+    static func parse(_ descriptor: [UInt8]) -> HidLayout? {
+        var layout = HidLayout()
+        var usagePage: UInt32 = 0
+        var usages: [UInt32] = []
+        var usageMin: UInt32?
+        var usageMax: UInt32?
+        var logicalMin = 0
+        var logicalMax = 0
+        var reportSize = 0
+        var reportCount = 0
+        var reportID: UInt8 = 0
+        var bitOffset: [UInt8: Int] = [:]
+        var i = 0
+        func u32(_ n: Int, signed: Bool) -> Int {
+            var v = 0
+            for b in 0..<n { v |= Int(descriptor[i + b]) << (8 * b) }
+            if signed && n > 0 && n < 4 {
+                let bits = n * 8
+                if (v & (1 << (bits - 1))) != 0 { v -= 1 << bits }
+            }
+            return v
+        }
+        while i < descriptor.count {
+            let prefix = descriptor[i]
+            i += 1
+            if prefix == 0xFE {
+                guard i + 1 < descriptor.count else { return nil }
+                let size = Int(descriptor[i])
+                i += 2 + size
+                continue
+            }
+            let sizeCode = Int(prefix & 0x03)
+            let size = sizeCode == 3 ? 4 : sizeCode
+            let type = (prefix >> 2) & 0x03
+            let tag = prefix >> 4
+            guard i + size <= descriptor.count else { return nil }
+            let raw = u32(size, signed: false)
+            let signedValue = u32(size, signed: true)
+            i += size
+            if type == 0 { // Main
+                if tag == 0x8 { // Input
+                    let constant = (raw & 0x01) != 0
+                    var assigned: [UInt32] = []
+                    if let lo = usageMin, let hi = usageMax, hi >= lo {
+                        assigned = (0..<reportCount).map { lo + UInt32(min($0, Int(hi - lo))) }
+                    } else if !usages.isEmpty {
+                        assigned = (0..<reportCount).map { usages[min($0, usages.count - 1)] }
+                    }
+                    var offset = bitOffset[reportID] ?? 0
+                    if !constant {
+                        for n in 0..<reportCount {
+                            let usage = n < assigned.count ? assigned[n] : 0
+                            layout.fields.append(HidField(reportID: reportID, usagePage: usagePage, usage: usage, bitOffset: offset, bitSize: reportSize, logicalMin: logicalMin, logicalMax: logicalMax))
+                            offset += reportSize
+                        }
+                    } else {
+                        offset += reportSize * reportCount
+                    }
+                    bitOffset[reportID] = offset
+                }
+                usages.removeAll()
+                usageMin = nil
+                usageMax = nil
+            } else if type == 1 { // Global
+                switch tag {
+                case 0x0: usagePage = UInt32(raw)
+                case 0x1: logicalMin = signedValue
+                case 0x2: logicalMax = logicalMin < 0 ? signedValue : raw
+                case 0x7: reportSize = raw
+                case 0x8:
+                    reportID = UInt8(raw & 0xff)
+                    layout.usesReportID = true
+                case 0x9: reportCount = raw
+                default: break
+                }
+            } else if type == 2 { // Local
+                switch tag {
+                case 0x0: usages.append(UInt32(raw))
+                case 0x1: usageMin = UInt32(raw)
+                case 0x2: usageMax = UInt32(raw)
+                default: break
+                }
+            }
+        }
+        return layout.fields.isEmpty ? nil : layout
+    }
+
+    func sample(_ report: [UInt8]) -> HidSample? {
+        guard !report.isEmpty else { return nil }
+        let id: UInt8
+        let payload: ArraySlice<UInt8>
+        if usesReportID {
+            id = report[0]
+            payload = report.dropFirst()
+        } else {
+            id = 0
+            payload = report[...]
+        }
+        let mine = fields.filter { $0.reportID == id }
+        guard !mine.isEmpty else { return nil }
+        let bytes = Array(payload)
         var s = HidSample()
-        let order: [HidAxis] = [.x, .y, .z, .rz, .rx, .ry]
-        for (n, ax) in order.enumerated() { s.raw[ax] = Float(report[i + n]) / 255 }
-        let hatButtons = i + 7
-        let hat = Int(report[hatButtons] & 0x0f)
-        s.hat = hat <= 7 ? hat : -1
-        var bits = (UInt32(report[hatButtons]) >> 4)
-        if report.count > hatButtons + 1 { bits |= UInt32(report[hatButtons + 1]) << 4 }
-        if report.count > hatButtons + 2 { bits |= UInt32(report[hatButtons + 2]) << 12 }
-        for b in 0..<14 { s.buttons[b] = (bits & (1 << b)) != 0 }
-        if report.count > hatButtons + 3 { s.vendor = Array(report[(hatButtons + 3)...]) }
         s.bytes = report
-        return s
+        s.hat = -1
+        for field in mine {
+            guard field.bitSize > 0, field.bitSize <= 32 else { continue }
+            let value = Self.bits(bytes, field.bitOffset, field.bitSize)
+            if field.usagePage == 0x01, let axis = HidAxis.fromGD(field.usage) {
+                let span = field.logicalMax - field.logicalMin
+                let signed = Self.signed(value, field.bitSize, field.logicalMin < 0)
+                s.raw[axis] = span > 0 ? min(1, max(0, Float(signed - field.logicalMin) / Float(span))) : 0
+            } else if field.usagePage == 0x01 && field.usage == 0x39 {
+                let hat = Self.signed(value, field.bitSize, field.logicalMin < 0)
+                s.hat = (hat >= 0 && hat <= 7) ? hat : -1
+            } else if field.usagePage == 0x09, field.usage >= 1, field.usage <= 15 {
+                s.buttons[Int(field.usage) - 1] = value != 0
+            }
+        }
+        return s.raw.isEmpty ? nil : s
+    }
+
+    private static func bits(_ bytes: [UInt8], _ start: Int, _ count: Int) -> UInt32 {
+        var v: UInt32 = 0
+        for i in 0..<count {
+            let bit = start + i
+            let byte = bit / 8
+            if byte < bytes.count, (bytes[byte] & (1 << (bit % 8))) != 0 { v |= 1 << i }
+        }
+        return v
+    }
+
+    private static func signed(_ value: UInt32, _ size: Int, _ signed: Bool) -> Int {
+        if signed && size > 0 && size < 32 && (value & (1 << (size - 1))) != 0 {
+            return Int(value) - (1 << size)
+        }
+        return Int(value)
+    }
+}
+
+enum HidReport {
+    /// Parse one input report with a layout built from the device descriptor.
+    static func parse(_ report: [UInt8], layout: HidLayout) -> HidSample? {
+        layout.sample(report)
     }
 
     static func channel(_ sample: HidSample, _ profile: HotasProfile, _ ch: FlightChannel) -> Float {
@@ -159,11 +319,12 @@ struct HotasPacket: Equatable {
 
 enum HotasSelfTest {
     static func run() -> String? {
-        // Synthetic report: ID 1, X centred, Y at the low extreme, Z full, Rz centred, Rx/Ry centred, hat centred (8), button 1 down.
+        guard let layout2801 = HidLayout.parse(HidLayout.neo2801) else { return "2801 descriptor" }
+        // Synthetic 2801 report: ID 1, X centred, Y at the low extreme, Z full, Rz centred, Rx/Ry centred, hat centred (8), button 1 down.
         var report: [UInt8] = [1, 128, 0, 255, 128, 128, 128, 0, 0x18, 0, 0, 0]
         // hat nibble 8 = centred. button 1 is bit 0 of the button field, which starts at the high nibble of byte 8.
         // 0x18 means hat=8 and button bit 0 set.
-        guard let s = HidReport.parseNEO(report) else { return "parse failed" }
+        guard let s = HidReport.parse(report, layout: layout2801) else { return "parse failed" }
         if abs((s.raw[.x] ?? -1) - 128 / 255) > 0.01 { return "X \(s.raw[.x] ?? -1)" }
         if (s.raw[.y] ?? 1) > 0.01 { return "Y not at extreme" }
         if (s.raw[.z] ?? 0) < 0.99 { return "Z not full" }
@@ -178,11 +339,31 @@ enum HotasSelfTest {
         let pit = HidReport.channel(s, profile, .pitch)
         if pit < 0.9 { return "pitch invert \(pit)" }
         report[8] = 0x08 // hat centred, no buttons
-        guard let s2 = HidReport.parseNEO(report), !s2.buttons[0] else { return "button release" }
+        guard let s2 = HidReport.parse(report, layout: layout2801), !s2.buttons[0] else { return "button release" }
         var pkt = HotasPacket(); pkt.seq = 7; pkt.roll = 0.25; pkt.pitch = -0.5; pkt.yaw = 0.1; pkt.throttle = 0.8; pkt.buttons = 0x5; pkt.hat = 2
         guard let back = HotasPacket.decode(pkt.encode()), back == pkt else { return "packet round trip" }
         if HotasPacket.decode(Data([0, 1, 2])) != nil { return "short packet accepted" }
-        if HidReport.parseNEO([2, 128, 0, 255, 128, 128, 128, 0, 0x18, 0, 0, 0]) != nil { return "other report id accepted" }
+        if HidReport.parse([2, 128, 0, 255, 128, 128, 128, 0, 0x18, 0, 0, 0], layout: layout2801) != nil { return "other report id accepted" }
+        guard let layout2800 = HidLayout.parse(HidLayout.neo2800) else { return "2800 descriptor" }
+        // Idle 044F:2800 report captured on the owner's Mac. Hat 8 is null. Z is the only off-centre axis.
+        // Throttle is not inverted, so rest throttle is 39386/65535, about 0.601.
+        var rest: [UInt8] = [0x01, 0x08, 0x00, 0x00, 0x00, 0x80, 0x00, 0x80, 0xda, 0x99, 0x00, 0x80, 0x00, 0x80, 0x00, 0x80, 0x00, 0x80, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x80]
+        rest += Array(repeating: 0, count: 39)
+        guard rest.count == 64, let idle = HidReport.parse(rest, layout: layout2800) else { return "2800 rest parse" }
+        let centre = Float(32768) / 65535
+        for ax in [HidAxis.x, .y, .rx, .ry, .rz, .slider] {
+            if abs((idle.raw[ax] ?? -1) - centre) > 0.001 { return "2800 \(ax.title) \(idle.raw[ax] ?? -1)" }
+        }
+        let z = Float(39386) / 65535
+        if abs((idle.raw[.z] ?? -1) - z) > 0.001 { return "2800 Z \(idle.raw[.z] ?? -1)" }
+        if idle.hat != -1 { return "2800 hat \(idle.hat)" }
+        if idle.buttons.contains(true) { return "2800 buttons" }
+        let restProfile = HotasProfile()
+        if abs(HidReport.channel(idle, restProfile, .roll)) > 0.02 { return "2800 roll" }
+        if abs(HidReport.channel(idle, restProfile, .pitch)) > 0.02 { return "2800 pitch" }
+        if abs(HidReport.channel(idle, restProfile, .yaw)) > 0.02 { return "2800 yaw" }
+        let restThr = HidReport.channel(idle, restProfile, .throttle)
+        if abs(restThr - 0.601) > 0.01 { return "2800 throttle \(restThr)" }
         let empty = HidReport.channel(HidSample(), profile, .throttle)
         if empty != 0 { return "empty throttle \(empty)" }
         profile.assignChannel(.rx, .throttle)
