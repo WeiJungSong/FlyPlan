@@ -6,6 +6,8 @@
 <key>GCSupportsControllerUserInteraction</key><true/>
 <key>GCSupportedGameControllers</key><array><dict><key>ProfileName</key><string>ExtendedGamepad</string></dict></array>
 <key>ITSAppUsesNonExemptEncryption</key><false/>
+<key>NSLocalNetworkUsageDescription</key><string>用來把飛行搖桿的操作傳到同一網路上的 iPhone。</string>
+<key>NSBonjourServices</key><array><string>_x40hotas._udp</string></array>
 <key>UIApplicationSupportsIndirectInputEvents</key><true/>
 <key>UILaunchScreen</key><dict/>
 </dict></plist>

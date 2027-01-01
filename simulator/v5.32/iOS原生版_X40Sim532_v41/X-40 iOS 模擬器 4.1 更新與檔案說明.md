@@ -1,6 +1,6 @@
 # **X-40 iOS 模擬器 4.1 更新與檔案說明**
 
-2026-12-30。機體仍是 v5.32，內含 DJI O4 Pro 與 HDZero 兩架，兩架的功能相同。專案在 Mac 的 workstation/project/xcode/X40Sim532\_v41，共 1963 個檔案，和這個資料夾還原出來的內容逐檔相同。4.0 的專案和 Drive 資料夾都沒有更動。飛行物理和飛控參數沒有改，所以 [4.0 驗證報告](https://docs.google.com/document/d/1wusP-wT5uA3FY8ydxW9Pso82ldmu-b9AfciD9dhV7iQ/edit)仍然適用。同一個專案多了 Mac Catalyst 目標，機庫、組裝教學、飛行、HUD、重播、物理和飛控與 iOS 版相同，差別是 Mac 用鍵盤與遊戲搖桿操作。
+2026-12-30。機體仍是 v5.32，內含 DJI O4 Pro 與 HDZero 兩架，兩架的功能相同。專案在 Mac 的 workstation/project/xcode/X40Sim532\_v41，共 1966 個檔案，和這個資料夾還原出來的內容逐檔相同。4.0 的專案和 Drive 資料夾都沒有更動。飛行物理和飛控參數沒有改，所以 [4.0 驗證報告](https://docs.google.com/document/d/1wusP-wT5uA3FY8ydxW9Pso82ldmu-b9AfciD9dhV7iQ/edit)仍然適用。同一個專案多了 Mac Catalyst 目標，機庫、組裝教學、飛行、HUD、重播、物理和飛控與 iOS 版相同，差別是 Mac 用鍵盤與遊戲搖桿操作。
 
 ## **改了什麼**
 
@@ -43,6 +43,10 @@
 鍵盤：W／S 俯仰，A／D 滾轉，Q／E 方向，Shift 或 R 加油門，Ctrl 或 F 收油門，空白鍵解鎖，1／2／3 切換 FBWA、自動起飛、手動，4 返航，5 自動降落，C 切換視角，Tab 空域，M 地圖，Z 按住放大，B 按住煞車，Esc 或 P 暫停，H 顯示按鍵說明。重播時空白鍵播放／暫停，左右鍵倒轉／快轉，\[ ／ \] 減慢／加快。機庫用方向鍵轉視角、＋／－縮放、Enter 開始飛行。組裝教學用 ．／， 下一步／上一步。
 
 搖桿：Xbox、PlayStation、MFi，以及 GameController 支援的 HID 手把。預設 Mode 2。死區、曲線、反向和 A／B／X／選單鍵可在「操控」頁調整。沒有實體手把時，同一頁可以打開虛擬搖桿。
+
+T.Flight Hotas NEO 在 Mac 上是一般 USB HID，GameController 讀不到，所以 Mac 版用 IOHIDManager 直接讀。預設 X 副翼、Y 升降、Rz 方向、Z 油門，油門桿是絕對位置。按鈕 1 解鎖，2 視角，3 暫停，4 返航，5 切換模式。這些對應還沒有用實機核對。「操控」頁可以看即時軸和按鈕、改用途、反向、死區和校正。
+
+iPhone 的公開 SDK 沒有讀這類 USB 搖桿的介面，GameController 也不認得它。iPhone 版改成接收 Mac 傳來的操作。兩邊要在同一個區域網路，並確認同一個配對代碼。連線中斷後回到螢幕搖桿。
 
 ## **檔案**
 

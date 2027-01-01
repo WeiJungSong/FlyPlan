@@ -61,6 +61,7 @@ enum InputSelfTest {
         let ax = StickMap.axes(mode: 2, left: SIMD2(pad.lx, pad.ly), right: SIMD2(pad.rx, pad.ry))
         if abs(ax.yaw - 0.9) > 1e-5 || abs(ax.thr + 0.4) > 1e-5 { return "virtual pad Mode 2" }
         if !pad.a { return "virtual pad button" }
+        if let e = HotasSelfTest.run() { return e }
         #if targetEnvironment(macCatalyst)
         if let e = pollChecks() { return e }
         #endif

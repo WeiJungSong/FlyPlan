@@ -9,7 +9,7 @@ cd "$(dirname "$0")"
 OUT="${1:-X40Sim532_v41}"
 if [ -e "$OUT" ]; then echo "已經有 ${OUT}，沒有動它。請先改名，或執行：bash $(basename "$0") 新名稱"; exit 1; fi
 SUMS="$(cat <<'EOF'
-2c97bbfe77344cbee27c50110427648dffe54726e2fa117f8861489907b0f61e  X40Sim532_v41_source_1_app.zip
+80d25d79e32bf6df6568622b69321d74d99c76e30e75d44fcbdeea18f01864a4  X40Sim532_v41_source_1_app.zip
 5dd00df3d0b93794915d73249b1ad527b039baf6b69f9e57497a5537791f530e  X40Sim532_source_2_firmware.zip
 19b04244ceecf92b4e12ab54fec400ec207a469a06b925cf1f7a9463f32cdaec  X40Sim532_v41_data_aircraft.tar.xz
 aef65ffe56e6e6d14683f06a0b7c49af275d3decf2827186a8d6fda05d2c543e  X40Sim532_data_shared.tar.xz
@@ -33,5 +33,5 @@ mkdir -p "$OUT"
 for n in X40Sim532_v41_source_1_app.zip X40Sim532_source_2_firmware.zip; do unzip -q "$(find . -type f -name "$n" | head -n 1)" -d "$OUT"; done
 for a in v41_data_aircraft data_shared data_sanchong data_houcunyan; do emit "X40Sim532_$a.tar.xz" | tar -xJf - -C "$OUT"; echo "  $a 完成"; done
 n="$(find "$OUT" -type f | wc -l | tr -d ' ')"
-if [ "$n" != "1963" ]; then echo "檔案數是 ${n}，應該是 1963。"; exit 1; fi
+if [ "$n" != "1966" ]; then echo "檔案數是 ${n}，應該是 1966。"; exit 1; fi
 echo "完成：${OUT}（${n} 個檔案）。用 Xcode 開啟 ${OUT}/X40Sim.xcodeproj，在 Signing & Capabilities 確認你的 Team。"

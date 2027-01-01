@@ -12,5 +12,7 @@
 <key>UIFileSharingEnabled</key><true/>
 <key>LSSupportsOpeningDocumentsInPlace</key><true/>
 <key>ITSAppUsesNonExemptEncryption</key><false/>
+<key>NSLocalNetworkUsageDescription</key><string>用來接收 Mac 上飛行搖桿的操作。iPhone 不能直接讀取這支 USB 搖桿。</string>
+<key>NSBonjourServices</key><array><string>_x40hotas._udp</string></array>
 <key>CADisableMinimumFrameDurationOnPhone</key><true/>
 </dict></plist>

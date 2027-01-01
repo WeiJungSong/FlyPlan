@@ -92,7 +92,9 @@ final class Input {
             edge("a", g.a, button(settings.padArm)); edge("b", g.b, button(settings.padManual)); edge("x", g.x, button(settings.padCam)); edge("y", g.y, .airspace); if g.lb { l1 += dt; if l1 > 0.45 && !l1Done { l1Done = true; onButton?(.land) } } else { if l1 > 0 && !l1Done { onButton?(.rtl) }; l1 = 0; l1Done = false }; orbit = F2(r.x, -r.y); orbitZoom = l.y; if simd_length(orbit) < 0.08 { orbit = F2() }; if abs(orbitZoom) < 0.08 { orbitZoom = 0 }; edge("r1", g.rb, .sb); let bk: Int32 = g.lt > 0.4 ? 1 : 0; if bk != padBrake { padBrake = bk; radio.se_brake = bk }; let z = g.rt > 0.3; if z != zoom { onButton?(z ? .zoomOn : .zoomOff) }; edge("du", g.du, .hud); edge("dd", g.dd, .knob); edge("dr", g.dr, .map); edge("menu", g.menu, button(settings.padPause))
             if g.dl || g.options { hold += dt; if hold > 0.7 && !fired { fired = true; onButton?(.resetHold) } } else { if hold > 0 && !fired { onButton?(.fails) }; hold = 0; fired = false } }
         pollKeyboard(dt, flying: flying)
+        let hotas = pollHotas()
         guard flying else { radio.roll = 0; radio.pitch = 0; radio.yaw = 0; return }
+        if hotas { return }
         let usingKeys: Bool = {
             #if targetEnvironment(macCatalyst)
             return heldKey(chars: "w") || heldKey(chars: "s") || heldKey(chars: "a") || heldKey(chars: "d") || heldKey(chars: "q") || heldKey(chars: "e")
@@ -130,4 +132,62 @@ final class Input {
         }
     }
     private func button(_ i: Int) -> Game.Btn { [.arm, .manual, .camera, .pause, .airspace, .rtl, .land][max(0, min(6, i))] }
+    /// Apply the HOTAS when it is present. Keyboard axes still win while those keys are held.
+    /// Returns true when the HOTAS, not the touch sticks or a gamepad, owns the flight channels.
+    private func pollHotas() -> Bool {
+        var roll: Float = 0, pitch: Float = 0, yaw: Float = 0, thr: Float = 0
+        var buttons: [Bool] = []
+        var hat = -1
+        var active = false
+        #if targetEnvironment(macCatalyst)
+        let stick = HidStick.shared
+        if stick.connected {
+            active = true
+            let s = stick.sample, p = stick.profile
+            roll = HidReport.channel(s, p, .roll)
+            pitch = HidReport.channel(s, p, .pitch)
+            yaw = HidReport.channel(s, p, .yaw)
+            thr = HidReport.channel(s, p, .throttle)
+            buttons = s.buttons; hat = s.hat
+            connected = true
+            if name.isEmpty || name == stick.name { name = stick.name }
+        }
+        #else
+        let link = HotasLink.shared
+        if link.linkAlive, let pkt = link.remote {
+            active = true
+            roll = pkt.roll; pitch = pkt.pitch; yaw = pkt.yaw; thr = pkt.throttle
+            buttons = (0..<14).map { (pkt.buttons & (1 << $0)) != 0 }
+            hat = Int(pkt.hat)
+            connected = true
+            name = "Mac 飛行搖桿"
+        }
+        #endif
+        guard active else { return false }
+        let keysHeld: Bool = {
+            #if targetEnvironment(macCatalyst)
+            return heldKey(chars: "w") || heldKey(chars: "s") || heldKey(chars: "a") || heldKey(chars: "d") || heldKey(chars: "q") || heldKey(chars: "e") || heldKey(225, chars: "r") || heldKey(224, chars: "f")
+            #else
+            return false
+            #endif
+        }()
+        if !keysHeld {
+            radio.roll = roll
+            radio.pitch = -pitch
+            radio.yaw = yaw
+            radio.throttle = thr
+            touchThr = thr
+            stickL = F2(yaw, thr * 2 - 1)
+            stickR = F2(roll, -pitch)
+        }
+        func down(_ i: Int) -> Bool { i >= 0 && i < buttons.count && buttons[i] }
+        let p = HidStick.shared.profile
+        edge("hArm", down(p.armButton), .arm)
+        edge("hCam", down(p.camButton), .camera)
+        edge("hPause", down(p.pauseButton), .pause)
+        edge("hRtl", down(p.rtlButton), .rtl)
+        edge("hMode", down(p.modeButton), .sb)
+        edge("hHat", hat == 2 || hat == 6, .camera)
+        return !keysHeld
+    }
 }
