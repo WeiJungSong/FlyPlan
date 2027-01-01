@@ -1,6 +1,6 @@
 # **X-40 iOS 模擬器 4.1 更新與檔案說明**
 
-2026-12-30。機體仍是 v5.32，內含 DJI O4 Pro 與 HDZero 兩架，兩架的功能相同。專案在 Mac 的 workstation/project/xcode/X40Sim532\_v41，共 1963 個檔案，和這個資料夾還原出來的內容逐檔相同。4.0 的專案和 Drive 資料夾都沒有更動。飛行物理和飛控參數沒有改，所以 [4.0 驗證報告](https://docs.google.com/document/d/1wusP-wT5uA3FY8ydxW9Pso82ldmu-b9AfciD9dhV7iQ/edit)仍然適用。同一個專案多了 Mac Catalyst 目標，機庫、組裝教學、飛行、HUD、重播、物理和飛控與 iOS 版相同，差別是 Mac 用鍵盤與遊戲搖桿操作。
+2026-12-30。機體仍是 v5.32，內含 DJI O4 Pro 與 HDZero 兩架，兩架的功能相同。專案在 Mac 的 workstation/project/xcode/X40Sim532\_v41，共 1966 個檔案，和這個資料夾還原出來的內容逐檔相同。4.0 的專案和 Drive 資料夾都沒有更動。飛行物理和飛控參數沒有改，所以 [4.0 驗證報告](https://docs.google.com/document/d/1wusP-wT5uA3FY8ydxW9Pso82ldmu-b9AfciD9dhV7iQ/edit)仍然適用。同一個專案多了 Mac Catalyst 目標，機庫、組裝教學、飛行、HUD、重播、物理和飛控與 iOS 版相同，差別是 Mac 用鍵盤與遊戲搖桿操作。
 
 ## **改了什麼**
 
@@ -43,6 +43,10 @@
 鍵盤：W／S 俯仰，A／D 滾轉，Q／E 方向，Shift 或 R 加油門，Ctrl 或 F 收油門，空白鍵解鎖，1／2／3 切換 FBWA、自動起飛、手動，4 返航，5 自動降落，C 切換視角，Tab 空域，M 地圖，Z 按住放大，B 按住煞車，Esc 或 P 暫停，H 顯示按鍵說明。重播時空白鍵播放／暫停，左右鍵倒轉／快轉，\[ ／ \] 減慢／加快。機庫用方向鍵轉視角、＋／－縮放、Enter 開始飛行。組裝教學用 ．／， 下一步／上一步。
 
 搖桿：Xbox、PlayStation、MFi，以及 GameController 支援的 HID 手把。預設 Mode 2。死區、曲線、反向和 A／B／X／選單鍵可在「操控」頁調整。沒有實體手把時，同一頁可以打開虛擬搖桿。
+
+T.Flight Hotas NEO 在 Mac 上是一般 USB HID，GameController 讀不到。它會以 044F:2801 的 8 位元模式或 044F:2800 的 16 位元模式出現。Mac 版用 IOHIDManager 只讀 044F:2800 和 044F:2801，並依報告描述解析。其他 Thrustmaster 裝置，以及 Xbox、PlayStation 手把，仍走 GameController。收到第一筆有效報告之後才接手，還沒有資料時油門是 0。2027-01-01 在 2800 實測：X 右是右滾，Y 往後拉是機頭抬起，Rz 順時針是右偏航，Z 往前推到底是 0，所以油門預設反向，往前是滿油門。2801 沿用同一組反向，還沒有再測。按鈕 1 是扳機，按一下解鎖或上鎖，和空白鍵相同。搖桿頭由左到右是 2、4、3。油門座由上到下、由左到右是 5、6、7、8、9。底座由左到右是 13、14。10、11、12、15 這次沒有出現。目前 2 視角、3 暫停、4 返航、5 切換模式。小搖桿和 Slider 預設不用。上鎖時 HUD 的油門是馬達輸出，會停在 0，所以改顯示油門桿。「操控」頁會顯示偵測到的 PID 和油門桿，也可以看即時軸和按鈕、改用途、反向、死區和校正。
+
+iPhone 的公開 SDK 沒有讀這類 USB 搖桿的介面，GameController 也不認得它。iPhone 版改成接收 Mac 傳來的操作。兩邊要在同一個區域網路，兩邊都按下確認，而且配對代碼相同，才開始傳送操作。連線中斷後回到螢幕搖桿。
 
 ## **檔案**
 

@@ -14,6 +14,8 @@
 同一個專案多了 Mac Catalyst 目標。用 Xcode 開 `X40Sim.xcodeproj`，Scheme 選 `X40SimMac`，裝置選 My Mac，按 Run。需要 Apple 晶片的 Mac，Intel Mac 不支援。識別碼同樣是 `com.mw.x40sim532`。機庫、96 步組裝教學、飛行、HUD、飛行重播、墜機重播、物理和飛控都和 iOS 版相同。
 - 選單用滑鼠。飛行改用鍵盤：W/S 俯仰，A/D 滾轉，Q/E 方向，Shift 或 R 加油門，Ctrl 或 F 收油門，空白鍵解鎖，1/2/3 切換 FBWA、自動起飛、手動，C 切換視角，Esc 或 P 暫停，H 顯示按鍵說明。
 - Xbox、PlayStation、MFi，以及 GameController 支援的 HID 手把都可以飛。預設 Mode 2。死區、曲線、反向和 A/B/X/選單鍵可在「操控」頁調整。沒有實體手把時，同一頁可以打開虛擬搖桿。
+- T.Flight Hotas NEO 這類搖桿，GameController 讀不到。Mac 用 HID 只讀 044F:2800 的 16 位元模式和 044F:2801 的 8 位元模式，並依報告描述解析。其他 Thrustmaster 裝置，以及 Xbox、PlayStation 手把，仍走 GameController。收到第一筆有效報告之後才接手。2027-01-01 在 2800 實測：X 右是右滾，Y 往後拉是機頭抬起，Rz 順時針是右偏航，Z 往前推是滿油門，所以油門預設反向。2801 沿用同一組反向，還沒有再測。按鈕 1 是扳機，按一下解鎖或上鎖。搖桿頭由左到右是 2、4、3；油門座是 5 到 9；底座是 13、14。上鎖時 HUD 顯示油門桿，因為「油門」是馬達輸出。「操控」頁會顯示偵測到的 PID 和油門桿，也可以看即時數值、改軸、反向、死區和校正。`X40_HID_LOG=1` 會印出軸值、對應後的指令和 RC PWM。
+- iPhone 不能直接讀這支搖桿。iPhone 版在「操控」頁等待 Mac，兩邊都確認同一個配對代碼後，由 Mac 把操作傳過來。連線中斷時回到螢幕搖桿。
 - iPhone 仍用 Scheme `X40Sim`，觸控操作不變。
 
 ## 4.1 版改了什麼

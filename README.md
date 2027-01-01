@@ -165,6 +165,29 @@ Xbox、PlayStation、MFi，以及 GameController 支援的 HID 手把都可以�
 
 Drive 上的 4.1 app zip 還是 Mac 修正之前的檔案，和這個倉庫裡的不一樣。在 Mac 上請用這個倉庫還原，不要用 Drive 上那份舊 zip。
 
+**T.Flight Hotas NEO**
+
+這支搖桿在 Mac 上是一般 USB HID，GameController 讀不到。同一支搖桿會以兩種模式出現：`044F:2801` 是 8 位元 Game Pad，`044F:2800` 是 16 位元 Joystick。Mac 版用 IOHIDManager 只讀 `044F:2800` 和 `044F:2801`，並依裝置的報告描述解析，插入或拔掉都會更新。其他 Thrustmaster 搖桿，以及 Xbox、PlayStation 這類手把，仍走原本的 GameController，不會被當成這支搖桿。收到第一筆有效報告之後才接手操作；還沒有資料時油門是 0。「操控」頁會顯示偵測到的 PID，也可以看即時軸和按鈕、改每一軸的用途、反向和死區，也可以校正。把某一軸改成某個用途時，原本負責這個用途的軸會改成不用。設定 `X40_HID_LOG=1` 時，主控台會印出連線的 VID/PID，並約每秒 5 次印出正規化軸值、苦力帽、按下的按鈕、反向和死區之後的副翼／升降／方向／油門，以及送到飛控的 RC 1 到 4 的 PWM。飛行 HUD 的「油門」是馬達輸出；上鎖時馬達是 0，所以 HUD 改顯示「油門桿」，「操控」頁也顯示油門桿百分比。
+
+下表是 2027-01-01 在 `044F:2800` 實機量到的方向。`2801` 沒有再做推動測試，暫時沿用同一組反向。
+
+| 控制 | 實測 | 預設 |
+| --- | --- | --- |
+| X | 左 0，右 1 | 副翼，右滾 |
+| Y | 往前 0，往後拉 1 | 升降，往後拉時機頭抬起 |
+| Rz | 逆時針 0，順時針 1 | 方向，順時針是右偏航 |
+| Z | 往前推到底 0，往後拉到底 1 | 油門，反向後往前是滿油門 |
+| Rx / Ry | 小搖桿有讀值 | 預設不用 |
+| Slider | 這次沒有動到 | 預設不用 |
+| 按鈕 1 | 扳機 | 解鎖／上鎖，按一下就切換，和空白鍵相同 |
+| 按鈕 2、4、3 | 搖桿頭由左到右 | 2 視角，3 暫停，4 返航 |
+| 按鈕 5、6、7、8、9 | 油門座由上到下、由左到右 | 5 切換模式，其餘預設不用 |
+| 按鈕 13、14 | 底座由左到右 | 預設不用 |
+| 按鈕 10、11、12、15 | 這次沒有出現 | 預設不用 |
+| 苦力帽 | 上右下左是 0、2、4、6 | 左右切換視角 |
+
+iPhone 沒有公開的方法直接讀這支搖桿。iOS 版改成接收 Mac 傳來的操作：兩邊要在同一個區域網路，兩邊都按下確認，而且配對代碼相同，才開始傳送操作。沒有配對的控制封包會被丟掉。連線中斷後，iPhone 回到螢幕搖桿。這條連線也還沒有用實機和實機網路測過。
+
 ## 版本怎麼看
 
 - 採用「覆蓋演進式」：設計原始檔放在固定路徑、檔名不含版本號，每一版一個 commit，並以 tag 標記。
@@ -283,7 +306,7 @@ FlyPlan/
 - Drive「v5.22 改版目標／過程資料」的 v5.21 原始軌跡、飛控日誌與 CFD 網格／流場分割檔（26 個檔，約 133 MB）在 2026-12-24 補收，依 Drive 原檔放在 `docs/versions/v5.22/改版目標/過程資料/`；`.001`、`.002`… 分割檔的合併方法與 SHA-256 見同資料夾的 `分割檔合併說明.txt`。同資料夾的 `x40_全部結果_紀錄_圖檔.zip` 先前已收錄在上一層。
 - v5.23 起有 DJI 與 HDZero 兩條版本線：`design/`、`models/` 是 DJI 版，`design/hdzero/`、`models/hdzero/` 是 HDZero 版，各自逐版覆蓋。兩版資料夾裡相同的腳本、radio 內容、彎折圖與過程資料依 Drive 原樣各存一份，方便單獨取用。
 - v5.23 起的 tools.zip、radio.zip 同樣以解壓後的檔案存放在 `docs/versions/<版本>/`；過程資料與飛行軌跡 zip 依 Drive 原檔放在 `docs/versions/<版本>/過程資料/`。
-- 模擬器最新是 v5.32 版的 4.1（X40Sim532_v41），用 `X40Sim532_v41_restore.sh` 組回 1,963 個檔案，步驟見 `X-40 iOS 模擬器 4.1 更新與檔案說明.md`。同一個專案有 iOS Scheme `X40Sim` 與 Mac Catalyst Scheme `X40SimMac`。韌體 zip 與 shared、sanchong、houcunyan 三組場景分割檔和 4.0 相同，依 Drive 原樣在兩個資料夾各存一份，方便單獨取用；`原始碼_Source/` 同樣不含 `assembly.bin`、`assembly.sdf` 等二進位資料，不能單獨編譯。App 識別碼和 4.0 相同，裝到 iPhone 會直接取代 4.0。
+- 模擬器最新是 v5.32 版的 4.1（X40Sim532_v41），用 `X40Sim532_v41_restore.sh` 組回 1,966 個檔案，步驟見 `X-40 iOS 模擬器 4.1 更新與檔案說明.md`。同一個專案有 iOS Scheme `X40Sim` 與 Mac Catalyst Scheme `X40SimMac`。韌體 zip 與 shared、sanchong、houcunyan 三組場景分割檔和 4.0 相同，依 Drive 原樣在兩個資料夾各存一份，方便單獨取用；`原始碼_Source/` 同樣不含 `assembly.bin`、`assembly.sdf` 等二進位資料，不能單獨編譯。App 識別碼和 4.0 相同，裝到 iPhone 會直接取代 4.0。
 - v5.32 版的模擬器 4.0（X40Sim532）組成與還原方式和前兩版相同：app zip、firmware zip 與 `場景資料/` 的 28 個分割檔，用 `X40Sim532_restore.sh` 組回 1,949 個檔案，步驟見 `X40Sim532 檔案說明.md`；`原始碼_Source/` 只供看差異與歷史，不含 `struct.bin`、`model.bin` 等二進位資料，不能單獨編譯。驗證報告的 Word 版在 app zip 的 `docs/`，沒有另外解出來。
 - v5.27 版模擬器（模擬器 3.0，X40Sim527）組成與還原方式和 X40Sim522 相同：app zip、firmware zip 與 `場景資料/` 的 26 個分割檔，用 `X40Sim527_restore.sh` 組回 1,943 個檔案，步驟見 `X40Sim527 檔案說明.md`；`原始碼_Source/` 只供看差異與歷史，不能單獨編譯。v5.23 至 v5.26、v5.28 至 v5.31 沒有對應的模擬器。舊版 README 的模擬器畫面 `docs/images/sim_ios_*.jpg` 取自這一版 process_data.zip 的 `App畫面/`，沒有修圖；現在的 README 改用模擬器 4.0 的畫面。
 - v5.30 起列印件改用 Bambu Studio 專案檔（.3mf），放在 `models/print_3mf/` 與 `models/hdzero/print_3mf/`，檔名去掉版本號；Drive 的「列印與組裝說明」放在 `docs/versions/<版本>/`。Drive 上檔名開頭是「可刪除_有一處數字漏印」的兩個 txt 是印錯的副本，沒有收錄（2026-12-28 已從 Drive 移到垃圾桶）。

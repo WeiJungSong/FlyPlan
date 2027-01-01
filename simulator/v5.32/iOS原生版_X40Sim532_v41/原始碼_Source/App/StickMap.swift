@@ -19,7 +19,7 @@ enum StickMap {
         default: return (left.y, left.x, right.y, right.x)   // Mode 2
         }
     }
-    /// Keyboard: W/S pitch, A/D roll, Q/E yaw. Pitch +1 is pull (nose up) before the radio sign flip.
+    /// Keyboard: W/S pitch, A/D roll, Q/E yaw. W gives pitch +1 here; the radio sign flip makes W nose down.
     static func keyboardAxes(w: Bool, s: Bool, a: Bool, d: Bool, q: Bool, e: Bool) -> (pit: Float, rol: Float, yaw: Float) {
         ((w ? 1 : 0) + (s ? -1 : 0), (d ? 1 : 0) + (a ? -1 : 0), (e ? 1 : 0) + (q ? -1 : 0))
     }
@@ -61,6 +61,7 @@ enum InputSelfTest {
         let ax = StickMap.axes(mode: 2, left: SIMD2(pad.lx, pad.ly), right: SIMD2(pad.rx, pad.ry))
         if abs(ax.yaw - 0.9) > 1e-5 || abs(ax.thr + 0.4) > 1e-5 { return "virtual pad Mode 2" }
         if !pad.a { return "virtual pad button" }
+        if let e = HotasSelfTest.run() { return e }
         #if targetEnvironment(macCatalyst)
         if let e = pollChecks() { return e }
         #endif

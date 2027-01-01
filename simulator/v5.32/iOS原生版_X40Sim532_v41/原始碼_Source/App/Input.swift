@@ -7,6 +7,8 @@ final class Input {
     var radio = X40Radio(); var zoom = false; var settings = Settings(); var onButton: ((Game.Btn) -> Void)?; var onKey: ((KeyAct) -> Void)?; private(set) var connected = false; var touchL = F2(), touchR = F2(); var touchThr: Float = 0; var orbit = F2(), orbitZoom: Float = 0; var ignorePad = false; var held = -1 /* gimbal of the 3D transmitter held by a finger: goes before the controller */; private var l1: Float = 0, l1Done = false; private var last: [String: Bool] = [:]; private var hold: Float = 0; private var padBrake: Int32 = 0; private var fired = false; private(set) var name = ""; private(set) var stickL = F2(0, -1), stickR = F2()            // position of the gimbals as drawn
     var virtualPad: PadSample?; var useVirtualPad = false
     var typing = false; var replaying = false
+    private var keyThrottle: Float?
+    private var leverAnchor: Float = -1
     private var keys: Set<UInt16> = []; private var keyChars: Set<String> = []; private var pressChars: Set<String> = []; private var gcKeys: Set<UInt16> = []; private var gcChars: Set<String> = []; private var keyLast: [String: Bool] = [:]
     enum KeyAct { case help, pause, space, replaySeek(Float), replayRateStep(Int), hangarOrbit(Float, Float), hangarZoom(Float), lessonNext, lessonPrev, startFly }
     init() {
@@ -15,7 +17,7 @@ final class Input {
         NotificationCenter.default.addObserver(forName: .GCControllerDidDisconnect, object: nil, queue: .main) { [weak self] _ in self?.refreshPad() }
         if ProcessInfo.processInfo.environment["X40_VIRTUAL_PAD"] == "1" { useVirtualPad = true; virtualPad = PadSample() }
     }
-    func reset() { radio.throttle = 0; radio.sa_arm = 0; radio.sc_auto = 0; radio.sb_mode = 0; radio.sd_manual = 0; radio.se_fence_off = 0; radio.s1_knob = 0; radio.se_brake = 0; touchThr = 0; touchL = F2(); touchR = F2(); stickL = F2(0, -1); stickR = F2() }
+    func reset() { radio.throttle = 0; radio.sa_arm = 0; radio.sc_auto = 0; radio.sb_mode = 0; radio.sd_manual = 0; radio.se_fence_off = 0; radio.s1_knob = 0; radio.se_brake = 0; touchThr = 0; touchL = F2(); touchR = F2(); stickL = F2(0, -1); stickR = F2(); keyThrottle = nil; leverAnchor = -1 }
     func noteKey(_ code: UInt16, down: Bool, chars: String) { let c = chars.lowercased(); if down { keys.insert(code); if !c.isEmpty { keyChars.insert(c); pressChars.insert(c) } } else { keys.remove(code); if !c.isEmpty { pressChars.remove(c); keyChars.remove(c) } } }
     func noteChars(_ s: String, down: Bool) { let c = s.lowercased(); if down { keyChars.insert(c) } else if !pressChars.contains(c) { keyChars.remove(c) } }
     private func refreshPad() { let pad = currentPad(); connected = pad != nil || useVirtualPad; name = useVirtualPad ? "虛擬搖桿" : (GCController.controllers().first { $0.extendedGamepad != nil }?.vendorName ?? "") }
@@ -34,7 +36,7 @@ final class Input {
     private func heldKey(_ codes: UInt16..., chars: String...) -> Bool { codes.contains { keys.contains($0) || gcKeys.contains($0) } || chars.contains { keyChars.contains($0) || gcChars.contains($0) } }
     private func pollKeyboard(_ dt: Float, flying: Bool) {
         #if targetEnvironment(macCatalyst)
-        if typing { return }
+        if typing { keyLast["kfly"] = true; keyLast["knext"] = true; return }
         if let kb = GCKeyboard.coalesced?.keyboardInput {
             func p(_ c: GCKeyCode) -> Bool { kb.button(forKeyCode: c)?.isPressed ?? false }
             func ch(_ on: Bool, _ s: String) { if on { gcChars.insert(s) } else { gcChars.remove(s) } }
@@ -92,7 +94,9 @@ final class Input {
             edge("a", g.a, button(settings.padArm)); edge("b", g.b, button(settings.padManual)); edge("x", g.x, button(settings.padCam)); edge("y", g.y, .airspace); if g.lb { l1 += dt; if l1 > 0.45 && !l1Done { l1Done = true; onButton?(.land) } } else { if l1 > 0 && !l1Done { onButton?(.rtl) }; l1 = 0; l1Done = false }; orbit = F2(r.x, -r.y); orbitZoom = l.y; if simd_length(orbit) < 0.08 { orbit = F2() }; if abs(orbitZoom) < 0.08 { orbitZoom = 0 }; edge("r1", g.rb, .sb); let bk: Int32 = g.lt > 0.4 ? 1 : 0; if bk != padBrake { padBrake = bk; radio.se_brake = bk }; let z = g.rt > 0.3; if z != zoom { onButton?(z ? .zoomOn : .zoomOff) }; edge("du", g.du, .hud); edge("dd", g.dd, .knob); edge("dr", g.dr, .map); edge("menu", g.menu, button(settings.padPause))
             if g.dl || g.options { hold += dt; if hold > 0.7 && !fired { fired = true; onButton?(.resetHold) } } else { if hold > 0 && !fired { onButton?(.fails) }; hold = 0; fired = false } }
         pollKeyboard(dt, flying: flying)
+        let hotas = pollHotas(dt)
         guard flying else { radio.roll = 0; radio.pitch = 0; radio.yaw = 0; return }
+        if hotas { return }
         let usingKeys: Bool = {
             #if targetEnvironment(macCatalyst)
             return heldKey(chars: "w") || heldKey(chars: "s") || heldKey(chars: "a") || heldKey(chars: "d") || heldKey(chars: "q") || heldKey(chars: "e")
@@ -130,4 +134,83 @@ final class Input {
         }
     }
     private func button(_ i: Int) -> Game.Btn { [.arm, .manual, .camera, .pause, .airspace, .rtl, .land][max(0, min(6, i))] }
+    /// Apply the HOTAS when it is present. Keyboard axes still win while those keys are held.
+    /// Returns true when the HOTAS, not the touch sticks or a gamepad, owns the flight channels.
+    private func pollHotas(_ dt: Float) -> Bool {
+        var roll: Float = 0, pitch: Float = 0, yaw: Float = 0, thr: Float = 0
+        var buttons: [Bool] = []
+        var hat = -1
+        var active = false
+        #if targetEnvironment(macCatalyst)
+        HotasLink.shared.tick()
+        let stick = HidStick.shared
+        if stick.connected {
+            active = true
+            let s = stick.sample, p = stick.profile
+            roll = HidReport.channel(s, p, .roll)
+            pitch = HidReport.channel(s, p, .pitch)
+            yaw = HidReport.channel(s, p, .yaw)
+            thr = HidReport.channel(s, p, .throttle)
+            buttons = s.buttons; hat = s.hat
+            connected = true
+            if name.isEmpty || name == stick.name { name = stick.name }
+        }
+        #else
+        let link = HotasLink.shared
+        link.tick()
+        if link.linkAlive, let pkt = link.remote {
+            active = true
+            roll = pkt.roll; pitch = pkt.pitch; yaw = pkt.yaw; thr = pkt.throttle
+            buttons = (0..<15).map { (pkt.buttons & (1 << $0)) != 0 }
+            hat = Int(pkt.hat)
+            connected = true
+            name = "Mac 飛行搖桿"
+        }
+        #endif
+        guard active else { return false }
+        radio.roll = roll
+        radio.pitch = -pitch
+        radio.yaw = yaw
+        radio.throttle = thr
+        touchThr = thr
+        #if targetEnvironment(macCatalyst)
+        let pitchKeys = heldKey(chars: "w") || heldKey(chars: "s")
+        let rollKeys = heldKey(chars: "a") || heldKey(chars: "d")
+        let yawKeys = heldKey(chars: "q") || heldKey(chars: "e")
+        let thrKeys = heldKey(225, chars: "r") || heldKey(224, chars: "f")
+        if pitchKeys || rollKeys || yawKeys {
+            let ax = StickMap.keyboardAxes(w: heldKey(chars: "w"), s: heldKey(chars: "s"), a: heldKey(chars: "a"), d: heldKey(chars: "d"), q: heldKey(chars: "q"), e: heldKey(chars: "e"))
+            if pitchKeys { radio.pitch = -ax.pit }
+            if rollKeys { radio.roll = ax.rol }
+            if yawKeys { radio.yaw = ax.yaw }
+        }
+        if abs(thr - leverAnchor) > 0.02 { keyThrottle = nil }
+        if thrKeys {
+            if keyThrottle == nil { keyThrottle = radio.throttle; leverAnchor = thr }
+            let up = heldKey(225, chars: "r"); let dn = heldKey(224, chars: "f")
+            keyThrottle = StickMap.throttleRate(up: up, down: dn, current: keyThrottle ?? radio.throttle, dt: dt)
+            radio.throttle = keyThrottle ?? radio.throttle
+            touchThr = radio.throttle
+        } else if let held = keyThrottle {
+            radio.throttle = held
+            touchThr = held
+        }
+        #endif
+        let t = radio.throttle * 2 - 1
+        switch settings.rcMode {
+        case 1: stickL = F2(radio.yaw, -radio.pitch); stickR = F2(radio.roll, t)
+        case 3: stickL = F2(radio.roll, -radio.pitch); stickR = F2(radio.yaw, t)
+        case 4: stickL = F2(radio.roll, t); stickR = F2(radio.yaw, -radio.pitch)
+        default: stickL = F2(radio.yaw, t); stickR = F2(radio.roll, -radio.pitch)
+        }
+        func down(_ i: Int) -> Bool { i >= 0 && i < buttons.count && buttons[i] }
+        let p = HidStick.shared.profile
+        edge("hArm", down(p.armButton), .arm)
+        edge("hCam", down(p.camButton), .camera)
+        edge("hPause", down(p.pauseButton), .pause)
+        edge("hRtl", down(p.rtlButton), .rtl)
+        edge("hMode", down(p.modeButton), .sb)
+        edge("hHat", hat == 2 || hat == 6, .camera)
+        return true
+    }
 }
