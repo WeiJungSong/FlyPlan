@@ -213,6 +213,7 @@ final class HotasLink: ObservableObject {
             }
             if text.hasPrefix("OK"), text.count == 6, String(text.suffix(4)) == pendingCode, !pendingCode.isEmpty {
                 DispatchQueue.main.async {
+                    if self.paired { return }
                     self.remoteConfirmed = true
                     self.finishPairIfReady()
                 }

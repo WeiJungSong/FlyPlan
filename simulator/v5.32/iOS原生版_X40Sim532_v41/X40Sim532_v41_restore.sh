@@ -9,7 +9,7 @@ cd "$(dirname "$0")"
 OUT="${1:-X40Sim532_v41}"
 if [ -e "$OUT" ]; then echo "已經有 ${OUT}，沒有動它。請先改名，或執行：bash $(basename "$0") 新名稱"; exit 1; fi
 SUMS="$(cat <<'EOF'
-f9afc4a9a20b93ca1d77fd35aa4e1e7bad475ea7fd0ec06c02744d7d52083b53  X40Sim532_v41_source_1_app.zip
+8d8cfeca42505e2c145a25753c8430079f19a0252913649d8f38d092b2607b1e  X40Sim532_v41_source_1_app.zip
 5dd00df3d0b93794915d73249b1ad527b039baf6b69f9e57497a5537791f530e  X40Sim532_source_2_firmware.zip
 19b04244ceecf92b4e12ab54fec400ec207a469a06b925cf1f7a9463f32cdaec  X40Sim532_v41_data_aircraft.tar.xz
 aef65ffe56e6e6d14683f06a0b7c49af275d3decf2827186a8d6fda05d2c543e  X40Sim532_data_shared.tar.xz

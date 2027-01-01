@@ -41,7 +41,7 @@ struct AxisCal: Codable, Equatable {
 
 struct HotasProfile: Codable, Equatable {
     /// Measured on the owner's stick in 044F:2800 on 2027-01-01: X right = 1, Y pull back = 1, Rz clockwise = 1, Z forward = 0.
-    /// Y is inverted so pull-back becomes positive pitch; Input then sends -pitch, and positive radio pitch is nose up.
+    /// Y is inverted so pull-back becomes a negative pitch channel. Input then sends -pitch, and positive radio pitch is nose up.
     /// Z is inverted so pushing the lever forward is full throttle. 2801 was not in that movement test; it uses the same inversion until measured.
     /// Rx/Ry are the ministick and Slider did not move. Both stay unused.
     var assign: [HidAxis: FlightChannel] = [.x: .roll, .y: .pitch, .rz: .yaw, .z: .throttle, .rx: .none, .ry: .none, .slider: .none]
