@@ -35,10 +35,9 @@ final class HidStick: ObservableObject {
         #if targetEnvironment(macCatalyst)
         guard manager == nil else { return }
         let m = IOHIDManagerCreate(kCFAllocatorDefault, IOOptionBits(kIOHIDOptionsTypeNone))
-        let match: [[String: Any]] = [
-            [kIOHIDVendorIDKey: HidStick.vendorID, kIOHIDDeviceUsagePageKey: kHIDPage_GenericDesktop, kIOHIDDeviceUsageKey: kHIDUsage_GD_Joystick],
-            [kIOHIDVendorIDKey: HidStick.vendorID, kIOHIDDeviceUsagePageKey: kHIDPage_GenericDesktop, kIOHIDDeviceUsageKey: kHIDUsage_GD_GamePad]
-        ]
+        let match: [[String: Any]] = HidStick.productIDs.sorted().map {
+            [kIOHIDVendorIDKey: HidStick.vendorID, kIOHIDProductIDKey: $0]
+        }
         IOHIDManagerSetDeviceMatchingMultiple(m, match as CFArray)
         let ctx = Unmanaged.passUnretained(self).toOpaque()
         IOHIDManagerRegisterDeviceMatchingCallback(m, { ctx, _, _, dev in
@@ -114,10 +113,7 @@ final class HidStick: ObservableObject {
         if IOHIDDeviceGetProperty(dev, "GCSyntheticDevice" as CFString) as? Bool == true { return }
         let vid = IOHIDDeviceGetProperty(dev, kIOHIDVendorIDKey as CFString) as? Int ?? 0
         let pid = IOHIDDeviceGetProperty(dev, kIOHIDProductIDKey as CFString) as? Int ?? 0
-        let usagePage = IOHIDDeviceGetProperty(dev, kIOHIDPrimaryUsagePageKey as CFString) as? Int ?? 0
-        let usage = IOHIDDeviceGetProperty(dev, kIOHIDPrimaryUsageKey as CFString) as? Int ?? 0
-        let joystick = usagePage == kHIDPage_GenericDesktop && (usage == kHIDUsage_GD_Joystick || usage == kHIDUsage_GD_GamePad)
-        guard vid == HidStick.vendorID && (HidStick.productIDs.contains(pid) || joystick) else { return }
+        guard vid == HidStick.vendorID, HidStick.productIDs.contains(pid) else { return }
         if let open = device { detach(open) }
         let opened = IOHIDDeviceOpen(dev, IOOptionBits(kIOHIDOptionsTypeNone))
         guard opened == kIOReturnSuccess else {

@@ -164,6 +164,7 @@ FlyPlan 版本演進摘要（每版詳細變更見對應 commit message；以 ta
 | 158 | （無新 tag） | 2027-01-01 | simulator: Show HOTAS throttle stick while disarmed and log mapped RC values |
 | 159 | （無新 tag） | 2027-01-01 | simulator: Clear keyboard throttle on reset and keep HOTAS pairing confirmation |
 | 160 | （無新 tag） | 2027-01-01 | simulator: Ignore repeated pairing confirmations after the HOTAS link is paired |
+| 161 | （無新 tag） | 2027-01-01 | simulator: Match only the NEO product IDs, and fix Mac keyboard help, search Enter, and the virtual-pad test flag |
 
 備註：v5.15 先前依 MW 指示暫不納入；2026-12-21 依 MW「同步所有新增的東西」指示補入（第 32 列）。
 

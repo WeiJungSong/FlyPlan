@@ -36,7 +36,7 @@ final class Input {
     private func heldKey(_ codes: UInt16..., chars: String...) -> Bool { codes.contains { keys.contains($0) || gcKeys.contains($0) } || chars.contains { keyChars.contains($0) || gcChars.contains($0) } }
     private func pollKeyboard(_ dt: Float, flying: Bool) {
         #if targetEnvironment(macCatalyst)
-        if typing { return }
+        if typing { keyLast["kfly"] = true; keyLast["knext"] = true; return }
         if let kb = GCKeyboard.coalesced?.keyboardInput {
             func p(_ c: GCKeyCode) -> Bool { kb.button(forKeyCode: c)?.isPressed ?? false }
             func ch(_ on: Bool, _ s: String) { if on { gcChars.insert(s) } else { gcChars.remove(s) } }

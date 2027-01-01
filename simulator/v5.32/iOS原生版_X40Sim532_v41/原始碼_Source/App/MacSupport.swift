@@ -21,7 +21,7 @@ struct KeyHelpOverlay: View {
                 // panel is hit-tested as a whole so Mac Catalyst mouse clicks reach the close button
                 HStack { Text("鍵盤與搖桿").font(.n(16, .bold)); Spacer(); Button { open = false } label: { Image(systemName: "xmark").frame(width: 36, height: 28).contentShape(Rectangle()) }.buttonStyle(.plain) }
                 Text("飛行").font(.n(13, .semibold)).foregroundStyle(Color.ac)
-                row("W / S", "俯仰：W 拉桿機頭抬起，S 推桿機頭低下")
+                row("W / S", "俯仰：W 推桿機頭低下，S 拉桿機頭抬起")
                 row("A / D", "滾轉：A 左滾，D 右滾")
                 row("Q / E", "方向：Q 左偏航，E 右偏航")
                 row("Shift 或 R", "加油門")
