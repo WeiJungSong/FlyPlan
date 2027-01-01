@@ -40,10 +40,12 @@ struct AxisCal: Codable, Equatable {
 }
 
 struct HotasProfile: Codable, Equatable {
-    /// Best guess from the Thrustmaster PC mapping diagram: X roll, Y pitch, twist Rz yaw, throttle lever Z.
-    /// Rx/Ry are the ministick and are unused until the owner assigns them. Not verified on the physical stick.
+    /// Measured on the owner's stick in 044F:2800 on 2027-01-01: X right = 1, Y pull back = 1, Rz clockwise = 1, Z forward = 0.
+    /// Y is inverted so pull-back becomes positive pitch; Input then sends -pitch, and positive radio pitch is nose up.
+    /// Z is inverted so pushing the lever forward is full throttle. 2801 was not in that movement test; it uses the same inversion until measured.
+    /// Rx/Ry are the ministick and Slider did not move. Both stay unused.
     var assign: [HidAxis: FlightChannel] = [.x: .roll, .y: .pitch, .rz: .yaw, .z: .throttle, .rx: .none, .ry: .none, .slider: .none]
-    var invert: [HidAxis: Bool] = [.y: true]   // HID convention: Y grows when the stick is pulled back. Invert, then Input sends -pitch, so pull is nose up. Not verified on the stick.
+    var invert: [HidAxis: Bool] = [.y: true, .z: true]
     /// Give `ch` to `ax` and clear that channel from every other axis.
     mutating func assignChannel(_ ax: HidAxis, _ ch: FlightChannel) {
         if ch != .none {
@@ -61,7 +63,9 @@ struct HotasProfile: Codable, Equatable {
     static let deviceKey = "044F:2800"
     static func load(_ key: String) -> HotasProfile {
         guard let d = UserDefaults.standard.data(forKey: "hotas." + key),
-              let p = try? JSONDecoder().decode(HotasProfile.self, from: d) else { return HotasProfile() }
+              var p = try? JSONDecoder().decode(HotasProfile.self, from: d) else { return HotasProfile() }
+        // Profiles saved before the 2027-01-01 measurement have no Z invert flag. Forward is Z = 0, so add the inversion once.
+        if p.invert[.z] == nil { p.invert[.z] = true }
         return p
     }
     func save(_ key: String) {
@@ -333,9 +337,10 @@ enum HotasSelfTest {
         var profile = HotasProfile()
         let roll = HidReport.channel(s, profile, .roll)
         if abs(roll) > 0.05 { return "centred roll \(roll)" }
+        // 2801 Z direction was not remeasured. The default profile inverts Z, so raw 255 is idle throttle.
         let thr = HidReport.channel(s, profile, .throttle)
-        if thr < 0.98 { return "throttle \(thr)" }
-        // Default invert on Y: raw 0 becomes a positive channel. Input then sends -pitch. HID convention is that pull-back raises Y; that direction is not verified on the stick.
+        if thr > 0.02 { return "2801 inverted throttle \(thr)" }
+        // Measured: pull back is Y = 1. The synthetic report uses Y = 0, the forward extreme. After the default invert that channel is positive; Input sends -pitch, so forward is nose down.
         let pit = HidReport.channel(s, profile, .pitch)
         if pit < 0.9 { return "pitch invert \(pit)" }
         report[8] = 0x08 // hat centred, no buttons
@@ -346,7 +351,7 @@ enum HotasSelfTest {
         if HidReport.parse([2, 128, 0, 255, 128, 128, 128, 0, 0x18, 0, 0, 0], layout: layout2801) != nil { return "other report id accepted" }
         guard let layout2800 = HidLayout.parse(HidLayout.neo2800) else { return "2800 descriptor" }
         // Idle 044F:2800 report captured on the owner's Mac. Hat 8 is null. Z is the only off-centre axis.
-        // Throttle is not inverted, so rest throttle is 39386/65535, about 0.601.
+        // Forward is Z = 0, so throttle is inverted. Rest Z 39386/65535 is about 0.601, and inverted throttle is about 0.399.
         var rest: [UInt8] = [0x01, 0x08, 0x00, 0x00, 0x00, 0x80, 0x00, 0x80, 0xda, 0x99, 0x00, 0x80, 0x00, 0x80, 0x00, 0x80, 0x00, 0x80, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x80]
         rest += Array(repeating: 0, count: 39)
         guard rest.count == 64, let idle = HidReport.parse(rest, layout: layout2800) else { return "2800 rest parse" }
@@ -363,7 +368,17 @@ enum HotasSelfTest {
         if abs(HidReport.channel(idle, restProfile, .pitch)) > 0.02 { return "2800 pitch" }
         if abs(HidReport.channel(idle, restProfile, .yaw)) > 0.02 { return "2800 yaw" }
         let restThr = HidReport.channel(idle, restProfile, .throttle)
-        if abs(restThr - 0.601) > 0.01 { return "2800 throttle \(restThr)" }
+        if abs(restThr - 0.399) > 0.01 { return "2800 throttle \(restThr)" }
+        var forward = rest
+        forward[8] = 0; forward[9] = 0 // Z = 0, lever fully forward
+        guard let fwd = HidReport.parse(forward, layout: layout2800) else { return "2800 forward parse" }
+        let fwdThr = HidReport.channel(fwd, restProfile, .throttle)
+        if fwdThr < 0.99 { return "2800 forward throttle \(fwdThr)" }
+        // Pull back is Y = 1. After invert and the radio sign flip, that must be nose up. Check the channel here; Input applies the sign.
+        var pulled = rest
+        pulled[6] = 0xff; pulled[7] = 0xff
+        guard let backStick = HidReport.parse(pulled, layout: layout2800) else { return "2800 pull parse" }
+        if HidReport.channel(backStick, restProfile, .pitch) > -0.9 { return "2800 pull pitch" }
         let empty = HidReport.channel(HidSample(), profile, .throttle)
         if empty != 0 { return "empty throttle \(empty)" }
         profile.assignChannel(.rx, .throttle)

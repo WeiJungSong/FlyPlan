@@ -72,7 +72,7 @@ struct HotasPanel: View {
     @ObservedObject var stick = HidStick.shared
     @ObservedObject var link = HotasLink.shared
     var body: some View {
-        Head(t: "飛行搖桿", s: MacPlatform.on ? "T.Flight Hotas NEO 有 2800 和 2801 兩種模式，GameController 讀不到，Mac 依報告描述直接讀。預設 X 副翼、Y 升降、Rz 方向、Z 油門。升降和油門方向還沒有用推動測試核對。" : "iPhone 不能直接讀這支 USB 搖桿。請在 Mac 上打開模擬器，配對後由 Mac 把操作傳過來。連線中斷時會回到螢幕搖桿。")
+        Head(t: "飛行搖桿", s: MacPlatform.on ? "T.Flight Hotas NEO 有 2800 和 2801 兩種模式，GameController 讀不到，Mac 依報告描述直接讀。2027-01-01 在 2800 實測：往後拉機頭抬起，往右滾轉，順時針扭轉是右偏航，油門桿往前是滿油門。2801 沿用同一組反向，還沒有再測。" : "iPhone 不能直接讀這支 USB 搖桿。請在 Mac 上打開模擬器，配對後由 Mac 把操作傳過來。連線中斷時會回到螢幕搖桿。")
         if MacPlatform.on {
             Text(stick.hidStatus).font(.n(12)).foregroundStyle(stick.connected ? Color.ok : .white.opacity(0.7))
             if !stick.modeLabel.isEmpty { Text("偵測到 \(stick.modeLabel)").font(.n(12)).foregroundStyle(.white.opacity(0.75)) }
@@ -107,7 +107,7 @@ struct HotasPanel: View {
         if !link.pairCode.isEmpty && !link.paired { Button("確認配對") { link.confirmPair() }.font(.n(13, .semibold)) }
         if link.paired || !link.pairCode.isEmpty { Button("中斷連線") { link.stop() }.font(.n(13)) }
         Text(link.status).font(.n(12)).foregroundStyle(.white.opacity(0.75))
-        Text("預設：按鈕 1 解鎖，2 視角，3 暫停，4 返航，5 切換模式。苦力帽左右也切換視角。油門桿是絕對位置，不是推一下加一點。").font(.n(11)).foregroundStyle(.white.opacity(0.65)).fixedSize(horizontal: false, vertical: true)
+        Text("2027-01-01 實測：按鈕 1 是扳機，預設解鎖／上鎖，按一下就切換，和空白鍵相同。接著出現的是 2、4、3，搖桿頭由左到右是哪一顆還沒核對。目前 2 視角、3 暫停、4 返航、5 切換模式。苦力帽上右下左是 0、2、4、6，左右切換視角。油門桿往前是滿油門。小搖桿和 Slider 預設不用。").font(.n(11)).foregroundStyle(.white.opacity(0.65)).fixedSize(horizontal: false, vertical: true)
     }
     private func assign(_ ax: HidAxis) -> Binding<FlightChannel> {
         Binding(get: { stick.profile.assign[ax] ?? FlightChannel.none }, set: { stick.assign(ax, $0) })
